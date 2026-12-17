@@ -178,13 +178,13 @@ add_filter( 'body_class', function ( $c ) {
 /*
  * SiteGround Optimizer copia gli script in file minificati senza versione:
  * dopo un aggiornamento i visitatori potrebbero ricevere la copia vecchia.
- * I file di Memoria sono piccoli: restano fuori da minificazione e unione,
- * così vale il ?ver= di WordPress.
+ * I file di Memoria sono piccoli: restano fuori da minificazione, unione e
+ * rimozione delle query string, così vale il ?ver= di WordPress.
  */
 $memoria_sgo_exclude = function ( $list ) {
 	return array_merge( (array) $list, array( 'memoria', 'memoria-qr', 'memoria-turnstile', 'memoria-fonts' ) );
 };
-foreach ( array( 'sgo_js_minify_exclude', 'sgo_javascript_combine_exclude', 'sgo_js_async_exclude', 'sgo_css_minify_exclude', 'sgo_css_combine_exclude' ) as $memoria_f ) {
+foreach ( array( 'sgo_js_minify_exclude', 'sgo_javascript_combine_exclude', 'sgo_js_async_exclude', 'sgo_css_minify_exclude', 'sgo_css_combine_exclude', 'sgo_rqs_exclude' ) as $memoria_f ) {
 	add_filter( $memoria_f, $memoria_sgo_exclude );
 }
 

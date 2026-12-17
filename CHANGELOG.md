@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.2 (17 dicembre 2026)
+
+- Il ?ver= dei file di Memoria resta anche con l'opzione di SiteGround che toglie le query string: dopo un aggiornamento i browser scaricano i file nuovi.
+
 ## 1.2.1 (17 dicembre 2026)
 
 - I file di Memoria restano fuori da minificazione e unione di SiteGround Optimizer (che li copiava senza versione: dopo un aggiornamento poteva servire lo script vecchio).
