@@ -25,6 +25,18 @@ function memoria_manifesto_types() {
 	);
 }
 
+/** "Chiesa di San Secondo" → "nella chiesa di San Secondo"; "Cimitero…" → "nel cimitero…"; altrimenti "presso …". */
+function memoria_manifesto_place( $l ) {
+	$l = trim( $l );
+	if ( preg_match( '/^(chiesa|parrocchia|basilica|cappella|cattedrale|sala)\b/iu', $l ) ) {
+		return 'nella ' . mb_strtolower( mb_substr( $l, 0, 1 ) ) . mb_substr( $l, 1 );
+	}
+	if ( preg_match( '/^(cimitero|tempio|santuario|duomo|crematorio)\b/iu', $l ) ) {
+		return 'nel ' . mb_strtolower( mb_substr( $l, 0, 1 ) ) . mb_substr( $l, 1 );
+	}
+	return 'presso ' . $l;
+}
+
 /** Frase del funerale, dai campi del modulo rapido se ci sono. */
 function memoria_manifesto_funeral( $id ) {
 	$d = (string) get_post_meta( $id, MEMORIA_META . 'raw_fdata', true );
@@ -39,7 +51,7 @@ function memoria_manifesto_funeral( $id ) {
 			$s .= ' alle ore ' . $o;
 		}
 		if ( $l ) {
-			$s .= ' presso ' . $l;
+			$s .= ' ' . memoria_manifesto_place( $l );
 		}
 		return $s . '.';
 	}

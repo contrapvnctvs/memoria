@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1 (17 dicembre 2026)
+
+- Manifesto: "nella chiesa di…", "nel cimitero…" invece di "presso Chiesa di…".
+
 ## 1.3.0 (17 dicembre 2026)
 
 - Editor del manifesto: tipi necrologio, partecipazione, ringraziamento, trigesimo e anniversario; formati A4, A3, 50×70 e 70×100; simbolo (nessuno, croce, rametto); lui, lei o neutro; foto, bianco e nero, QR.
