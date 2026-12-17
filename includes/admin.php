@@ -19,9 +19,14 @@ add_action( 'admin_enqueue_scripts', function ( $hook ) {
 	}
 	wp_enqueue_style( 'memoria-admin', MEMORIA_URL . 'assets/admin.css', array(), MEMORIA_VERSION );
 	wp_enqueue_script( 'memoria-admin', MEMORIA_URL . 'assets/admin.js', array(), MEMORIA_VERSION, true );
+	$pal = array();
+	foreach ( memoria_palettes() as $k => $p ) {
+		$pal[ $k ] = $p['c'];
+	}
 	wp_localize_script( 'memoria-admin', 'memoriaAdmin', array(
-		'ajax'  => admin_url( 'admin-ajax.php' ),
-		'nonce' => wp_create_nonce( 'memoria_preview' ),
+		'ajax'     => admin_url( 'admin-ajax.php' ),
+		'nonce'    => wp_create_nonce( 'memoria_preview' ),
+		'palettes' => $pal,
 	) );
 } );
 
@@ -102,7 +107,21 @@ function memoria_field_html( $k, $def, $val ) {
 			$h .= '<label class="mf-switch"><input type="hidden" name="' . esc_attr( $name ) . '" value="0"><input type="checkbox" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" value="1" data-default="' . esc_attr( $dflt ) . '"' . checked( (int) $val, 1, false ) . '><span class="mf-track"></span><span class="mf-lab">' . esc_html( $def['label'] ) . '</span></label>';
 			break;
 		case 'color':
-			$h .= $lab . '<div class="mf-colorrow"><input type="color" value="' . esc_attr( memoria_hex( $val ) ) . '" aria-label="Scegli il colore"><input type="text" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $val ) . '" data-default="' . esc_attr( $dflt ) . '" spellcheck="false"></div>';
+			$choices = memoria_color_choices( $k );
+			$h      .= '<span class="mf-label">' . esc_html( $def['label'] ) . '</span><div class="mf-swatches" role="radiogroup" aria-label="' . esc_attr( $def['label'] ) . '">';
+			foreach ( $choices as $cv => $cl ) {
+				$h .= '<button type="button" class="mf-sw' . ( $cv === $val ? ' on' : '' ) . '" data-v="' . esc_attr( $cv ) . '" title="' . esc_attr( $cl ) . '" style="background:' . esc_attr( $cv ) . '" role="radio" aria-checked="' . ( $cv === $val ? 'true' : 'false' ) . '"></button>';
+			}
+			$custom = ! isset( $choices[ $val ] );
+			$h     .= '<button type="button" class="mf-sw-more' . ( $custom ? ' on' : '' ) . '" aria-expanded="' . ( $custom ? 'true' : 'false' ) . '">Altro</button></div>';
+			$h     .= '<div class="mf-colorrow"' . ( $custom ? '' : ' hidden' ) . '><input type="color" value="' . esc_attr( memoria_hex( $val ) ) . '" aria-label="Scegli il colore"><input type="text" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $val ) . '" data-default="' . esc_attr( $dflt ) . '" spellcheck="false"></div>';
+			break;
+		case 'palette':
+			$h .= $lab . '<select id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" data-default="' . esc_attr( $dflt ) . '" class="mf-palsel">';
+			foreach ( $def['options'] as $ov => $ol ) {
+				$h .= '<option value="' . esc_attr( $ov ) . '"' . selected( (string) $val, (string) $ov, false ) . '>' . esc_html( $ol ) . '</option>';
+			}
+			$h .= '</select>';
 			break;
 		case 'number':
 			$h .= $lab . '<div class="mf-numrow"><input type="range" min="' . esc_attr( $def['min'] ?? 0 ) . '" max="' . esc_attr( $def['max'] ?? 100 ) . '" step="' . esc_attr( $def['step'] ?? 1 ) . '" value="' . esc_attr( $val ) . '" tabindex="-1" aria-hidden="true"><input type="number" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" min="' . esc_attr( $def['min'] ?? '' ) . '" max="' . esc_attr( $def['max'] ?? '' ) . '" step="' . esc_attr( $def['step'] ?? 1 ) . '" value="' . esc_attr( $val ) . '" data-default="' . esc_attr( $dflt ) . '">' . ( ! empty( $def['unit'] ) ? '<span class="mf-unit">' . esc_html( $def['unit'] ) . '</span>' : '' ) . '</div>';

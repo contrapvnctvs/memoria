@@ -57,7 +57,7 @@ function memoria_font( $s, $generic ) {
 		if ( '' === $p ) {
 			continue;
 		}
-		$parts[] = in_array( strtolower( $p ), array( 'serif', 'sans-serif', 'system-ui', 'monospace', 'cursive' ), true ) || false === strpos( $p, ' ' ) ? $p : '"' . $p . '"';
+		$parts[] = in_array( strtolower( $p ), array( 'serif', 'sans-serif', 'system-ui', 'monospace', 'cursive', 'inherit' ), true ) || false === strpos( $p, ' ' ) ? $p : '"' . $p . '"';
 	}
 	return $parts ? implode( ',', $parts ) : $generic;
 }
@@ -67,7 +67,7 @@ function memoria_google_fonts_url() {
 	$fam = array();
 	foreach ( array( 'f_head', 'f_body' ) as $k ) {
 		$first = trim( preg_replace( '/[^A-Za-z0-9 ]/', '', explode( ',', (string) memoria_opt( $k ) )[0] ) );
-		if ( $first && ! in_array( strtolower( $first ), array( 'serif', 'sans-serif', 'system-ui', 'georgia', 'arial', 'helvetica' ), true ) ) {
+		if ( $first && ! in_array( strtolower( $first ), array( 'serif', 'sans-serif', 'system-ui', 'georgia', 'arial', 'helvetica', 'inherit' ), true ) ) {
 			$fam[ $first ] = 'family=' . str_replace( ' ', '+', $first ) . ':ital,wght@0,300..700;1,400';
 		}
 	}

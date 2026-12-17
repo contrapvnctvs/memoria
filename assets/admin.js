@@ -51,17 +51,69 @@
 			return ('0' + Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16)).slice(-2);
 		}).join('');
 	}
-	form.querySelectorAll('.mf-colorrow').forEach(function (w) {
-		var pick = w.querySelector('input[type=color]'), txt = w.querySelector('input[type=text]');
-		pick.addEventListener('input', function () { txt.value = hexToOklch(pick.value); changed(txt); });
-		txt.addEventListener('input', function () { var h = oklchToHex(txt.value); if (h) pick.value = h; });
+	var palettes = cfg.palettes || {}, palSel = form.querySelector('.mf-palsel');
+	function norm(v) { return String(v || '').trim().toLowerCase().replace(/\s+/g, ' '); }
+	function setColor(field, v, silent) {
+		var txt = field.querySelector('.mf-colorrow input[type=text]'), pick = field.querySelector('input[type=color]');
+		txt.value = v;
+		var h = oklchToHex(v); if (h) pick.value = h;
+		syncSwatches(field);
+		if (!silent) changed(txt);
+	}
+	function syncSwatches(field) {
+		var v = norm(field.querySelector('.mf-colorrow input[type=text]').value), hit = false;
+		field.querySelectorAll('.mf-sw').forEach(function (b) {
+			var on = norm(b.getAttribute('data-v')) === v; hit = hit || on;
+			b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false');
+		});
+		var more = field.querySelector('.mf-sw-more'), row = field.querySelector('.mf-colorrow');
+		more.classList.toggle('on', !hit);
+		if (!hit) { row.hidden = false; more.setAttribute('aria-expanded', 'true'); }
+	}
+	// La tavolozza mostra "Personalizzata" quando i colori non coincidono con nessuna.
+	function syncPalette() {
+		if (!palSel) return;
+		var found = 'personalizzata';
+		Object.keys(palettes).some(function (k) {
+			var ok = Object.keys(palettes[k]).every(function (c) {
+				var el = form.querySelector('[name="m[' + c + ']"]');
+				return el && norm(el.value) === norm(palettes[k][c]);
+			});
+			if (ok) found = k;
+			return ok;
+		});
+		palSel.value = found;
+		var f = palSel.closest('.mf'); if (f) f.classList.toggle('changed', found !== palSel.getAttribute('data-default'));
+	}
+	form.querySelectorAll('.mf-color').forEach(function (field) {
+		var row = field.querySelector('.mf-colorrow'), pick = row.querySelector('input[type=color]'), txt = row.querySelector('input[type=text]');
+		field.querySelectorAll('.mf-sw').forEach(function (b) {
+			b.addEventListener('click', function () { setColor(field, b.getAttribute('data-v')); syncPalette(); });
+		});
+		field.querySelector('.mf-sw-more').addEventListener('click', function () {
+			row.hidden = !row.hidden; this.setAttribute('aria-expanded', row.hidden ? 'false' : 'true');
+		});
+		pick.addEventListener('input', function () { txt.value = hexToOklch(pick.value); syncSwatches(field); syncPalette(); changed(txt); });
+		txt.addEventListener('input', function () { var h = oklchToHex(txt.value); if (h) pick.value = h; syncSwatches(field); syncPalette(); });
 	});
+	if (palSel) {
+		palSel.addEventListener('change', function () {
+			var p = palettes[palSel.value];
+			if (!p) return;
+			Object.keys(p).forEach(function (c) {
+				var el = form.querySelector('[name="m[' + c + ']"]');
+				if (el) { setColor(el.closest('.mf'), p[c], true); mark(el); }
+			});
+			changed();
+		});
+	}
 
 	// Numeri: cursore e casella insieme
 	form.querySelectorAll('.mf-numrow').forEach(function (w) {
 		var r = w.querySelector('input[type=range]'), n = w.querySelector('input[type=number]');
 		r.addEventListener('input', function () { n.value = r.value; changed(n); });
 		n.addEventListener('input', function () { r.value = n.value; });
+		n.addEventListener('change', function () { r.value = n.value; n.value = r.value; changed(n); });
 	});
 
 	// Chiave del modulo rapido
@@ -91,6 +143,7 @@
 		f.classList.toggle('changed', !same);
 	}
 	form.querySelectorAll('[data-default]').forEach(mark);
+	syncPalette();
 
 	// Valori predefiniti di una sezione
 	form.querySelectorAll('.mt-reset').forEach(function (b) {
@@ -102,10 +155,11 @@
 				if (el.type === 'checkbox') el.checked = d === '1';
 				else el.value = d;
 				var w = el.closest('.mf-colorrow, .mf-numrow');
-				if (w && w.classList.contains('mf-colorrow')) { var h = oklchToHex(d); if (h) w.querySelector('input[type=color]').value = h; }
+				if (w && w.classList.contains('mf-colorrow')) { var h = oklchToHex(d); if (h) w.querySelector('input[type=color]').value = h; syncSwatches(el.closest('.mf')); }
 				if (w && w.classList.contains('mf-numrow')) w.querySelector('input[type=range]').value = d;
 				mark(el);
 			});
+			syncPalette();
 			changed();
 		});
 	});

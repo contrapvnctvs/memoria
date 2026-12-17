@@ -17,6 +17,7 @@ function memoria_schema() {
 			'label'    => 'Aspetto',
 			'sections' => array(
 				'Colori'          => array(
+					'palette'      => array( 'type' => 'palette', 'label' => 'Tavolozza', 'default' => 'erbario', 'options' => memoria_palette_labels(), 'help' => 'Imposta tutti i colori insieme. Poi puoi cambiare il singolo colore tra le varianti proposte.' ),
 					'c_paper'      => array( 'type' => 'color', 'label' => 'Sfondo della pagina', 'default' => 'oklch(97.4% 0.012 85)' ),
 					'c_card'       => array( 'type' => 'color', 'label' => 'Sfondo dei riquadri', 'default' => 'oklch(99.2% 0.006 85)' ),
 					'c_ink'        => array( 'type' => 'color', 'label' => 'Testo principale', 'default' => 'oklch(27% 0.02 60)' ),
@@ -32,32 +33,48 @@ function memoria_schema() {
 					'c_stem'       => array( 'type' => 'color', 'label' => 'Fiore: stelo e foglie', 'default' => 'oklch(47% 0.045 140)' ),
 				),
 				'Caratteri'       => array(
-					'f_head'       => array( 'type' => 'text', 'label' => 'Carattere dei titoli', 'default' => 'Newsreader, Georgia, serif', 'help' => 'Nome CSS del font, come nel tema. Es. "Cormorant Garamond, serif".' ),
-					'f_body'       => array( 'type' => 'text', 'label' => 'Carattere del testo', 'default' => 'Commissioner, system-ui, sans-serif' ),
-					'f_google'     => array( 'type' => 'toggle', 'label' => 'Carica i due caratteri da Google Fonts', 'default' => 0, 'help' => 'Solo se il tema non li carica già. Attenzione alla privacy: i visitatori si collegano a Google.' ),
+					'f_head'       => array( 'type' => 'select', 'label' => 'Carattere dei titoli', 'default' => 'Newsreader, Georgia, serif', 'options' => array(
+						'Newsreader, Georgia, serif'          => 'Newsreader',
+						'Cormorant Garamond, Georgia, serif'  => 'Cormorant Garamond',
+						'EB Garamond, Georgia, serif'         => 'EB Garamond',
+						'Lora, Georgia, serif'                => 'Lora',
+						'Libre Baskerville, Georgia, serif'   => 'Libre Baskerville',
+						'Playfair Display, Georgia, serif'    => 'Playfair Display',
+						'inherit'                             => 'Come i titoli del tema',
+					) ),
+					'f_body'       => array( 'type' => 'select', 'label' => 'Carattere del testo', 'default' => 'Commissioner, system-ui, sans-serif', 'options' => array(
+						'Commissioner, system-ui, sans-serif' => 'Commissioner',
+						'Inter, system-ui, sans-serif'        => 'Inter',
+						'Source Sans 3, system-ui, sans-serif'=> 'Source Sans 3',
+						'Lato, system-ui, sans-serif'         => 'Lato',
+						'Mulish, system-ui, sans-serif'       => 'Mulish',
+						'Lora, Georgia, serif'                => 'Lora (con grazie)',
+						'inherit'                             => 'Come il testo del tema',
+					) ),
+					'f_google'     => array( 'type' => 'toggle', 'label' => 'Carica i caratteri da Google Fonts', 'default' => 0, 'help' => 'Solo se il tema non li carica già (Newsreader e Commissioner sono già caricati da questo sito). I visitatori si collegano a Google.' ),
 					'f_head_w'     => array( 'type' => 'select', 'label' => 'Peso dei titoli', 'default' => '400', 'options' => array( '300' => 'Leggero', '400' => 'Normale', '500' => 'Medio', '600' => 'Semigrassetto' ) ),
-					's_name'       => array( 'type' => 'number', 'label' => 'Nome del defunto, computer', 'default' => 54, 'min' => 28, 'max' => 96, 'unit' => 'px' ),
-					's_name_m'     => array( 'type' => 'number', 'label' => 'Nome del defunto, telefono', 'default' => 40, 'min' => 22, 'max' => 64, 'unit' => 'px' ),
-					's_text'       => array( 'type' => 'number', 'label' => 'Testo del necrologio', 'default' => 20, 'min' => 14, 'max' => 28, 'unit' => 'px' ),
-					's_body'       => array( 'type' => 'number', 'label' => 'Testo dei dati e dei riquadri', 'default' => 16, 'min' => 13, 'max' => 22, 'unit' => 'px' ),
-					's_list_title' => array( 'type' => 'number', 'label' => 'Titolo della pagina elenco', 'default' => 64, 'min' => 28, 'max' => 110, 'unit' => 'px' ),
+					's_name'       => array( 'type' => 'number', 'label' => 'Nome del defunto, computer', 'default' => 54, 'min' => 42, 'max' => 78, 'step' => 4, 'unit' => 'px' ),
+					's_name_m'     => array( 'type' => 'number', 'label' => 'Nome del defunto, telefono', 'default' => 40, 'min' => 28, 'max' => 52, 'step' => 4, 'unit' => 'px' ),
+					's_text'       => array( 'type' => 'number', 'label' => 'Testo del necrologio', 'default' => 20, 'min' => 16, 'max' => 24, 'step' => 2, 'unit' => 'px' ),
+					's_body'       => array( 'type' => 'number', 'label' => 'Testo dei dati e dei riquadri', 'default' => 16, 'min' => 14, 'max' => 18, 'step' => 1, 'unit' => 'px' ),
+					's_list_title' => array( 'type' => 'number', 'label' => 'Titolo della pagina elenco', 'default' => 64, 'min' => 40, 'max' => 96, 'step' => 8, 'unit' => 'px' ),
 					'kicker_case'  => array( 'type' => 'select', 'label' => 'Occhiello ("In ricordo di")', 'default' => 'normale', 'options' => array( 'normale' => 'Normale', 'maiuscolo' => 'Maiuscoletto spaziato', 'corsivo' => 'Corsivo' ) ),
 				),
 				'Impaginazione'   => array(
 					'layout'       => array( 'type' => 'select', 'label' => 'Posizione della foto', 'default' => 'sinistra', 'options' => array( 'sinistra' => 'A sinistra del testo', 'destra' => 'A destra del testo', 'sopra' => 'Sopra, centrata' ) ),
 					'cols'         => array( 'type' => 'select', 'label' => 'Proporzione foto / testo', 'default' => '5-7', 'options' => array( '4-8' => 'Foto stretta (1/3)', '5-7' => 'Equilibrata', '6-6' => 'Metà e metà' ) ),
-					'max_w'        => array( 'type' => 'number', 'label' => 'Larghezza massima del contenuto', 'default' => 1040, 'min' => 720, 'max' => 1400, 'step' => 10, 'unit' => 'px' ),
-					'gap'          => array( 'type' => 'number', 'label' => 'Spazio tra foto e testo', 'default' => 64, 'min' => 16, 'max' => 140, 'unit' => 'px' ),
-					'pad_top'      => array( 'type' => 'number', 'label' => 'Margine sopra la scheda', 'default' => 64, 'min' => 0, 'max' => 160, 'unit' => 'px' ),
+					'max_w'        => array( 'type' => 'number', 'label' => 'Larghezza massima del contenuto', 'default' => 1040, 'min' => 880, 'max' => 1280, 'step' => 40, 'unit' => 'px' ),
+					'gap'          => array( 'type' => 'number', 'label' => 'Spazio tra foto e testo', 'default' => 64, 'min' => 32, 'max' => 112, 'step' => 16, 'unit' => 'px' ),
+					'pad_top'      => array( 'type' => 'number', 'label' => 'Margine sopra la scheda', 'default' => 64, 'min' => 0, 'max' => 128, 'step' => 16, 'unit' => 'px' ),
 					'sticky'       => $on + array( 'label' => 'La foto resta ferma mentre si scorre il testo (computer)' ),
 					'mhead'        => $on + array( 'label' => 'Su telefono il nome va sopra la foto' ),
-					'radius'       => array( 'type' => 'number', 'label' => 'Arrotondamento dei riquadri', 'default' => 0, 'min' => 0, 'max' => 24, 'unit' => 'px' ),
+					'radius'       => array( 'type' => 'select', 'label' => 'Angoli dei riquadri', 'default' => '0', 'options' => array( '0' => 'Vivi', '4' => 'Appena smussati', '8' => 'Arrotondati', '14' => 'Molto arrotondati' ) ),
 				),
 				'Foto'            => array(
 					'frame'        => array( 'type' => 'select', 'label' => 'Cornice', 'default' => 'angoli', 'options' => array( 'angoli' => 'Passe-partout con angolini da album', 'passe' => 'Passe-partout semplice', 'filo' => 'Filo sottile', 'ombra' => 'Solo ombra leggera', 'tonda' => 'Ovale', 'nessuna' => 'Nessuna' ) ),
 					'ratio'        => array( 'type' => 'select', 'label' => 'Formato', 'default' => '4/5', 'options' => array( '4/5' => '4:5 verticale', '3/4' => '3:4 verticale', '2/3' => '2:3 verticale', '1/1' => 'Quadrato' ) ),
-					'photo_w'      => array( 'type' => 'number', 'label' => 'Larghezza massima nella scheda', 'default' => 300, 'min' => 160, 'max' => 520, 'unit' => 'px' ),
-					'rotate'       => array( 'type' => 'number', 'label' => 'Inclinazione', 'default' => -1.2, 'min' => -4, 'max' => 4, 'step' => 0.1, 'unit' => '°', 'help' => '0 per una foto dritta.' ),
+					'photo_w'      => array( 'type' => 'number', 'label' => 'Larghezza massima nella scheda', 'default' => 300, 'min' => 220, 'max' => 400, 'step' => 20, 'unit' => 'px' ),
+					'rotate'       => array( 'type' => 'select', 'label' => 'Inclinazione', 'default' => '-1.2', 'options' => array( '0' => 'Dritta', '-1.2' => 'Leggera, verso sinistra', '1.2' => 'Leggera, verso destra', '-2.4' => 'Più marcata, verso sinistra', '2.4' => 'Più marcata, verso destra' ) ),
 					'filter'       => array( 'type' => 'select', 'label' => 'Tono della foto', 'default' => 'morbido', 'options' => array( 'naturale' => 'Naturale', 'morbido' => 'Colori attenuati', 'bn' => 'Bianco e nero', 'seppia' => 'Seppia leggero' ) ),
 					'fallback'     => array( 'type' => 'select', 'label' => 'Se manca la foto', 'default' => 'iniziali', 'options' => array( 'iniziali' => 'Riquadro con le iniziali', 'fiore' => 'Rametto di non ti scordar di me', 'nessuno' => 'Niente (solo il testo)' ) ),
 				),
@@ -66,10 +83,10 @@ function memoria_schema() {
 					'btn_call'     => array( 'type' => 'select', 'label' => 'Pulsante di chiamata', 'default' => 'contorno', 'options' => array( 'contorno' => 'Contorno', 'pieno' => 'Pieno' ) ),
 				),
 				'Pagina elenco'   => array(
-					'list_min'     => array( 'type' => 'number', 'label' => 'Larghezza minima di una scheda', 'default' => 250, 'min' => 180, 'max' => 420, 'unit' => 'px', 'help' => 'Più è piccola, più schede per riga.' ),
-					'list_n'       => array( 'type' => 'number', 'label' => 'Necrologi mostrati', 'default' => 48, 'min' => 3, 'max' => 300 ),
+					'list_min'     => array( 'type' => 'select', 'label' => 'Dimensione delle schede', 'default' => '250', 'options' => array( '320' => 'Grandi (circa 3 per riga)', '250' => 'Medie (circa 4 per riga)', '200' => 'Piccole (circa 5 per riga)' ) ),
+					'list_n'       => array( 'type' => 'select', 'label' => 'Necrologi mostrati', 'default' => '48', 'options' => array( '12' => 'Gli ultimi 12', '24' => 'Gli ultimi 24', '48' => 'Gli ultimi 48', '96' => 'Gli ultimi 96' ) ),
 					'list_order'   => array( 'type' => 'select', 'label' => 'Ordine', 'default' => 'recenti', 'options' => array( 'recenti' => 'Dal più recente', 'vecchi' => 'Dal meno recente', 'alfabetico' => 'Alfabetico' ) ),
-					'card_photo_w' => array( 'type' => 'number', 'label' => 'Larghezza della foto nella scheda', 'default' => 150, 'min' => 90, 'max' => 260, 'unit' => 'px' ),
+					'card_photo_w' => array( 'type' => 'number', 'label' => 'Larghezza della foto nella scheda', 'default' => 150, 'min' => 110, 'max' => 190, 'step' => 20, 'unit' => 'px' ),
 					'card_fun'     => $on + array( 'label' => 'Mostra il funerale nelle schede' ),
 					'card_fiori'   => $on + array( 'label' => 'Mostra i fiori nelle schede' ),
 					'head_orn'     => $on + array( 'label' => 'Rametto accanto al titolo della pagina' ),
@@ -135,8 +152,8 @@ function memoria_schema() {
 					'on_qr'        => $on + array( 'label' => 'QR code per lo staff (visibile solo a chi è collegato)' ),
 				),
 				'Regole'                     => array(
-					'fl_hour'      => array( 'type' => 'number', 'label' => 'Fiori massimi all\'ora dallo stesso indirizzo', 'default' => 30, 'min' => 1, 'max' => 500, 'help' => 'Ogni persona può lasciare un fiore al giorno per necrologio.' ),
-					'msg_max'      => array( 'type' => 'number', 'label' => 'Lunghezza massima di un messaggio', 'default' => 2000, 'min' => 200, 'max' => 10000, 'unit' => 'caratteri' ),
+					'fl_hour'      => array( 'type' => 'select', 'label' => 'Fiori massimi all\'ora dallo stesso indirizzo', 'default' => '30', 'options' => array( '10' => '10', '30' => '30 (consigliato)', '60' => '60', '120' => '120 (eventi con molte persone dalla stessa rete)' ), 'help' => 'Ogni persona può lasciare un fiore al giorno per necrologio.' ),
+					'msg_max'      => array( 'type' => 'select', 'label' => 'Lunghezza massima di un messaggio', 'default' => '2000', 'options' => array( '500' => 'Breve (500 caratteri)', '1000' => 'Media (1.000 caratteri)', '2000' => 'Lunga (2.000 caratteri)', '4000' => 'Molto lunga (4.000 caratteri)' ) ),
 					'noindex_empty'=> $on + array( 'label' => 'Pagina elenco fuori da Google finché non ci sono necrologi' ),
 					'theme_compat' => array( 'type' => 'select', 'label' => 'Adattamento al tema', 'default' => 'auto', 'options' => array( 'auto' => 'Automatico', 'divi' => 'Divi', 'nessuno' => 'Nessuno' ), 'help' => 'Nasconde barra laterale e meta del tema sulle schede.' ),
 				),
@@ -178,7 +195,7 @@ function memoria_schema() {
 					'q_on'         => $on + array( 'label' => 'Modulo rapido attivo' ),
 					'q_page'       => array( 'type' => 'page', 'label' => 'Pagina del modulo', 'default' => 0, 'help' => 'Deve contenere [necrologio_rapido]. Resta fuori da Google e dalla cache.' ),
 					'q_key'        => array( 'type' => 'key', 'label' => 'Chiave del link privato', 'default' => '' ),
-					'q_rate'       => array( 'type' => 'number', 'label' => 'Pubblicazioni massime all\'ora', 'default' => 10, 'min' => 1, 'max' => 100 ),
+					'q_rate'       => array( 'type' => 'select', 'label' => 'Pubblicazioni massime all\'ora', 'default' => '10', 'options' => array( '5' => '5', '10' => '10 (consigliato)', '20' => '20' ), 'help' => 'Protegge se il link finisce in mani sbagliate.' ),
 					'q_notify'     => array( 'type' => 'email', 'label' => 'Avvisa a ogni pubblicazione', 'default' => '', 'help' => 'Vuota: l\'email dell\'amministratore del sito.' ),
 				),
 				'Valori e testi' => array(
@@ -193,6 +210,38 @@ function memoria_schema() {
 		),
 	);
 	return $s;
+}
+
+/** Tavolozze: ogni ruolo di colore ha un valore coerente con gli altri. */
+function memoria_palettes() {
+	$w = 'oklch(100% 0 0)';
+	return array(
+		'erbario' => array( 'label' => 'Erbario (carta calda, fiori azzurri)', 'c' => array( 'c_paper' => 'oklch(97.4% 0.012 85)', 'c_card' => 'oklch(99.2% 0.006 85)', 'c_ink' => 'oklch(27% 0.02 60)', 'c_muted' => 'oklch(50% 0.02 60)', 'c_rule' => 'oklch(84% 0.02 75)', 'c_accent' => 'oklch(38.6% 0.116 293.2)', 'c_btn_text' => $w, 'c_photo_bg' => $w, 'c_mount' => 'oklch(36% 0.025 60)', 'c_petal' => 'oklch(75% 0.1 245)', 'c_petal_edge' => 'oklch(56% 0.11 250)', 'c_eye' => 'oklch(87% 0.13 92)', 'c_stem' => 'oklch(47% 0.045 140)' ) ),
+		'lavanda' => array( 'label' => 'Lavanda (viola del marchio)', 'c' => array( 'c_paper' => 'oklch(97.5% 0.01 295)', 'c_card' => 'oklch(99.3% 0.004 295)', 'c_ink' => 'oklch(26% 0.03 293)', 'c_muted' => 'oklch(50% 0.03 293)', 'c_rule' => 'oklch(86% 0.02 293)', 'c_accent' => 'oklch(38.6% 0.116 293.2)', 'c_btn_text' => $w, 'c_photo_bg' => $w, 'c_mount' => 'oklch(34% 0.04 293)', 'c_petal' => 'oklch(74% 0.09 285)', 'c_petal_edge' => 'oklch(52% 0.12 288)', 'c_eye' => 'oklch(88% 0.12 95)', 'c_stem' => 'oklch(48% 0.04 150)' ) ),
+		'salvia'  => array( 'label' => 'Salvia (verde tenue)', 'c' => array( 'c_paper' => 'oklch(97% 0.012 130)', 'c_card' => 'oklch(99% 0.006 130)', 'c_ink' => 'oklch(26% 0.02 150)', 'c_muted' => 'oklch(49% 0.025 150)', 'c_rule' => 'oklch(85% 0.02 140)', 'c_accent' => 'oklch(42% 0.07 160)', 'c_btn_text' => $w, 'c_photo_bg' => $w, 'c_mount' => 'oklch(33% 0.03 150)', 'c_petal' => 'oklch(76% 0.1 245)', 'c_petal_edge' => 'oklch(55% 0.11 250)', 'c_eye' => 'oklch(87% 0.13 92)', 'c_stem' => 'oklch(45% 0.06 145)' ) ),
+		'pietra'  => array( 'label' => 'Pietra (grigi neutri)', 'c' => array( 'c_paper' => 'oklch(97% 0.003 250)', 'c_card' => 'oklch(99.5% 0 0)', 'c_ink' => 'oklch(24% 0.01 260)', 'c_muted' => 'oklch(50% 0.01 260)', 'c_rule' => 'oklch(86% 0.005 260)', 'c_accent' => 'oklch(30% 0.02 260)', 'c_btn_text' => $w, 'c_photo_bg' => $w, 'c_mount' => 'oklch(30% 0.01 260)', 'c_petal' => 'oklch(74% 0.08 245)', 'c_petal_edge' => 'oklch(54% 0.1 250)', 'c_eye' => 'oklch(86% 0.12 92)', 'c_stem' => 'oklch(45% 0.03 150)' ) ),
+		'seppia'  => array( 'label' => 'Seppia (toni caldi, d\'archivio)', 'c' => array( 'c_paper' => 'oklch(95.5% 0.02 75)', 'c_card' => 'oklch(98% 0.012 80)', 'c_ink' => 'oklch(28% 0.03 50)', 'c_muted' => 'oklch(48% 0.035 55)', 'c_rule' => 'oklch(82% 0.03 70)', 'c_accent' => 'oklch(42% 0.08 45)', 'c_btn_text' => $w, 'c_photo_bg' => 'oklch(98.5% 0.01 85)', 'c_mount' => 'oklch(32% 0.03 50)', 'c_petal' => 'oklch(76% 0.08 240)', 'c_petal_edge' => 'oklch(55% 0.1 245)', 'c_eye' => 'oklch(85% 0.13 85)', 'c_stem' => 'oklch(46% 0.05 120)' ) ),
+	);
+}
+
+function memoria_palette_labels() {
+	$o = array();
+	foreach ( memoria_palettes() as $k => $p ) {
+		$o[ $k ] = $p['label'];
+	}
+	$o['personalizzata'] = 'Personalizzata';
+	return $o;
+}
+
+/** Varianti proposte per un colore: i valori di quel ruolo nelle tavolozze. */
+function memoria_color_choices( $key ) {
+	$c = array();
+	foreach ( memoria_palettes() as $k => $p ) {
+		if ( isset( $p['c'][ $key ] ) ) {
+			$c[ $p['c'][ $key ] ] = $p['label'];
+		}
+	}
+	return $c;
 }
 
 /** Elenco piatto chiave => definizione. */
@@ -266,9 +315,16 @@ function memoria_sanitize( $in ) {
 					break;
 				}
 				$n = (float) str_replace( ',', '.', (string) $v );
-				$n = max( $def['min'] ?? -INF, min( $def['max'] ?? INF, $n ) );
+				$min = $def['min'] ?? 0;
+				$stp = $def['step'] ?? 1;
+				$n   = max( $min, min( $def['max'] ?? INF, $n ) );
+				// Accetta solo i valori sul passo previsto (o il predefinito, che può stare fuori passo).
+				if ( abs( $n - $def['default'] ) > 0.001 ) {
+					$n = min( $def['max'] ?? INF, $min + round( ( $n - $min ) / $stp ) * $stp );
+				}
 				$out[ $k ] = ( isset( $def['step'] ) && floor( $def['step'] ) != $def['step'] ) ? round( $n, 2 ) : (int) round( $n );
 				break;
+			case 'palette':
 			case 'select':
 				$out[ $k ] = isset( $def['options'][ (string) $v ] ) ? (string) $v : $def['default'];
 				break;
