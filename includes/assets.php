@@ -174,3 +174,33 @@ add_filter( 'body_class', function ( $c ) {
 	}
 	return $c;
 } );
+
+/*
+ * SiteGround Optimizer copia gli script in file minificati senza versione:
+ * dopo un aggiornamento i visitatori potrebbero ricevere la copia vecchia.
+ * I file di Memoria sono piccoli: restano fuori da minificazione e unione,
+ * così vale il ?ver= di WordPress.
+ */
+$memoria_sgo_exclude = function ( $list ) {
+	return array_merge( (array) $list, array( 'memoria', 'memoria-qr', 'memoria-turnstile', 'memoria-fonts' ) );
+};
+foreach ( array( 'sgo_js_minify_exclude', 'sgo_javascript_combine_exclude', 'sgo_js_async_exclude', 'sgo_css_minify_exclude', 'sgo_css_combine_exclude' ) as $memoria_f ) {
+	add_filter( $memoria_f, $memoria_sgo_exclude );
+}
+
+// Nuova versione installata: svuota la cache delle pagine (anche quella di SiteGround).
+add_action( 'init', function () {
+	if ( get_option( 'memoria_version' ) === MEMORIA_VERSION ) {
+		return;
+	}
+	update_option( 'memoria_version', MEMORIA_VERSION, true );
+	if ( function_exists( 'sg_cachepress_purge_everything' ) ) {
+		sg_cachepress_purge_everything();
+	} elseif ( function_exists( 'sg_cachepress_purge_cache' ) ) {
+		sg_cachepress_purge_cache();
+	}
+	if ( function_exists( 'rocket_clean_domain' ) ) {
+		rocket_clean_domain();
+	}
+	do_action( 'litespeed_purge_all' );
+}, 20 );

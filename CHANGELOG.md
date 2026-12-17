@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1 (17 dicembre 2026)
+
+- I file di Memoria restano fuori da minificazione e unione di SiteGround Optimizer (che li copiava senza versione: dopo un aggiornamento poteva servire lo script vecchio).
+- A ogni nuova versione la cache delle pagine viene svuotata da sola.
+
 ## 1.2.0 (17 dicembre 2026)
 
 - Misurazione: eventi per Google Tag Manager (memoria_fiore, memoria_messaggio, memoria_condividi, memoria_chiamata) e QR con utm_source manifesto, santino o qr, per contare le visite arrivate dalla carta.
