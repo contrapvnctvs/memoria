@@ -8,7 +8,7 @@ Necrologi online per onoranze funebri, come plugin WordPress.
 - **Messaggi di condoglianze**: sempre moderati, Cloudflare Turnstile, email con "Approva" ed "Elimina" (il link apre una conferma, quindi i controlli automatici dei link nelle email non approvano nulla).
 - **Modulo rapido da telefono**: link privato con chiave, pubblica subito, poi WhatsApp e QR code per i manifesti.
 - **QR code generato sul sito** (nessun servizio esterno), con utm per misurare le visite da manifesti e santini.
-- **Stampe**: manifesto A4, foglio di santini, libro delle condoglianze (stampa o PDF dal browser).
+- **Stampe**: editor del manifesto (5 tipi, formati fino a 70×100, simbolo, testi modificabili e salvati, adattamento automatico), foglio di santini, libro delle condoglianze. Stampa o PDF dal browser.
 - **Modulo rapido**: anche modifica e ritiro dei necrologi dal telefono.
 - **Misurazione**: eventi `memoria_fiore`, `memoria_messaggio`, `memoria_condividi`, `memoria_chiamata` nel dataLayer di Google Tag Manager.
 - **Pannello** in Necrologi › Impostazioni: colori (oklch), caratteri, impaginazione, cornice e tono della foto, pulsanti, elenco, testi, funzioni, contatti, anti-spam, modulo rapido. Anteprima dal vivo (scheda, elenco, elenco vuoto; computer e telefono). Esporta e importa le impostazioni tra siti.

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0 (17 dicembre 2026)
+
+- Editor del manifesto: tipi necrologio, partecipazione, ringraziamento, trigesimo e anniversario; formati A4, A3, 50×70 e 70×100; simbolo (nessuno, croce, rametto); lui, lei o neutro; foto, bianco e nero, QR.
+- Testi proposti secondo le formule d'uso ("È mancata all'affetto dei suoi cari", "di anni", "I funerali avranno luogo…", "Si ringrazia anticipatamente…"), modificabili cliccandoci sopra e salvati nel necrologio.
+- I testi si adattano da soli al foglio (nome alla larghezza, corpo all'altezza). PDF alla misura scelta per la tipografia.
+- Santini: testi modificabili, le quattro copie si aggiornano insieme; frase facoltativa.
+
 ## 1.2.2 (17 dicembre 2026)
 
 - Il ?ver= dei file di Memoria resta anche con l'opzione di SiteGround che toglie le query string: dopo un aggiornamento i browser scaricano i file nuovi.

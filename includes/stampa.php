@@ -23,7 +23,7 @@ add_action( 'template_redirect', function () {
 	nocache_headers();
 	header( 'X-Robots-Tag: noindex, nofollow', true );
 	header( 'Content-Type: text/html; charset=UTF-8' );
-	echo memoria_print_page( $id, $type ); // phpcs:ignore WordPress.Security.EscapeOutput
+	echo 'manifesto' === $type ? memoria_manifesto_page( $id ) : memoria_print_page( $id, $type ); // phpcs:ignore WordPress.Security.EscapeOutput
 	exit;
 } );
 
@@ -89,6 +89,10 @@ h1,h2,.serif{font-family:var(--m-fh);font-weight:var(--m-fh-w)}
 .card .sprig{width:16mm;margin:5mm 0 0}
 .card .qrbox{margin-top:auto;text-align:left;gap:3mm}.card .qrbox img{width:20mm;height:20mm}.card .qrbox p{font-size:8pt}
 .card .ag{font-size:7.5pt;color:var(--m-muted);margin-top:3mm}
+.card .phrase{font-family:var(--m-fh);font-style:italic;font-size:10.5pt;line-height:1.4;margin-top:4mm;max-width:80mm;white-space:pre-line}
+[contenteditable]{outline:none;cursor:text}[contenteditable]:empty::before{content:attr(data-ph);color:oklch(72% 0 0)}
+@media screen{[contenteditable]:hover{box-shadow:0 0 0 1px oklch(70% 0.1 250 / .6)}[contenteditable]:focus{box-shadow:0 0 0 2px oklch(60% 0.15 250)}}
+@media print{[contenteditable]:empty{display:none}}
 /* Libro */
 .book{padding:22mm 22mm 18mm}
 .book header{text-align:center;border-bottom:.3mm solid var(--m-ink);padding-bottom:8mm;margin-bottom:8mm}
@@ -119,10 +123,11 @@ h1,h2,.serif{font-family:var(--m-fh);font-weight:var(--m-fh-w)}
 			. ( $fun ? '<div class="fun"><small>Funerale</small><div>' . esc_html( $fun ) . '</div></div>' : '' )
 			. '<div class="foot"><div class="ag"><b>' . esc_html( $agency ) . '</b>' . esc_html( $info ) . '</div>' . $qrbox . '</div></div>';
 	} elseif ( 'santino' === $type ) {
-		$card = '<div class="card"><div class="kick">' . esc_html( memoria_t( 't_kicker' ) ) . '</div>'
+		$card = '<div class="card"><div class="kick" contenteditable="plaintext-only" data-sync="kick">' . esc_html( memoria_t( 't_kicker' ) ) . '</div>'
 			. ( has_post_thumbnail( $id ) ? memoria_print_photo( $id, 'medium_large' ) : '<div class="sprig">' . memoria_sprig( true ) . '</div>' )
-			. '<h2>' . esc_html( $name ) . '</h2><div class="yrs">' . esc_html( memoria_print_years( $id ) ) . '</div>'
-			. $qrbox . '<div class="ag">' . esc_html( $agency ) . '</div></div>';
+			. '<h2 contenteditable="plaintext-only" data-sync="name">' . esc_html( $name ) . '</h2><div class="yrs" contenteditable="plaintext-only" data-sync="yrs">' . esc_html( memoria_print_years( $id ) ) . '</div>'
+			. '<div class="phrase" contenteditable="plaintext-only" data-sync="phrase" data-ph="Frase (facoltativa)"></div>'
+			. $qrbox . '<div class="ag" contenteditable="plaintext-only" data-sync="ag">' . esc_html( $agency ) . '</div></div>';
 		$body = '<div class="sheet san">' . str_repeat( $card, 4 ) . '</div>';
 	} else {
 		$comments = get_comments( array( 'post_id' => $id, 'status' => 'approve', 'order' => 'ASC' ) );
@@ -145,6 +150,7 @@ h1,h2,.serif{font-family:var(--m-fh);font-weight:var(--m-fh-w)}
 	}
 
 	$bar = '<div class="bar"><span>' . esc_html( $titles[ $type ] . ': ' . $name ) . '</span>'
+		. ( 'santino' === $type ? '<span>Clicca sui testi per modificarli</span>' : '' )
 		. ( 'libro' !== $type ? '<label><input type="checkbox" id="bw"> Foto in bianco e nero</label>' : '' )
 		. '<button type="button" onclick="window.print()">Stampa o salva PDF</button></div>';
 
@@ -153,6 +159,6 @@ h1,h2,.serif{font-family:var(--m-fh);font-weight:var(--m-fh-w)}
 		. '<link rel="stylesheet" href="' . esc_url( MEMORIA_URL . 'assets/memoria.css?v=' . MEMORIA_VERSION ) . '">'
 		. '<style>' . $css . '</style></head><body class="memoria-scope">' . $bar . $body
 		. '<script src="' . esc_url( MEMORIA_URL . 'assets/qrcode.js?v=2.0.4' ) . '"></script>'
-		. '<script>document.querySelectorAll("[data-qr]").forEach(function(i){var q=qrcode(0,"M");q.addData(i.getAttribute("data-qr"));q.make();i.src=q.createDataURL(10,2);});var bw=document.getElementById("bw");if(bw)bw.addEventListener("change",function(){document.body.classList.toggle("bw",bw.checked);});</script>'
+		. '<script>document.querySelectorAll("[data-qr]").forEach(function(i){var q=qrcode(0,"M");q.addData(i.getAttribute("data-qr"));q.make();i.src=q.createDataURL(10,2);});document.querySelectorAll("[data-sync]").forEach(function(el){el.addEventListener("input",function(){var k=el.getAttribute("data-sync");document.querySelectorAll("[data-sync=\""+k+"\"]").forEach(function(o){if(o!==el)o.textContent=el.innerText;});});});var bw=document.getElementById("bw");if(bw)bw.addEventListener("change",function(){document.body.classList.toggle("bw",bw.checked);});</script>'
 		. '</body></html>';
 }
