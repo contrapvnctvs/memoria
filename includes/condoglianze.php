@@ -193,8 +193,18 @@ add_action( 'comment_post', function ( $cid, $approved ) {
 	$html .= '<p><a href="' . esc_url( $ok ) . '" style="display:inline-block;padding:14px 26px;background:' . $acc . ';color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold">Approva e pubblica</a>&nbsp;&nbsp;';
 	$html .= '<a href="' . esc_url( $no ) . '" style="display:inline-block;padding:14px 26px;background:#efecea;color:#a23b2a;text-decoration:none;border-radius:8px;font-weight:bold">Elimina</a></p>';
 	$html .= '<p style="font-size:13px;color:#777">Il messaggio resta nascosto finché non lo approvi.</p></div>';
-	wp_mail( memoria_mod_email(), 'Condoglianze da approvare: ' . $name, $html, array( 'Content-Type: text/html; charset=UTF-8' ) );
+	wp_mail( memoria_mod_recipients( $c->comment_post_ID ), 'Condoglianze da approvare: ' . $name, $html, array( 'Content-Type: text/html; charset=UTF-8' ) );
 }, 10, 2 );
+
+/** Chi approva: l'agenzia, la famiglia o entrambi, secondo le impostazioni. */
+function memoria_mod_recipients( $post_id ) {
+	$fam  = sanitize_email( (string) get_post_meta( $post_id, MEMORIA_META . 'famiglia', true ) );
+	$mode = memoria_opt( 'mod_to' );
+	if ( ! is_email( $fam ) || 'agenzia' === $mode ) {
+		return array( memoria_mod_email() );
+	}
+	return 'famiglia' === $mode ? array( $fam ) : array_unique( array( memoria_mod_email(), $fam ) );
+}
 
 // La pagina si aggiorna appena un messaggio viene approvato o tolto.
 add_action( 'transition_comment_status', function ( $new, $old, $c ) {

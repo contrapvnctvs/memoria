@@ -43,7 +43,11 @@ add_action( 'add_meta_boxes', function () {
 			);
 		}
 		echo '<p>Nome e cognome: titolo. Foto: "Immagine in evidenza". Testo del necrologio: editor qui sopra. Pubblicare solo con il consenso della famiglia.</p>';
+		echo '<p><label for="memoria_famiglia"><strong>Email della famiglia</strong> (facoltativa)</label><br><input type="email" class="widefat" id="memoria_famiglia" name="memoria_famiglia" value="' . esc_attr( get_post_meta( $post->ID, MEMORIA_META . 'famiglia', true ) ) . '"><br><span class="description">Riceve le email di approvazione dei messaggi se in Impostazioni › Anti-spam è previsto.</span></p>';
 		echo '<p><label for="memoria_fiori_n"><strong>Fiori lasciati</strong></label><br><input type="number" min="0" id="memoria_fiori_n" name="memoria_fiori_n" value="' . (int) memoria_fiori( $post->ID ) . '" style="width:110px"></p>';
+		if ( 'publish' === $post->post_status ) {
+			echo '<p><strong>Da stampare:</strong> ' . memoria_print_links( $post->ID ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput
+		}
 	}, MEMORIA_CPT, 'normal', 'high' );
 } );
 
@@ -56,8 +60,19 @@ add_action( 'save_post_' . MEMORIA_CPT, function ( $id ) {
 	}
 	foreach ( array_keys( memoria_fields_meta() ) as $k ) {
 		if ( isset( $_POST[ 'memoria_' . $k ] ) ) {
-			update_post_meta( $id, MEMORIA_META . $k, sanitize_text_field( wp_unslash( $_POST[ 'memoria_' . $k ] ) ) );
+			$v = sanitize_text_field( wp_unslash( $_POST[ 'memoria_' . $k ] ) );
+			if ( $v !== memoria_meta( $id, $k ) ) {
+				// Cambiato a mano: i valori grezzi del modulo rapido non valgono più.
+				$raw = array( 'nascita' => array( 'raw_nascita' ), 'morte' => array( 'raw_morte' ), 'funerale' => array( 'raw_fdata', 'raw_fora', 'raw_fluogo' ) );
+				foreach ( $raw[ $k ] ?? array() as $r ) {
+					delete_post_meta( $id, MEMORIA_META . $r );
+				}
+			}
+			update_post_meta( $id, MEMORIA_META . $k, $v );
 		}
+	}
+	if ( isset( $_POST['memoria_famiglia'] ) ) {
+		update_post_meta( $id, MEMORIA_META . 'famiglia', sanitize_email( wp_unslash( $_POST['memoria_famiglia'] ) ) );
 	}
 	if ( isset( $_POST['memoria_fiori_n'] ) ) {
 		update_post_meta( $id, MEMORIA_META . 'fiori', absint( $_POST['memoria_fiori_n'] ) );

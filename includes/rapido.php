@@ -1,6 +1,7 @@
 <?php
 /**
  * Modulo rapido da telefono: pagina con [necrologio_rapido], aperta solo con ?k=CHIAVE.
+ * Pubblica, modifica, toglie dal sito e porta alle stampe.
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -13,9 +14,9 @@ function memoria_q_ok() {
 	return memoria_opt( 'q_on' ) && strlen( $k ) >= 16 && isset( $_REQUEST['k'] ) && hash_equals( $k, (string) wp_unslash( $_REQUEST['k'] ) );
 }
 
-function memoria_q_url() {
+function memoria_q_url( $args = array() ) {
 	$p = (int) memoria_opt( 'q_page' );
-	return $p ? add_query_arg( 'k', memoria_q_key(), get_permalink( $p ) ) : '';
+	return $p ? add_query_arg( array_merge( array( 'k' => memoria_q_key() ), $args ), get_permalink( $p ) ) : '';
 }
 
 /** Data AAAA-MM-GG in italiano ("3 marzo 1938"); stringa vuota se assente o non valida. */
@@ -25,6 +26,30 @@ function memoria_it_date( $ymd, $format = 'j F Y' ) {
 	}
 	$ts = strtotime( $ymd . ' 12:00' );
 	return $ts ? mb_strtolower( date_i18n( $format, $ts ) ) : '';
+}
+
+/** "3 marzo 1938" → "1938-03-03" (anche per i necrologi scritti a mano). */
+function memoria_parse_it_date( $s ) {
+	$m = array( 'gennaio' => 1, 'febbraio' => 2, 'marzo' => 3, 'aprile' => 4, 'maggio' => 5, 'giugno' => 6, 'luglio' => 7, 'agosto' => 8, 'settembre' => 9, 'ottobre' => 10, 'novembre' => 11, 'dicembre' => 12,
+		'january' => 1, 'february' => 2, 'march' => 3, 'april' => 4, 'may' => 5, 'june' => 6, 'july' => 7, 'august' => 8, 'september' => 9, 'october' => 10, 'november' => 11, 'december' => 12 );
+	if ( preg_match( '/(\d{1,2})\s+([a-zà-ù]+)\s+(\d{4})/iu', (string) $s, $x ) && isset( $m[ mb_strtolower( $x[2] ) ] ) ) {
+		return sprintf( '%04d-%02d-%02d', $x[3], $m[ mb_strtolower( $x[2] ) ], $x[1] );
+	}
+	if ( preg_match( '/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/', trim( (string) $s ), $x ) ) {
+		return sprintf( '%04d-%02d-%02d', $x[3], $x[2], $x[1] );
+	}
+	return '';
+}
+
+/** Età in anni compiuti, se entrambe le date sono leggibili. */
+function memoria_age( $id ) {
+	$n = get_post_meta( $id, MEMORIA_META . 'raw_nascita', true ) ?: memoria_parse_it_date( memoria_meta( $id, 'nascita' ) );
+	$m = get_post_meta( $id, MEMORIA_META . 'raw_morte', true ) ?: memoria_parse_it_date( memoria_meta( $id, 'morte' ) );
+	if ( ! $n || ! $m ) {
+		return 0;
+	}
+	$a = date_diff( date_create( $n ), date_create( $m ) );
+	return ( $a && ! $a->invert ) ? (int) $a->y : 0;
 }
 
 function memoria_is_q_page() {
@@ -46,7 +71,20 @@ add_action( 'template_redirect', function () {
 	}
 }, 1 );
 
-// Salvataggio.
+/** Funerale in testo, dai campi separati. */
+function memoria_funeral_text( $f_data, $f_ora, $f_luogo ) {
+	$d   = memoria_it_date( $f_data, 'l j F' );
+	$out = $d ? mb_strtoupper( mb_substr( $d, 0, 1 ) ) . mb_substr( $d, 1 ) : '';
+	if ( preg_match( '/^\d{1,2}:\d{2}$/', $f_ora ) ) {
+		$out .= ( $out ? ', ' : '' ) . 'ore ' . $f_ora;
+	}
+	if ( $f_luogo ) {
+		$out .= ( $out ? ', ' : '' ) . $f_luogo;
+	}
+	return $out;
+}
+
+// Salvataggio: nuovo, modifica, togli dal sito.
 add_action( 'init', function () {
 	if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) || empty( $_POST['memoria_quick'] ) ) {
 		return;
@@ -56,7 +94,19 @@ add_action( 'init', function () {
 	}
 	$back = memoria_q_url();
 	if ( ! $back ) {
-		$back = remove_query_arg( array( 'ok', 'err' ), wp_get_referer() ? wp_get_referer() : home_url( '/' ) );
+		$back = remove_query_arg( array( 'ok', 'err', 'edit', 'tolto' ), wp_get_referer() ? wp_get_referer() : home_url( '/' ) );
+	}
+	$edit = absint( $_POST['memoria_edit'] ?? 0 );
+	if ( $edit && ( MEMORIA_CPT !== get_post_type( $edit ) ) ) {
+		wp_die( 'Necrologio non trovato.', '', array( 'response' => 404 ) );
+	}
+
+	// Togli dal sito: torna in bozza, recuperabile dalla bacheca.
+	if ( $edit && ! empty( $_POST['memoria_unpublish'] ) ) {
+		wp_update_post( array( 'ID' => $edit, 'post_status' => 'draft' ) );
+		memoria_purge_post( $edit );
+		wp_safe_redirect( add_query_arg( 'tolto', $edit, $back ) );
+		exit;
 	}
 
 	$n = (int) get_transient( 'memoria_quick_count' );
@@ -65,48 +115,62 @@ add_action( 'init', function () {
 		exit;
 	}
 	$nome = sanitize_text_field( wp_unslash( $_POST['nome'] ?? '' ) );
-	if ( '' === $nome || empty( $_POST['consenso'] ) ) {
-		wp_safe_redirect( add_query_arg( 'err', 'dati', $back ) );
+	if ( '' === $nome || ( ! $edit && empty( $_POST['consenso'] ) ) ) {
+		wp_safe_redirect( add_query_arg( array_filter( array( 'err' => 'dati', 'edit' => $edit ?: null ) ), $back ) );
 		exit;
 	}
-	$nascita = memoria_it_date( sanitize_text_field( wp_unslash( $_POST['nascita'] ?? '' ) ) );
-	$morte   = memoria_it_date( sanitize_text_field( wp_unslash( $_POST['morte'] ?? '' ) ) );
-	$luogo   = sanitize_text_field( wp_unslash( $_POST['luogo'] ?? '' ) );
-	$f_data  = memoria_it_date( sanitize_text_field( wp_unslash( $_POST['f_data'] ?? '' ) ), 'l j F' );
+	$raw = array();
+	foreach ( array( 'nascita', 'morte', 'f_data' ) as $k ) {
+		$v         = sanitize_text_field( wp_unslash( $_POST[ $k ] ?? '' ) );
+		$raw[ $k ] = preg_match( '/^\d{4}-\d{2}-\d{2}$/', $v ) ? $v : '';
+	}
 	$f_ora   = sanitize_text_field( wp_unslash( $_POST['f_ora'] ?? '' ) );
+	$f_ora   = preg_match( '/^\d{1,2}:\d{2}$/', $f_ora ) ? $f_ora : '';
 	$f_luogo = sanitize_text_field( wp_unslash( $_POST['f_luogo'] ?? '' ) );
+	$luogo   = sanitize_text_field( wp_unslash( $_POST['luogo'] ?? '' ) );
 	$testo   = sanitize_textarea_field( wp_unslash( $_POST['testo'] ?? '' ) );
-
-	$funerale = $f_data ? mb_strtoupper( mb_substr( $f_data, 0, 1 ) ) . mb_substr( $f_data, 1 ) : '';
-	if ( preg_match( '/^\d{1,2}:\d{2}$/', $f_ora ) ) {
-		$funerale .= ( $funerale ? ', ' : '' ) . 'ore ' . $f_ora;
-	}
-	if ( $f_luogo ) {
-		$funerale .= ( $funerale ? ', ' : '' ) . $f_luogo;
-	}
+	$fam     = sanitize_email( wp_unslash( $_POST['famiglia'] ?? '' ) );
+	$morte   = memoria_it_date( $raw['morte'] );
 	if ( '' === $testo ) {
 		$testo = $morte ? memoria_t( 'q_text_date', array( 'nome' => $nome, 'data' => $morte ) ) : memoria_t( 'q_text_nodate', array( 'nome' => $nome ) );
 	}
 
-	$admins = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) );
-	$id     = wp_insert_post( array(
-		'post_type'      => MEMORIA_CPT,
-		'post_status'    => 'publish',
-		'post_title'     => $nome,
-		'post_content'   => wpautop( esc_html( $testo ) ),
-		'post_author'    => $admins ? (int) $admins[0] : 1,
-		'comment_status' => 'open',
-	), true );
-	if ( is_wp_error( $id ) ) {
+	$post = array(
+		'post_type'    => MEMORIA_CPT,
+		'post_title'   => $nome,
+		'post_content' => wpautop( esc_html( $testo ) ),
+	);
+	if ( $edit ) {
+		$post['ID'] = $edit;
+		$id         = wp_update_post( $post, true );
+	} else {
+		$admins                 = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) );
+		$post['post_status']    = 'publish';
+		$post['post_author']    = $admins ? (int) $admins[0] : 1;
+		$post['comment_status'] = 'open';
+		$id                     = wp_insert_post( $post, true );
+	}
+	if ( is_wp_error( $id ) || ! $id ) {
 		wp_safe_redirect( add_query_arg( 'err', 'salvataggio', $back ) );
 		exit;
 	}
-	update_post_meta( $id, MEMORIA_META . 'nascita', $nascita );
+	update_post_meta( $id, MEMORIA_META . 'nascita', memoria_it_date( $raw['nascita'] ) );
 	update_post_meta( $id, MEMORIA_META . 'morte', $morte );
 	update_post_meta( $id, MEMORIA_META . 'luogo', $luogo );
-	update_post_meta( $id, MEMORIA_META . 'funerale', $funerale );
-	update_post_meta( $id, MEMORIA_META . 'consenso', current_time( 'mysql' ) );
+	update_post_meta( $id, MEMORIA_META . 'funerale', memoria_funeral_text( $raw['f_data'], $f_ora, $f_luogo ) );
+	update_post_meta( $id, MEMORIA_META . 'raw_nascita', $raw['nascita'] );
+	update_post_meta( $id, MEMORIA_META . 'raw_morte', $raw['morte'] );
+	update_post_meta( $id, MEMORIA_META . 'raw_fdata', $raw['f_data'] );
+	update_post_meta( $id, MEMORIA_META . 'raw_fora', $f_ora );
+	update_post_meta( $id, MEMORIA_META . 'raw_fluogo', $f_luogo );
+	update_post_meta( $id, MEMORIA_META . 'famiglia', $fam );
+	if ( ! $edit ) {
+		update_post_meta( $id, MEMORIA_META . 'consenso', current_time( 'mysql' ) );
+	}
 
+	if ( $edit && ! empty( $_POST['togli_foto'] ) ) {
+		delete_post_thumbnail( $id );
+	}
 	if ( ! empty( $_FILES['foto']['name'] ) && empty( $_FILES['foto']['error'] ) && $_FILES['foto']['size'] < 12 * 1024 * 1024 ) {
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 		require_once ABSPATH . 'wp-admin/includes/media.php';
@@ -126,28 +190,45 @@ add_action( 'init', function () {
 	$to = is_email( memoria_opt( 'q_notify' ) ) ? memoria_opt( 'q_notify' ) : get_option( 'admin_email' );
 	wp_mail(
 		$to,
-		'Nuovo necrologio pubblicato: ' . $nome,
-		"È stato pubblicato un necrologio dal modulo rapido.\n\nPagina: " . get_permalink( $id ) . "\nModifica o togli: " . admin_url( 'post.php?post=' . $id . '&action=edit' )
+		( $edit ? 'Necrologio modificato: ' : 'Nuovo necrologio pubblicato: ' ) . $nome,
+		( $edit ? 'È stato modificato' : 'È stato pubblicato' ) . " un necrologio dal modulo rapido.\n\nPagina: " . get_permalink( $id ) . "\nModifica o togli: " . admin_url( 'post.php?post=' . $id . '&action=edit' )
 	);
 
-	wp_safe_redirect( add_query_arg( 'ok', $id, $back ) );
+	wp_safe_redirect( add_query_arg( $edit ? 'mod' : 'ok', $id, $back ) );
 	exit;
 } );
 
-// Modulo.
-add_shortcode( 'necrologio_rapido', function () {
-	if ( ! memoria_q_ok() ) {
-		return '<div class="memoria-q"><p>Pagina non disponibile.</p></div>';
-	}
-	$k   = esc_attr( memoria_q_key() );
+/** Valori del modulo per un necrologio esistente (anche se scritto a mano in bacheca). */
+function memoria_q_values( $id ) {
+	$g   = function ( $k ) use ( $id ) {
+		return (string) get_post_meta( $id, MEMORIA_META . $k, true );
+	};
+	$raw = $g( 'raw_fdata' ) || $g( 'raw_fora' ) || $g( 'raw_fluogo' );
+	$txt = trim( wp_strip_all_tags( str_replace( array( '</p>', '<br />', '<br>' ), array( "\n\n", "\n", "\n" ), (string) get_post_field( 'post_content', $id ) ) ) );
+	return array(
+		'nome'     => get_the_title( $id ),
+		'nascita'  => $g( 'raw_nascita' ) ?: memoria_parse_it_date( memoria_meta( $id, 'nascita' ) ),
+		'morte'    => $g( 'raw_morte' ) ?: memoria_parse_it_date( memoria_meta( $id, 'morte' ) ),
+		'luogo'    => memoria_meta( $id, 'luogo' ),
+		'f_data'   => $g( 'raw_fdata' ),
+		'f_ora'    => $g( 'raw_fora' ),
+		'f_luogo'  => $raw ? $g( 'raw_fluogo' ) : memoria_meta( $id, 'funerale' ),
+		'testo'    => preg_replace( "/\n{3,}/", "\n\n", $txt ),
+		'famiglia' => $g( 'famiglia' ),
+		'foto'     => has_post_thumbnail( $id ),
+	);
+}
+
+function memoria_q_css() {
 	$acc = esc_attr( memoria_opt( 'c_accent' ) );
-	$css = '<style>
+	return '<style>
 .memoria-q{--qa:' . $acc . ';max-width:560px;margin:0 auto;padding:28px 18px 56px;font-size:17px;box-sizing:border-box}
 .memoria-q *{box-sizing:border-box}
 .memoria-q h1{font-size:28px;line-height:1.2;padding-bottom:6px;color:var(--qa)}
+.memoria-q h2{font-size:20px;margin:36px 0 8px;padding:0;color:var(--qa)}
 .memoria-q label{display:block;font-weight:600;margin:16px 0 6px;color:oklch(25% 0.02 60)}
 .memoria-q small{display:block;font-weight:400;color:oklch(50% 0.02 60)}
-.memoria-q input[type=text],.memoria-q input[type=date],.memoria-q input[type=time],.memoria-q textarea{width:100%;font-size:18px;padding:12px 14px;border:1px solid oklch(85% 0.015 60);border-radius:10px;background:oklch(99% 0.003 60)}
+.memoria-q input[type=text],.memoria-q input[type=email],.memoria-q input[type=date],.memoria-q input[type=time],.memoria-q textarea{width:100%;font-family:inherit;font-size:18px;padding:12px 14px;border:1px solid oklch(85% 0.015 60);border-radius:10px;background:oklch(99% 0.003 60)}
 .memoria-q .row{display:flex;gap:12px}.memoria-q .row>div{flex:1;min-width:0}
 .memoria-q fieldset{border:1px solid oklch(90% 0.012 60);border-radius:12px;padding:6px 14px 16px;margin:20px 0 0;min-width:0}
 .memoria-q legend{font-weight:700;padding:0 6px;color:var(--qa)}
@@ -157,30 +238,57 @@ add_shortcode( 'necrologio_rapido', function () {
 .memoria-q .cons input{width:24px;height:24px;flex:none;margin-top:2px}
 .memoria-q button,.memoria-q .btn{display:flex!important;align-items:center;justify-content:center;width:100%;min-height:56px;margin-top:18px;padding:12px 16px!important;font-size:19px;font-weight:700;border:0;border-radius:12px;background:var(--qa)!important;background-image:none!important;color:oklch(100% 0 0)!important;text-align:center;text-decoration:none!important;cursor:pointer;line-height:1.3!important}
 .memoria-q .btn.wa{background:oklch(52% 0.15 150)!important}
-.memoria-q .btn.sec{background:oklch(94% 0.01 60)!important;color:oklch(30% 0.03 60)!important}
+.memoria-q .btn.sec,.memoria-q button.sec{background:oklch(94% 0.01 60)!important;color:oklch(30% 0.03 60)!important}
+.memoria-q button.danger{background:oklch(95% 0.03 25)!important;color:oklch(42% 0.13 25)!important;min-height:48px;font-size:16px}
 .memoria-q .msg{padding:16px;border-radius:12px;margin:14px 0;background:oklch(95% 0.05 150);color:oklch(30% 0.08 150)}
 .memoria-q .msg.err{background:oklch(95% 0.04 25);color:oklch(40% 0.12 25)}
 .memoria-q .qr{display:block;width:220px;height:220px;margin:16px auto 0;image-rendering:pixelated}
+.memoria-q .pr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.memoria-q .pr .btn{font-size:15px;min-height:48px;margin-top:10px}
+.memoria-q .list{list-style:none;margin:8px 0 0;padding:0}
+.memoria-q .list li{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid oklch(92% 0.01 60)}
+.memoria-q .list .nm{flex:1;min-width:0;font-weight:600}.memoria-q .list .nm small{font-weight:400}
+.memoria-q .list a{flex:none;padding:10px 14px;border-radius:10px;background:oklch(94% 0.01 60);color:oklch(30% 0.03 60)!important;text-decoration:none!important;font-weight:600;font-size:15px;background-image:none!important}
 .memoria-hp{position:absolute!important;left:-9999px!important;height:1px;overflow:hidden}
 </style>';
-	$out = $css . '<div class="memoria-q">';
-	$help = memoria_t( 'q_help' );
+}
 
-	if ( isset( $_GET['ok'] ) ) {
-		$id = absint( $_GET['ok'] );
+function memoria_q_print_buttons( $id ) {
+	return '<div class="pr"><a class="btn sec" target="_blank" rel="noopener" href="' . esc_url( memoria_print_url( $id, 'manifesto' ) ) . '">Manifesto</a><a class="btn sec" target="_blank" rel="noopener" href="' . esc_url( memoria_print_url( $id, 'santino' ) ) . '">Santini</a><a class="btn sec" target="_blank" rel="noopener" href="' . esc_url( memoria_print_url( $id, 'libro' ) ) . '">Libro</a></div>';
+}
+
+// Modulo.
+add_shortcode( 'necrologio_rapido', function () {
+	if ( ! memoria_q_ok() ) {
+		return '<div class="memoria-q"><p>Pagina non disponibile.</p></div>';
+	}
+	$k    = esc_attr( memoria_q_key() );
+	$out  = memoria_q_css() . '<div class="memoria-q">';
+	$help = memoria_t( 'q_help' );
+	$home = memoria_q_url();
+
+	foreach ( array( 'ok' => 'Pubblicato', 'mod' => 'Modificato' ) as $param => $h1 ) {
+		if ( ! isset( $_GET[ $param ] ) ) {
+			continue;
+		}
+		$id = absint( $_GET[ $param ] );
 		if ( $id && MEMORIA_CPT === get_post_type( $id ) ) {
 			wp_enqueue_script( 'memoria-qr', MEMORIA_URL . 'assets/qrcode.js', array(), '2.0.4', true );
 			$url  = get_permalink( $id );
 			$name = get_the_title( $id );
 			$wa   = 'https://wa.me/?text=' . rawurlencode( memoria_t( 'q_wa', array( 'nome' => $name, 'link' => $url ) ) );
-			$out .= '<h1>Pubblicato</h1><div class="msg">Il necrologio di <strong>' . esc_html( $name ) . '</strong> è online.</div>';
+			$out .= '<h1>' . $h1 . '</h1><div class="msg">Il necrologio di <strong>' . esc_html( $name ) . '</strong> è online' . ( 'mod' === $param ? ' con le modifiche' : '' ) . '.</div>';
 			$out .= '<a class="btn wa" href="' . esc_url( $wa ) . '">Invia su WhatsApp</a>';
 			$out .= '<a class="btn sec" href="' . esc_url( $url ) . '" target="_blank" rel="noopener">Apri il necrologio</a>';
-			$out .= '<img class="qr" alt="QR code del necrologio" data-qr="' . esc_url( $url ) . '"><a class="btn sec" data-qr-dl="' . esc_attr( sanitize_title( $name ) ) . '" href="#">Scarica il QR code per i manifesti</a>';
-			$out .= '<a class="btn sec" href="' . esc_url( remove_query_arg( 'ok' ) ) . '">Nuovo necrologio</a>';
+			$out .= '<h2>Da stampare</h2>' . memoria_q_print_buttons( $id );
+			$out .= '<img class="qr" alt="QR code del necrologio" data-qr="' . esc_url( memoria_qr_target( $id, 'qr' ) ) . '"><a class="btn sec" data-qr-dl="' . esc_attr( sanitize_title( $name ) ) . '" href="#">Scarica solo il QR code</a>';
+			$out .= '<a class="btn sec" href="' . esc_url( add_query_arg( 'edit', $id, $home ) ) . '">Modifica</a>';
+			$out .= '<a class="btn sec" href="' . esc_url( $home ) . '">Nuovo necrologio</a>';
 			$out .= '<script>window.addEventListener("load",function(){if(!window.qrcode)return;var i=document.querySelector(".memoria-q [data-qr]"),q=qrcode(0,"M");q.addData(i.getAttribute("data-qr"));q.make();i.src=q.createDataURL(8,4);var d=document.querySelector(".memoria-q [data-qr-dl]");d.href=q.createDataURL(24,4);d.download="qr-"+d.getAttribute("data-qr-dl")+".gif";});</script>';
 			return $out . '</div>';
 		}
+	}
+	if ( isset( $_GET['tolto'] ) ) {
+		$out .= '<div class="msg">Il necrologio di <strong>' . esc_html( get_the_title( absint( $_GET['tolto'] ) ) ) . '</strong> non è più visibile sul sito. Si può rimettere dalla bacheca.</div>';
 	}
 	if ( isset( $_GET['err'] ) ) {
 		$map  = array(
@@ -191,22 +299,47 @@ add_shortcode( 'necrologio_rapido', function () {
 		$out .= '<div class="msg err">' . esc_html( $map[ sanitize_key( $_GET['err'] ) ] ?? 'Errore. Riprova.' ) . '</div>';
 	}
 
-	$today = current_time( 'Y-m-d' );
-	$out  .= '<h1>Nuovo necrologio</h1><p>Compila e premi Pubblica: va online subito.</p>
-<form method="post" enctype="multipart/form-data" action="' . esc_url( add_query_arg( 'k', $k, get_permalink() ) ) . '">
-<input type="hidden" name="memoria_quick" value="1"><input type="hidden" name="k" value="' . $k . '">
+	$edit = absint( $_GET['edit'] ?? 0 );
+	if ( $edit && MEMORIA_CPT !== get_post_type( $edit ) ) {
+		$edit = 0;
+	}
+	$v = $edit ? memoria_q_values( $edit ) : array( 'nome' => '', 'nascita' => '', 'morte' => current_time( 'Y-m-d' ), 'luogo' => memoria_opt( 'q_place' ), 'f_data' => '', 'f_ora' => '', 'f_luogo' => '', 'testo' => '', 'famiglia' => '', 'foto' => false );
+	$e = function ( $k ) use ( $v ) {
+		return esc_attr( $v[ $k ] );
+	};
+
+	$out .= $edit ? '<h1>Modifica necrologio</h1><p><a href="' . esc_url( $home ) . '">← Torna all\'elenco</a></p>' : '<h1>Nuovo necrologio</h1><p>Compila e premi Pubblica: va online subito.</p>';
+	$out .= '<form method="post" enctype="multipart/form-data" action="' . esc_url( add_query_arg( 'k', $k, get_permalink() ) ) . '">
+<input type="hidden" name="memoria_quick" value="1"><input type="hidden" name="k" value="' . $k . '"><input type="hidden" name="memoria_edit" value="' . (int) $edit . '">
 <p class="memoria-hp" aria-hidden="true"><input type="text" name="memoria_hp" tabindex="-1" autocomplete="off"></p>
-<label for="nq_nome">Nome e cognome *</label><input type="text" id="nq_nome" name="nome" required autocomplete="off" autocapitalize="words">
-<div class="foto"><label for="nq_foto" style="margin-top:0">Foto</label><small>Scatta o scegli dalla galleria (facoltativa)</small><input type="file" id="nq_foto" name="foto" accept="image/*" style="margin-top:10px"></div>
-<div class="row"><div><label for="nq_nascita">Nato/a il</label><input type="date" id="nq_nascita" name="nascita"></div><div><label for="nq_morte">Mancato/a il</label><input type="date" id="nq_morte" name="morte" value="' . esc_attr( $today ) . '"></div></div>
-<label for="nq_luogo">Comune</label><input type="text" id="nq_luogo" name="luogo" value="' . esc_attr( memoria_opt( 'q_place' ) ) . '">
+<label for="nq_nome">Nome e cognome *</label><input type="text" id="nq_nome" name="nome" required autocomplete="off" autocapitalize="words" value="' . $e( 'nome' ) . '">
+<div class="foto"><label for="nq_foto" style="margin-top:0">Foto</label><small>' . ( $v['foto'] ? 'C\'è già una foto: scegline una nuova solo per sostituirla' : 'Scatta o scegli dalla galleria (facoltativa)' ) . '</small><input type="file" id="nq_foto" name="foto" accept="image/*" style="margin-top:10px">' . ( $v['foto'] ? '<label class="cons" style="justify-content:center;margin-top:10px"><input type="checkbox" name="togli_foto" value="1"><span>Togli la foto</span></label>' : '' ) . '</div>
+<div class="row"><div><label for="nq_nascita">Nato/a il</label><input type="date" id="nq_nascita" name="nascita" value="' . $e( 'nascita' ) . '"></div><div><label for="nq_morte">Mancato/a il</label><input type="date" id="nq_morte" name="morte" value="' . $e( 'morte' ) . '"></div></div>
+<label for="nq_luogo">Comune</label><input type="text" id="nq_luogo" name="luogo" value="' . $e( 'luogo' ) . '">
 <fieldset><legend>Funerale</legend>
-<div class="row"><div><label for="nq_fdata">Giorno</label><input type="date" id="nq_fdata" name="f_data"></div><div><label for="nq_fora">Ora</label><input type="time" id="nq_fora" name="f_ora"></div></div>
-<label for="nq_fluogo">Luogo<small>Es. Chiesa di Santa Teresa, via Santa Teresa 5</small></label><input type="text" id="nq_fluogo" name="f_luogo">
+<div class="row"><div><label for="nq_fdata">Giorno</label><input type="date" id="nq_fdata" name="f_data" value="' . $e( 'f_data' ) . '"></div><div><label for="nq_fora">Ora</label><input type="time" id="nq_fora" name="f_ora" value="' . $e( 'f_ora' ) . '"></div></div>
+<label for="nq_fluogo">Luogo<small>Es. Chiesa di Santa Teresa, via Santa Teresa 5</small></label><input type="text" id="nq_fluogo" name="f_luogo" value="' . $e( 'f_luogo' ) . '">
 </fieldset>
-<label for="nq_testo">Testo<small>Facoltativo. Se lo lasci vuoto viene usato un testo standard.</small></label><textarea id="nq_testo" name="testo" rows="4"></textarea>
-<label class="cons"><input type="checkbox" name="consenso" value="1" required><span>' . esc_html( memoria_t( 'q_consent' ) ) . '</span></label>
-<button type="submit">Pubblica</button>
-</form>';
+<label for="nq_testo">Testo<small>Facoltativo. Se lo lasci vuoto viene usato un testo standard.</small></label><textarea id="nq_testo" name="testo" rows="5">' . esc_textarea( $v['testo'] ) . '</textarea>
+<label for="nq_fam">Email della famiglia<small>Facoltativa. Serve se è la famiglia ad approvare i messaggi di condoglianze.</small></label><input type="email" id="nq_fam" name="famiglia" value="' . $e( 'famiglia' ) . '" autocomplete="off">';
+	if ( ! $edit ) {
+		$out .= '<label class="cons"><input type="checkbox" name="consenso" value="1" required><span>' . esc_html( memoria_t( 'q_consent' ) ) . '</span></label>';
+	}
+	$out .= '<button type="submit">' . ( $edit ? 'Salva le modifiche' : 'Pubblica' ) . '</button></form>';
+
+	if ( $edit ) {
+		$out .= '<h2>Da stampare</h2>' . memoria_q_print_buttons( $edit );
+		$out .= '<form method="post" action="' . esc_url( add_query_arg( 'k', $k, get_permalink() ) ) . '" onsubmit="return confirm(\'Togliere questo necrologio dal sito? Si potrà rimettere dalla bacheca.\');"><input type="hidden" name="memoria_quick" value="1"><input type="hidden" name="k" value="' . $k . '"><input type="hidden" name="memoria_edit" value="' . (int) $edit . '"><input type="hidden" name="memoria_unpublish" value="1"><button type="submit" class="danger">Togli dal sito</button></form>';
+		return $out . '</div>';
+	}
+
+	$recent = get_posts( array( 'post_type' => MEMORIA_CPT, 'post_status' => 'publish', 'numberposts' => 15 ) );
+	if ( $recent ) {
+		$out .= '<h2>Necrologi pubblicati</h2><ul class="list">';
+		foreach ( $recent as $p ) {
+			$out .= '<li><span class="nm">' . esc_html( get_the_title( $p ) ) . '<small>' . esc_html( memoria_meta( $p->ID, 'funerale' ) ?: get_the_date( 'j F Y', $p ) ) . '</small></span><a href="' . esc_url( add_query_arg( 'edit', $p->ID, $home ) ) . '">Modifica</a></li>';
+		}
+		$out .= '</ul>';
+	}
 	return $out . '</div>';
 } );

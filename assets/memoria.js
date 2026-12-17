@@ -3,6 +3,19 @@
 	var cfg = window.memoriaCfg || {};
 	var T = cfg.t || {};
 
+	// Eventi per Google Tag Manager (il consenso lo gestisce GTM).
+	function necroId() {
+		var n = document.querySelector('.nb[data-necro]');
+		return n ? n.getAttribute('data-necro') : '';
+	}
+	function track(ev, extra) {
+		if (!cfg.track) return;
+		var d = { event: ev, necrologio_id: necroId() };
+		for (var k in extra || {}) d[k] = extra[k];
+		window.dataLayer = window.dataLayer || [];
+		window.dataLayer.push(d);
+	}
+
 	function label(n) {
 		if (n <= 0) return T.zero || '';
 		return n === 1 ? T.one : String(T.many || '').replace('{n}', n);
@@ -39,6 +52,7 @@
 				.then(function (j) {
 					if (j && j.success) {
 						cnt.textContent = label(j.data.count);
+						if (!j.data.already) track('memoria_fiore');
 						try { localStorage.setItem(key, '1'); } catch (e) {}
 						done();
 					} else {
@@ -72,9 +86,35 @@
 		});
 	}
 
+	function initShare(b) {
+		b.addEventListener('click', function () {
+			var url = b.getAttribute('data-url'), text = b.getAttribute('data-text');
+			if (navigator.share) {
+				navigator.share({ title: document.title, text: text, url: url })
+					.then(function () { track('memoria_condividi', { metodo: 'telefono' }); })
+					.catch(function () {});
+			} else {
+				track('memoria_condividi', { metodo: 'whatsapp' });
+				window.open('https://wa.me/?text=' + encodeURIComponent(text + ' ' + url), '_blank', 'noopener');
+			}
+		});
+	}
+
 	function init() {
 		document.querySelectorAll('.nb-plate[data-necro]').forEach(initFlower);
 		document.querySelectorAll('.nb-qr-toggle').forEach(initQr);
+		document.querySelectorAll('.nb-share').forEach(initShare);
+		// Chiamata dal necrologio o dall'elenco
+		document.addEventListener('click', function (e) {
+			var a = e.target.closest && e.target.closest('a[href^="tel:"]');
+			if (a && a.closest('.nb, .memoria-wrap')) track('memoria_chiamata', { origine: a.closest('.nb') ? 'scheda' : 'elenco' });
+		});
+		// Messaggio inviato: WordPress torna sulla pagina con ?unapproved=
+		var q = new URLSearchParams(location.search), u = q.get('unapproved');
+		if (u && document.querySelector('.nb')) {
+			try { if (sessionStorage.getItem('memoria_msg_' + u)) return; sessionStorage.setItem('memoria_msg_' + u, '1'); } catch (e) {}
+			track('memoria_messaggio');
+		}
 	}
 	if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
 	else init();

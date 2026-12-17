@@ -49,6 +49,10 @@
 .nb-give{display:inline-flex!important;align-items:center;gap:10px;margin-top:6px;padding:11px 22px!important;border:1px solid var(--m-petal-edge)!important;border-radius:var(--m-fl-r);background:var(--m-photo-bg)!important;background-image:none!important;color:var(--m-ink)!important;font-family:var(--m-fb);font-size:15px;font-weight:500;line-height:1.2!important;cursor:pointer;transition:background .25s,border-color .25s}
 .nb-give:hover{background:color-mix(in oklch,var(--m-petal) 18%,white)!important}
 .nb-give[disabled]{cursor:default;border-color:var(--m-rule)!important;color:var(--m-muted)!important}
+.nb-share-p{margin:10px 0 0!important;padding:0!important}
+.nb-share{display:inline-flex!important;align-items:center;gap:7px;background:none!important;border:0!important;padding:4px 6px!important;color:var(--m-muted)!important;font-family:var(--m-fb);font-size:14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--m-rule)}
+.nb-share:hover{color:var(--m-ink)!important}
+.nb-share svg{width:15px;height:15px}
 .nb-count{margin:12px 0 0!important;font-family:var(--m-fb);font-size:14px!important;color:var(--m-muted)!important;line-height:1.5!important}
 .nb-kicker{font-family:var(--m-fb);font-size:13px!important;letter-spacing:.08em;color:var(--m-muted)!important;margin:0 0 10px!important;padding:0!important}
 .m-kick-maiuscolo .nb-kicker{text-transform:uppercase;letter-spacing:.18em;font-size:12px!important}

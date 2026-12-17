@@ -145,7 +145,8 @@ function memoria_enqueue() {
 	}
 	wp_enqueue_script( 'memoria', MEMORIA_URL . 'assets/memoria.js', array(), MEMORIA_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
 	wp_localize_script( 'memoria', 'memoriaCfg', array(
-		'ajax' => admin_url( 'admin-ajax.php' ),
+		'ajax'  => admin_url( 'admin-ajax.php' ),
+		'track' => (bool) memoria_opt( 'track' ),
 		't'    => array(
 			'zero' => memoria_t( 't_fl_zero' ),
 			'one'  => memoria_t( 't_fl_one' ),

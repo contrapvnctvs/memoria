@@ -112,6 +112,8 @@ function memoria_schema() {
 					't_note_text'    => array( 'type' => 'textarea', 'label' => 'Riquadro informazioni: testo', 'default' => 'Per far arrivare dei fiori alla cerimonia o per qualsiasi informazione, chiamaci: rispondiamo 24 ore su 24.' ),
 					't_call'         => array( 'type' => 'text', 'label' => 'Pulsante di chiamata', 'default' => 'Chiama {telefono}', 'help' => '{telefono} diventa il numero come lo scrivi in Contatti.' ),
 					't_back'         => array( 'type' => 'text', 'label' => 'Link all\'elenco', 'default' => 'Tutti i necrologi' ),
+					't_share'        => array( 'type' => 'text', 'label' => 'Pulsante Condividi', 'default' => 'Condividi' ),
+					't_share_msg'    => array( 'type' => 'text', 'label' => 'Messaggio condiviso', 'default' => 'Necrologio di {nome}, con le informazioni sul funerale:' ),
 				),
 				'Lascia un fiore'       => array(
 					't_fl_btn'       => array( 'type' => 'text', 'label' => 'Pulsante', 'default' => 'Lascia un fiore' ),
@@ -128,6 +130,11 @@ function memoria_schema() {
 					't_form_notes'   => array( 'type' => 'textarea', 'label' => 'Nota sopra il modulo', 'default' => 'I messaggi vengono letti prima della pubblicazione. La tua email non sarà pubblicata.' ),
 					't_form_submit'  => array( 'type' => 'text', 'label' => 'Pulsante di invio', 'default' => 'Invia il messaggio' ),
 					't_spam'         => array( 'type' => 'text', 'label' => 'Errore anti-spam', 'default' => 'Verifica anti-spam non superata. Torna indietro, attendi qualche secondo e riprova.' ),
+				),
+				'Stampe'                => array(
+					't_man_head'     => array( 'type' => 'text', 'label' => 'Manifesto: intestazione', 'default' => 'Ci ha lasciati' ),
+					't_man_qr'       => array( 'type' => 'text', 'label' => 'Manifesto e santino: invito sotto il QR', 'default' => 'Inquadra per lasciare un messaggio alla famiglia' ),
+					't_book_title'   => array( 'type' => 'text', 'label' => 'Libro: titolo', 'default' => 'Libro delle condoglianze' ),
 				),
 				'Pagina elenco'         => array(
 					't_list_title'   => array( 'type' => 'text', 'label' => 'Titolo', 'default' => 'Necrologi' ),
@@ -150,6 +157,10 @@ function memoria_schema() {
 					'on_note'      => $on + array( 'label' => 'Riquadro informazioni con il pulsante di chiamata' ),
 					'on_back'      => $on + array( 'label' => 'Link "Tutti i necrologi"' ),
 					'on_qr'        => $on + array( 'label' => 'QR code per lo staff (visibile solo a chi è collegato)' ),
+					'on_share'     => $on + array( 'label' => 'Pulsante "Condividi" (WhatsApp o condivisione del telefono)' ),
+				),
+				'Misurazione'                => array(
+					'track'        => $on + array( 'label' => 'Invia gli eventi a Google Tag Manager (dataLayer)', 'help' => 'Eventi: memoria_fiore, memoria_messaggio, memoria_condividi, memoria_chiamata. Rispettano il consenso gestito da GTM. I QR stampati portano utm_source=manifesto, santino o qr.' ),
 				),
 				'Regole'                     => array(
 					'fl_hour'      => array( 'type' => 'select', 'label' => 'Fiori massimi all\'ora dallo stesso indirizzo', 'default' => '30', 'options' => array( '10' => '10', '30' => '30 (consigliato)', '60' => '60', '120' => '120 (eventi con molte persone dalla stessa rete)' ), 'help' => 'Ogni persona può lasciare un fiore al giorno per necrologio.' ),
@@ -163,6 +174,8 @@ function memoria_schema() {
 			'label'    => 'Contatti e pagine',
 			'sections' => array(
 				'Contatti' => array(
+					'agency'       => array( 'type' => 'text', 'label' => 'Nome dell\'agenzia', 'default' => '', 'help' => 'Va in fondo a manifesti, santini e libro delle condoglianze. Vuoto: il nome del sito.' ),
+					'agency_info'  => array( 'type' => 'text', 'label' => 'Recapito sotto il nome', 'default' => '', 'help' => 'Es. indirizzo e numero verde.' ),
 					'phone_tel'    => array( 'type' => 'text', 'label' => 'Numero da chiamare', 'default' => '', 'help' => 'Formato internazionale, es. +39800134794.' ),
 					'phone_label'  => array( 'type' => 'text', 'label' => 'Numero come si legge', 'default' => '', 'help' => 'Es. 800 134 794.' ),
 					'mod_email'    => array( 'type' => 'email', 'label' => 'Email che approva i messaggi', 'default' => '', 'help' => 'Vuota: l\'email dell\'amministratore del sito.' ),
@@ -185,6 +198,7 @@ function memoria_schema() {
 				),
 				'Approvazione'         => array(
 					'mod_mail'     => $on + array( 'label' => 'Email con "Approva" e "Elimina" per ogni nuovo messaggio' ),
+					'mod_to'       => array( 'type' => 'select', 'label' => 'Se il necrologio ha l\'email della famiglia', 'default' => 'agenzia', 'options' => array( 'agenzia' => 'Approva solo l\'agenzia', 'famiglia' => 'Approva la famiglia', 'entrambi' => 'Ricevono entrambi, approva chi arriva prima' ) ),
 				),
 			),
 		),

@@ -3,7 +3,7 @@
  * Plugin Name:       Memoria
  * Plugin URI:        https://github.com/contrapvnctvs/memoria
  * Description:       Necrologi online per onoranze funebri: scheda con foto e dati del funerale, elenco, "Lascia un fiore", messaggi di condoglianze moderati (Turnstile e approvazione via email), modulo rapido da telefono con WhatsApp e QR code. Aspetto, testi e funzioni si impostano da Necrologi › Impostazioni, con anteprima dal vivo.
- * Version:           1.1.0
+ * Version:           1.2.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Gaetano
@@ -14,7 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'MEMORIA_VERSION', '1.1.0' );
+define( 'MEMORIA_VERSION', '1.2.0' );
 define( 'MEMORIA_FILE', __FILE__ );
 define( 'MEMORIA_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MEMORIA_URL', plugin_dir_url( __FILE__ ) );
@@ -35,6 +35,7 @@ require_once MEMORIA_DIR . 'includes/fiori.php';
 require_once MEMORIA_DIR . 'includes/condoglianze.php';
 require_once MEMORIA_DIR . 'includes/rapido.php';
 require_once MEMORIA_DIR . 'includes/seo.php';
+require_once MEMORIA_DIR . 'includes/stampa.php';
 if ( is_admin() ) {
 	require_once MEMORIA_DIR . 'includes/admin.php';
 }

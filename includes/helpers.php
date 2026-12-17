@@ -155,3 +155,39 @@ function memoria_purge_post( $post_id ) {
 		wp_cache_post_change( $post_id );
 	}
 }
+
+function memoria_agency() {
+	$a = trim( (string) memoria_opt( 'agency' ) );
+	return '' !== $a ? $a : get_bloginfo( 'name' );
+}
+
+/** Indirizzo della scheda con utm, per misurare le visite da QR stampati. */
+function memoria_qr_target( $id, $source = 'qr' ) {
+	return add_query_arg( array( 'utm_source' => $source, 'utm_medium' => 'qr', 'utm_campaign' => 'necrologi' ), get_permalink( $id ) );
+}
+
+/** Chi può aprire stampe e libro: lo staff collegato o chi ha il link del modulo rapido. */
+function memoria_can_print( $id ) {
+	return ( $id && current_user_can( 'edit_post', $id ) ) || ( function_exists( 'memoria_q_ok' ) && memoria_q_ok() );
+}
+
+function memoria_print_url( $id, $type ) {
+	$args = array( 'memoria_stampa' => $type, 'id' => (int) $id );
+	if ( ! is_user_logged_in() && function_exists( 'memoria_q_key' ) && memoria_q_key() ) {
+		$args['k'] = memoria_q_key();
+	}
+	return add_query_arg( $args, home_url( '/' ) );
+}
+
+function memoria_print_links( $id, $sep = ' · ' ) {
+	$l = array(
+		'manifesto' => 'Manifesto A4',
+		'santino'   => 'Santini',
+		'libro'     => 'Libro delle condoglianze',
+	);
+	$out = array();
+	foreach ( $l as $t => $lab ) {
+		$out[] = '<a href="' . esc_url( memoria_print_url( $id, $t ) ) . '" target="_blank" rel="noopener">' . esc_html( $lab ) . '</a>';
+	}
+	return implode( $sep, $out );
+}

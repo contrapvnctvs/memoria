@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.0 (17 dicembre 2026)
+
+- Misurazione: eventi per Google Tag Manager (memoria_fiore, memoria_messaggio, memoria_condividi, memoria_chiamata) e QR con utm_source manifesto, santino o qr, per contare le visite arrivate dalla carta.
+- Pulsante "Condividi" sulla scheda (condivisione del telefono o WhatsApp).
+- Modulo rapido: elenco dei necrologi pubblicati, modifica di testo, date, funerale e foto, "Togli dal sito" (torna in bozza).
+- Stampe: manifesto A4, foglio di 4 santini, libro delle condoglianze; pronte per stampa o PDF, con QR generato sul sito e opzione foto in bianco e nero.
+- Email della famiglia nel necrologio: le approvazioni dei messaggi possono andare all'agenzia, alla famiglia o a entrambe.
+- Nuove impostazioni: nome e recapito dell'agenzia per le stampe, testi di stampe e condivisione.
+
 ## 1.1.0 (17 dicembre 2026)
 
 - Colori: tavolozze pronte (Erbario, Lavanda, Salvia, Pietra, Seppia) e, per ogni colore, le varianti coerenti come campioni; il colore libero resta sotto "Altro". La tavolozza diventa "Personalizzata" se un colore non coincide.
