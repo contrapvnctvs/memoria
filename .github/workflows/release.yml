@@ -1,0 +1,84 @@
+name: Release zip
+
+# Pubblica memoria.zip come release. I siti scaricano quel file:
+# senza allegato non vedono l'aggiornamento.
+#
+# Si attiva in tre casi:
+# - push su main che cambia memoria.php: se la versione nell'intestazione
+#   non ha ancora una release, crea tag vX.Y.Z e release da sola
+#   (basta alzare la versione e fare push, niente tag a mano);
+# - push di un tag vX.Y.Z;
+# - release pubblicata a mano da GitHub.
+on:
+  push:
+    branches: [main]
+    paths: ['memoria.php', '.github/workflows/release.yml']
+    tags: ['v*']
+  release:
+    types: [published]
+
+concurrency:
+  group: release-zip
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Versione e tag
+        id: ver
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          HDR=$(grep -m1 -oP '^\s*\*\s*Version:\s*\K[0-9.]+' memoria.php)
+          CST=$(grep -m1 -oP "define\( 'MEMORIA_VERSION', '\K[0-9.]+" memoria.php)
+          echo "header=$HDR const=$CST"
+          test "$HDR" = "$CST" || { echo "Versione diversa tra intestazione e costante"; exit 1; }
+          if [ "$GITHUB_REF_TYPE" = "branch" ]; then
+            TAG="v$HDR"
+            if gh release view "$TAG" --json assets --jq '.assets[].name' 2>/dev/null | grep -qx memoria.zip; then
+              echo "La release $TAG esiste già con lo zip: niente da fare."
+              echo "skip=1" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          else
+            TAG="$GITHUB_REF_NAME"
+            test "${TAG#v}" = "$HDR" || { echo "Il tag $TAG non corrisponde alla versione $HDR"; exit 1; }
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "ver=$HDR" >> "$GITHUB_OUTPUT"
+
+      - name: Controlla che la libreria degli aggiornamenti sia completa
+        if: steps.ver.outputs.skip != '1'
+        run: test -f vendor/plugin-update-checker/vendor/Parsedown.php && test -f vendor/plugin-update-checker/load-v6p0.php
+
+      - name: Controllo sintassi PHP
+        if: steps.ver.outputs.skip != '1'
+        run: find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l
+
+      - name: Costruisci lo zip
+        if: steps.ver.outputs.skip != '1'
+        run: |
+          mkdir -p build/memoria
+          rsync -a --exclude '.git' --exclude '.github' --exclude 'build' --exclude '.gitignore' ./ build/memoria/
+          cd build && zip -qr memoria.zip memoria
+
+      - name: Crea la release o allega lo zip
+        if: steps.ver.outputs.skip != '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.ver.outputs.tag }}
+          VER: ${{ steps.ver.outputs.ver }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" build/memoria.zip --clobber
+          else
+            NOTES=$(awk -v v="## $VER " 'index($0,v)==1{f=1;next} /^## /{f=0} f' CHANGELOG.md)
+            [ -n "$NOTES" ] || NOTES="Release $TAG"
+            gh release create "$TAG" build/memoria.zip --target "$GITHUB_SHA" --title "$TAG" --notes "$NOTES"
+          fi

@@ -1,0 +1,157 @@
+<?php
+defined( 'ABSPATH' ) || exit;
+
+function memoria_fields_meta() {
+	return array(
+		'nascita'  => 'Data di nascita (es. 12 marzo 1940)',
+		'morte'    => 'Data di morte (es. 15 dicembre 2026)',
+		'luogo'    => 'Comune (es. Torino)',
+		'funerale' => 'Funerale: giorno, ora e luogo (es. Venerdì 19 dicembre, ore 10:30, Chiesa di San Secondo)',
+	);
+}
+
+function memoria_meta( $id, $k ) {
+	return trim( (string) get_post_meta( $id, MEMORIA_META . $k, true ) );
+}
+
+function memoria_fiori( $id ) {
+	return (int) get_post_meta( $id, MEMORIA_META . 'fiori', true );
+}
+
+function memoria_year( $s ) {
+	return preg_match( '/(\d{4})\s*$/', (string) $s, $m ) ? $m[1] : '';
+}
+
+function memoria_has_necrologi() {
+	$c = wp_count_posts( MEMORIA_CPT );
+	return $c && ! empty( $c->publish );
+}
+
+function memoria_initials( $name ) {
+	$w = array_values( array_filter( preg_split( '/\s+/u', trim( wp_strip_all_tags( (string) $name ) ) ) ) );
+	if ( ! $w ) {
+		return '';
+	}
+	$f = function ( $s ) {
+		return mb_strtoupper( mb_substr( $s, 0, 1 ) );
+	};
+	return $f( $w[0] ) . ( count( $w ) > 1 ? $f( end( $w ) ) : '' );
+}
+
+function memoria_fl_label( $n, $prefix = 't_fl' ) {
+	if ( $n <= 0 ) {
+		return memoria_t( 't_card' === $prefix ? 't_card_zero' : 't_fl_zero' );
+	}
+	return 1 === (int) $n ? memoria_t( $prefix . '_one' ) : memoria_t( $prefix . '_many', array( 'n' => (int) $n ) );
+}
+
+/**
+ * Foto del defunto con la cornice scelta, oppure il sostituto (iniziali o rametto).
+ * $data: array( 'img' => url per l'anteprima ) se non è un post vero.
+ */
+function memoria_photo( $id, $size = 'large', $data = array() ) {
+	$title = $data['title'] ?? get_the_title( $id );
+	if ( ! empty( $data['img'] ) ) {
+		$img = '<img src="' . esc_url( $data['img'] ) . '" alt="' . esc_attr( $title ) . '">';
+	} elseif ( $id && has_post_thumbnail( $id ) ) {
+		$img = get_the_post_thumbnail( $id, $size, array( 'loading' => 'lazy', 'alt' => esc_attr( $title ) ) );
+	} else {
+		$fb = memoria_opt( 'fallback' );
+		if ( 'iniziali' === $fb ) {
+			return '<span class="nb-photo nb-ph-empty"><span class="nb-photo-in"><span class="nb-ini" aria-hidden="true">' . esc_html( memoria_initials( $title ) ) . '</span></span></span>';
+		}
+		if ( 'fiore' === $fb ) {
+			return '<span class="nb-ph-sprig">' . memoria_sprig() . '</span>';
+		}
+		return '';
+	}
+	return '<span class="nb-photo"><span class="nb-photo-in">' . $img . '</span></span>';
+}
+
+/** Rametto di non ti scordar di me al tratto, con 7 fiori. */
+function memoria_sprig( $small = false ) {
+	$p   = array( array( 96, 34, 5.2 ), array( 108, 44, 5 ), array( 84, 45, 5 ), array( 99, 56, 4.8 ), array( 89, 24, 4.4 ), array( 111, 29, 4.4 ), array( 50, 90, 4.8 ) );
+	$fl  = '';
+	foreach ( $p as $f ) {
+		list( $x, $y, $r ) = $f;
+		$fl .= '<g class="nb-fl">';
+		for ( $i = 0; $i < 5; $i++ ) {
+			$a   = deg2rad( $i * 72 - 90 );
+			$fl .= sprintf( '<circle class="p" cx="%.2f" cy="%.2f" r="%.2f"/>', $x + cos( $a ) * $r * .82, $y + sin( $a ) * $r * .82, $r * .62 );
+		}
+		$fl .= sprintf( '<circle class="e" cx="%s" cy="%s" r="%.2f"/></g>', $x, $y, $r * .32 );
+	}
+	return '<svg class="nb-sprig' . ( $small ? ' nb-sprig-s' : '' ) . '" viewBox="0 0 200 260" aria-hidden="true">'
+		. '<g class="nb-stem" fill="none" stroke-linecap="round">'
+		. '<path d="M100 256 C102 210 94 170 99 130 C103 98 95 70 96 38"/><path d="M99 150 C86 132 66 116 50 94"/><path d="M100 122 C116 104 134 90 150 68"/><path d="M98 196 C84 188 74 176 66 162"/><path d="M100 176 C112 168 122 156 128 142"/>'
+		. '<path class="nb-leaf" d="M99 214 C84 206 76 194 78 182 C90 188 98 200 99 214Z"/><path class="nb-leaf" d="M101 236 C116 230 124 218 122 206 C110 212 102 224 101 236Z"/><path class="nb-leaf" d="M74 128 C62 126 54 118 52 110 C62 110 70 118 74 128Z"/></g>'
+		. '<g class="nb-buds"><ellipse cx="47" cy="88" rx="2.6" ry="4.4" transform="rotate(-30 47 88)"/><ellipse cx="153" cy="62" rx="2.6" ry="4.4" transform="rotate(30 153 62)"/><ellipse cx="64" cy="157" rx="2.4" ry="4" transform="rotate(-35 64 157)"/><ellipse cx="129" cy="137" rx="2.4" ry="4" transform="rotate(25 129 137)"/></g>'
+		. $fl . '</svg>';
+}
+
+function memoria_mini_flower() {
+	return '<svg class="nb-mini" viewBox="0 0 20 20" aria-hidden="true"><g class="p"><circle cx="10" cy="5.6" r="3.4"/><circle cx="14.2" cy="8.6" r="3.4"/><circle cx="12.6" cy="13.6" r="3.4"/><circle cx="7.4" cy="13.6" r="3.4"/><circle cx="5.8" cy="8.6" r="3.4"/></g><circle class="e" cx="10" cy="10" r="2"/></svg>';
+}
+
+function memoria_list_url() {
+	$p = (int) memoria_opt( 'list_page' );
+	return $p && 'publish' === get_post_status( $p ) ? get_permalink( $p ) : home_url( '/' . memoria_opt( 'slug' ) . '/' );
+}
+
+function memoria_privacy_url() {
+	$u = (string) memoria_opt( 'privacy_url' );
+	if ( '' === $u && function_exists( 'get_privacy_policy_url' ) ) {
+		$u = get_privacy_policy_url();
+	}
+	return $u;
+}
+
+function memoria_mod_email() {
+	$e = (string) memoria_opt( 'mod_email' );
+	return is_email( $e ) ? $e : get_option( 'admin_email' );
+}
+
+function memoria_tel_html( $class = 'memoria-btn' ) {
+	$tel = preg_replace( '/[^0-9+]/', '', (string) memoria_opt( 'phone_tel' ) );
+	if ( '' === $tel ) {
+		return '';
+	}
+	return '<a class="' . esc_attr( $class ) . '" href="tel:' . esc_attr( $tel ) . '">' . esc_html( memoria_t( 't_call' ) ) . '</a>';
+}
+
+/** Paragrafi da un testo con righe vuote. */
+function memoria_paras( $text ) {
+	$out = '';
+	foreach ( preg_split( "/\n\s*\n/", trim( (string) $text ) ) as $p ) {
+		if ( '' !== trim( $p ) ) {
+			$out .= '<p>' . nl2br( esc_html( trim( $p ) ) ) . '</p>';
+		}
+	}
+	return $out;
+}
+
+/** Svuota la cache delle pagine indicate con i plugin di cache più diffusi. */
+function memoria_purge( $urls ) {
+	foreach ( (array) $urls as $u ) {
+		if ( ! $u ) {
+			continue;
+		}
+		if ( function_exists( 'sg_cachepress_purge_cache' ) ) {
+			sg_cachepress_purge_cache( $u );
+		}
+		if ( function_exists( 'rocket_clean_files' ) ) {
+			rocket_clean_files( array( $u ) );
+		}
+		do_action( 'litespeed_purge_url', $u );
+	}
+	if ( function_exists( 'w3tc_flush_all' ) ) {
+		w3tc_flush_all();
+	}
+}
+
+function memoria_purge_post( $post_id ) {
+	memoria_purge( array( get_permalink( $post_id ), memoria_list_url() ) );
+	if ( function_exists( 'wp_cache_post_change' ) ) {
+		wp_cache_post_change( $post_id );
+	}
+}

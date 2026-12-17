@@ -1,0 +1,153 @@
+/* Memoria: necrologi online. I valori vengono da Necrologi › Impostazioni (variabili --m-*). */
+
+/* Rametto e fiori */
+.nb-sprig{display:block;width:100%;height:auto}
+.nb-stem path{stroke:var(--m-stem);stroke-width:1.15}
+.nb-stem .nb-leaf{fill:color-mix(in oklch,var(--m-stem) 22%,white);stroke-width:.9}
+.nb-buds ellipse{fill:color-mix(in oklch,var(--m-stem) 25%,white);stroke:var(--m-stem);stroke-width:.7}
+.nb-fl circle.p,.nb-mini .p circle{fill:var(--m-petal);stroke:var(--m-petal-edge);stroke-width:.45}
+.nb-fl circle.e,.nb-mini .e{fill:var(--m-eye)}
+.nb-mini{width:18px;height:18px;flex:none}
+.nb-mini .p circle{stroke-width:.6}
+
+/* Foto e cornici */
+.nb-photo{position:relative;display:block;box-sizing:border-box;background:var(--m-photo-bg);padding:10px;border:1px solid var(--m-rule);box-shadow:0 1px 0 var(--m-rule)}
+.nb-photo-in{position:relative;display:block}
+.nb-photo img{display:block;width:100%;height:auto;aspect-ratio:var(--m-ratio);object-fit:cover}
+.m-filter-morbido .nb-photo img{filter:saturate(.88) contrast(.98)}
+.m-filter-bn .nb-photo img{filter:grayscale(1) contrast(1.02)}
+.m-filter-seppia .nb-photo img{filter:sepia(.35) saturate(.8)}
+.m-frame-angoli .nb-photo::before,.m-frame-angoli .nb-photo::after,.m-frame-angoli .nb-photo-in::before,.m-frame-angoli .nb-photo-in::after{content:"";position:absolute;width:22px;height:22px;background:var(--m-mount);opacity:.9;z-index:2}
+.m-frame-angoli .nb-photo::before{top:3px;left:3px;clip-path:polygon(0 0,100% 0,0 100%)}
+.m-frame-angoli .nb-photo::after{top:3px;right:3px;clip-path:polygon(0 0,100% 0,100% 100%)}
+.m-frame-angoli .nb-photo-in::before{bottom:-7px;left:-7px;clip-path:polygon(0 0,100% 100%,0 100%)}
+.m-frame-angoli .nb-photo-in::after{bottom:-7px;right:-7px;clip-path:polygon(100% 0,100% 100%,0 100%)}
+.m-frame-filo .nb-photo{padding:0;background:none;box-shadow:none;border:1px solid var(--m-ink)}
+.m-frame-ombra .nb-photo{padding:0;border:0;background:none;box-shadow:0 10px 30px color-mix(in oklch,var(--m-ink) 18%,transparent)}
+.m-frame-tonda .nb-photo{padding:8px;border-radius:50%;box-shadow:none}
+.m-frame-tonda .nb-photo-in,.m-frame-tonda .nb-photo img{border-radius:50%;overflow:hidden}
+.m-frame-tonda .nb-photo img{aspect-ratio:4/5}
+.m-frame-nessuna .nb-photo{padding:0;border:0;background:none;box-shadow:none}
+.nb-ph-empty .nb-photo-in{aspect-ratio:var(--m-ratio);display:flex;align-items:center;justify-content:center;background:var(--m-paper)}
+.m-frame-tonda .nb-ph-empty .nb-photo-in{aspect-ratio:4/5;border-radius:50%}
+.nb-ini{font-family:var(--m-fh);font-size:76px;line-height:1;letter-spacing:.04em;color:color-mix(in oklch,var(--m-muted) 75%,transparent)}
+.nb-ph-sprig{display:block}
+
+/* Scheda */
+.nb{background:var(--m-paper);color:var(--m-ink);padding:var(--m-pad) 0 24px;font-family:var(--m-fb)}
+.nb-sheet{display:grid;grid-template-columns:var(--m-cols);gap:var(--m-gap);align-items:start}
+.nb-sheet.nb-noplate{grid-template-columns:minmax(0,1fr);max-width:760px}
+.m-layout-destra .nb-sheet{grid-template-columns:var(--m-cols);direction:rtl}
+.m-layout-destra .nb-sheet>*{direction:ltr}
+.m-layout-sopra .nb-sheet{grid-template-columns:minmax(0,1fr);max-width:760px;margin:0 auto}
+.m-layout-sopra .nb-label{text-align:left}
+.nb-plate{text-align:center}
+.m-sticky .nb-plate{position:sticky;top:110px}
+.m-layout-sopra .nb-plate{position:static}
+.nb-plate .nb-photo{max-width:var(--m-photo-w);margin:0 auto 28px;transform:rotate(var(--m-rot))}
+.nb-plate .nb-ph-sprig{max-width:min(var(--m-photo-w),260px);margin:0 auto 18px}
+.nb-give{display:inline-flex!important;align-items:center;gap:10px;margin-top:6px;padding:11px 22px!important;border:1px solid var(--m-petal-edge)!important;border-radius:var(--m-fl-r);background:var(--m-photo-bg)!important;background-image:none!important;color:var(--m-ink)!important;font-family:var(--m-fb);font-size:15px;font-weight:500;line-height:1.2!important;cursor:pointer;transition:background .25s,border-color .25s}
+.nb-give:hover{background:color-mix(in oklch,var(--m-petal) 18%,white)!important}
+.nb-give[disabled]{cursor:default;border-color:var(--m-rule)!important;color:var(--m-muted)!important}
+.nb-count{margin:12px 0 0!important;font-family:var(--m-fb);font-size:14px!important;color:var(--m-muted)!important;line-height:1.5!important}
+.nb-kicker{font-family:var(--m-fb);font-size:13px!important;letter-spacing:.08em;color:var(--m-muted)!important;margin:0 0 10px!important;padding:0!important}
+.m-kick-maiuscolo .nb-kicker{text-transform:uppercase;letter-spacing:.18em;font-size:12px!important}
+.m-kick-corsivo .nb-kicker{font-family:var(--m-fh);font-style:italic;letter-spacing:0;font-size:18px!important}
+.nb-name{font-family:var(--m-fh)!important;font-weight:var(--m-fh-w)!important;font-size:var(--m-s-name)!important;line-height:1.04!important;letter-spacing:-.015em!important;color:var(--m-ink)!important;margin:0 0 26px!important;padding:0!important}
+.nb-mhead{display:none}
+.nb-rows{margin:0 0 34px;border-top:1px solid var(--m-ink)}
+.nb-row{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;padding:11px 0;border-bottom:1px dashed var(--m-rule);font-family:var(--m-fb);font-size:var(--m-s-body);line-height:1.5}
+.nb-row dt{color:var(--m-muted);font-size:13px;padding-top:2px}
+.nb-row dd{margin:0;color:var(--m-ink)}
+.nb-text p{font-family:var(--m-fh)!important;font-size:var(--m-s-text)!important;line-height:1.75!important;color:var(--m-ink)!important;margin:0 0 16px!important;padding:0!important}
+.nb-note{margin-top:36px;padding:22px 24px;background:var(--m-card);border:1px solid var(--m-rule);border-radius:var(--m-radius)}
+.nb-note h3{font-family:var(--m-fh)!important;font-weight:500!important;font-size:21px!important;color:var(--m-ink)!important;margin:0 0 6px!important;padding:0!important}
+.nb-note p{font-family:var(--m-fb)!important;font-size:calc(var(--m-s-body) - 1px)!important;line-height:1.65!important;color:var(--m-muted)!important;margin:0 0 6px!important;padding:0!important}
+.memoria-btn{display:inline-flex!important;align-items:center;justify-content:center;min-height:46px;box-sizing:border-box;margin-top:14px;padding:10px 22px!important;border:1px solid var(--m-ink)!important;border-radius:var(--m-btn-r);background:transparent;background-image:none!important;color:var(--m-ink)!important;font-family:var(--m-fb);font-size:15px;font-weight:500;line-height:1.2!important;text-decoration:none!important;transition:background .25s,color .25s}
+.memoria-btn:hover{background:var(--m-ink)!important;color:var(--m-btn-text)!important}
+.m-call-pieno .memoria-btn{background:var(--m-acc)!important;border-color:var(--m-acc)!important;color:var(--m-btn-text)!important}
+.m-call-pieno .memoria-btn:hover{background:var(--m-ink)!important;border-color:var(--m-ink)!important}
+.nb-back{margin-top:30px!important;font-family:var(--m-fb);font-size:14px!important}
+.nb-back a{color:var(--m-muted)!important;text-decoration:none!important;background-image:none!important;border-bottom:1px solid var(--m-rule)}
+.nb-staff p{font-family:var(--m-fb);font-size:12px!important;color:var(--m-muted)!important;margin:10px 0 0!important}
+.nb-qr-toggle{background:none!important;border:0!important;padding:0!important;color:var(--m-muted)!important;text-decoration:underline;cursor:pointer;font:inherit}
+.nb-qr{margin-top:12px;padding:14px;background:var(--m-card);border:1px solid var(--m-rule);display:inline-block;text-align:center}
+.nb-qr img{display:block;width:180px;height:180px;image-rendering:pixelated;margin:0 auto 8px}
+.nb-qr a{font-family:var(--m-fb);font-size:13px;color:var(--m-ink)}
+
+/* Messaggi di condoglianze (tema Divi e temi standard) */
+body.single-necrologio #comment-wrap,body.single-necrologio .comments-area{max-width:var(--m-max);margin:0 auto;padding:56px 0 80px;background:var(--m-paper)}
+body.single-necrologio #comments,body.single-necrologio .comments-title{font-family:var(--m-fh)!important;font-weight:var(--m-fh-w)!important;font-size:32px!important;color:var(--m-ink)!important;padding:22px 0 26px!important;border-top:1px solid var(--m-ink)}
+body.single-necrologio .commentlist,body.single-necrologio .comment-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;padding:0!important;margin:0 0 20px!important}
+body.memoria-msgs-1 .commentlist,body.memoria-msgs-1 .comment-list{grid-template-columns:minmax(0,1fr);max-width:760px}
+body.single-necrologio .commentlist>li,body.single-necrologio .comment-list>li{margin:0!important;padding:0!important;list-style:none}
+body.single-necrologio .comment-body{display:flex;flex-direction:column;height:100%;box-sizing:border-box;padding:24px 26px!important;margin:0!important;background:var(--m-card);border:1px solid var(--m-rule);border-radius:var(--m-radius)}
+body.single-necrologio .comment_area{order:1}
+body.single-necrologio .comment_postinfo{order:2;margin:auto 0 0!important;padding-top:12px;border-top:1px dashed var(--m-rule)}
+body.single-necrologio .comment-content p{font-family:var(--m-fh);font-size:19px;line-height:1.65;color:var(--m-ink);margin-bottom:14px}
+body.single-necrologio .comment_postinfo .fn,body.single-necrologio .comment_postinfo .fn a,body.single-necrologio .comment-author .fn{font-family:var(--m-fb);font-size:14px;font-weight:600;color:var(--m-ink);background-image:none!important}
+body.single-necrologio .comment_date,body.single-necrologio .comment-metadata{display:block;font-size:13px;color:var(--m-muted);margin:2px 0 0}
+body.single-necrologio #respond{max-width:640px;margin:48px 0 0}
+body.single-necrologio .comment-reply-title{font-family:var(--m-fh)!important;font-weight:var(--m-fh-w)!important;font-size:26px!important;color:var(--m-ink)!important}
+body.single-necrologio .comment-notes,body.single-necrologio .logged-in-as{color:var(--m-muted);font-size:14px;font-family:var(--m-fb)}
+body.single-necrologio #commentform p{float:none!important;width:100%!important;margin-bottom:16px}
+body.single-necrologio #commentform label{display:block;font-family:var(--m-fb);font-size:13px;color:var(--m-muted);margin-bottom:6px}
+body.single-necrologio #commentform .comment-form-cookies-consent label{display:inline;font-size:14px}
+body.single-necrologio #commentform input[type=text],body.single-necrologio #commentform input[type=email],body.single-necrologio #commentform textarea{width:100%!important;box-sizing:border-box;background:var(--m-card)!important;border:1px solid var(--m-rule)!important;border-radius:var(--m-btn-r)!important;padding:13px 15px!important;font-size:16px!important;color:var(--m-ink)!important}
+body.single-necrologio #commentform input:focus,body.single-necrologio #commentform textarea:focus{border-color:var(--m-ink)!important;outline:0}
+body.single-necrologio #commentform .submit{float:none!important;background:var(--m-ink)!important;background-image:none!important;border:1px solid var(--m-ink)!important;border-radius:var(--m-btn-r)!important;color:var(--m-btn-text)!important;font-family:var(--m-fb)!important;font-size:15px!important;font-weight:500!important;padding:13px 28px!important;line-height:1.2!important;cursor:pointer}
+body.single-necrologio #commentform .submit:hover{background:var(--m-acc)!important;border-color:var(--m-acc)!important}
+body.single-necrologio #commentform .submit:after{display:none!important}
+body.memoria-no-msgs #comment-wrap,body.memoria-no-msgs .comments-area{display:none}
+.memoria-hp{position:absolute!important;left:-9999px!important;height:1px;overflow:hidden}
+
+/* Pagina elenco */
+.memoria-wrap{max-width:1120px;margin:0 auto;padding:0 24px;color:var(--m-ink);font-family:var(--m-fb);box-sizing:border-box}
+.memoria-wrap:not(.memoria-wrap-list){padding-top:72px}
+.memoria-wrap-list{padding-bottom:96px}
+.ntsdm-wrap .memoria-wrap{padding-left:0;padding-right:0}
+.nb-head{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:40px;align-items:end;border-bottom:1px solid var(--m-ink);padding-bottom:26px}
+.nb-head.nb-head-plain{grid-template-columns:minmax(0,1fr)}
+.nb-head .nb-sprig{max-width:150px}
+.memoria-wrap h1{font-family:var(--m-fh)!important;font-weight:var(--m-fh-w)!important;font-size:var(--m-s-list)!important;line-height:1!important;letter-spacing:-.02em;color:var(--m-ink)!important;padding:0!important;margin:0 0 18px!important}
+.nb-head p{font-family:var(--m-fb);font-size:17px;line-height:1.7;color:var(--m-muted);margin:0 0 6px;padding:0;max-width:620px}
+.memoria-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--m-list-min),1fr));gap:36px 28px;margin:48px 0 0}
+.nb-card{display:flex;flex-direction:column;background:var(--m-card);border:1px solid var(--m-rule);border-radius:var(--m-radius);padding:22px 22px 20px;text-decoration:none!important;background-image:none!important;color:var(--m-ink)!important;transition:border-color .3s,transform .3s}
+.nb-card:hover{border-color:var(--m-ink);transform:translateY(-2px)}
+.nb-card-plate{min-height:calc(var(--m-card-photo) * 1.4);display:flex;align-items:center;justify-content:center;margin-bottom:18px}
+.nb-card .nb-photo{width:var(--m-card-photo);padding:7px;transform:rotate(var(--m-rot))}
+.nb-card:nth-child(even) .nb-photo{transform:rotate(calc(var(--m-rot) * -.85))}
+.m-frame-angoli .nb-card .nb-photo::before,.m-frame-angoli .nb-card .nb-photo::after,.m-frame-angoli .nb-card .nb-photo-in::before,.m-frame-angoli .nb-card .nb-photo-in::after{width:15px;height:15px}
+.m-frame-angoli .nb-card .nb-photo-in::before{bottom:-5px;left:-5px}
+.m-frame-angoli .nb-card .nb-photo-in::after{bottom:-5px;right:-5px}
+.nb-card .nb-ini{font-size:44px}
+.nb-card .nb-ph-sprig{width:calc(var(--m-card-photo) * .9)}
+.nb-cn{font-family:var(--m-fh);font-size:25px;line-height:1.15;color:var(--m-ink);padding-top:14px;border-top:1px solid var(--m-ink)}
+.nb-cy{font-family:var(--m-fb);font-size:15px;color:var(--m-muted);margin-top:4px}
+.nb-cf{font-family:var(--m-fb);font-size:13px;line-height:1.5;color:var(--m-muted);margin-top:12px;padding-top:10px;border-top:1px dashed var(--m-rule);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nb-cfl{display:flex;align-items:center;gap:6px;font-family:var(--m-fb);font-size:13px;color:var(--m-petal-edge);margin-top:12px}
+.nb-cfl .nb-mini{width:14px;height:14px}
+.memoria-empty{margin:48px 0 0;padding:36px 32px;background:var(--m-card);border:1px solid var(--m-rule);border-radius:var(--m-radius);display:grid;grid-template-columns:120px minmax(0,1fr);gap:32px;align-items:center}
+.memoria-empty p{font-family:var(--m-fb);font-size:16px;line-height:1.7;color:var(--m-muted);margin:0 0 6px;padding:0}
+
+/* Tablet e telefono */
+@media (max-width:980px){
+	.nb-sheet,.m-layout-destra .nb-sheet{grid-template-columns:minmax(0,1fr);gap:30px;direction:ltr}
+	.m-sticky .nb-plate{position:static}
+	.m-mhead .nb-mhead{display:block;text-align:center;margin-bottom:28px}
+	.m-mhead .nb-label>.nb-kicker,.m-mhead .nb-label>.nb-name{display:none!important}
+	.nb-plate .nb-photo{margin:0 auto 20px;max-width:min(var(--m-photo-w),240px)}
+}
+@media (max-width:767px){
+	.nb{padding-top:calc(var(--m-pad) * .55)}
+	.nb-name{font-size:var(--m-s-name-m)!important}
+	.nb-row{grid-template-columns:92px minmax(0,1fr);font-size:15px}
+	.nb-text p{font-size:calc(var(--m-s-text) - 2px)!important}
+	body.single-necrologio .commentlist,body.single-necrologio .comment-list{grid-template-columns:minmax(0,1fr)}
+	.memoria-wrap{padding-left:18px;padding-right:18px}
+	.memoria-wrap:not(.memoria-wrap-list){padding-top:44px}
+	.memoria-wrap h1{font-size:calc(var(--m-s-list) * .7)!important}
+	.nb-head{grid-template-columns:minmax(0,1fr) 84px;gap:16px}
+	.memoria-empty{grid-template-columns:1fr;text-align:center}
+	.memoria-empty .nb-sprig{max-width:110px;margin:0 auto}
+}
