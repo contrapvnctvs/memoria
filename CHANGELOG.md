@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.1
+- Manifesto: i testi crescono fino a riempire il foglio (non solo si rimpiccioliscono quando non ci stanno); nome più grande quando c'è spazio; foto più grande nell'A4 orizzontale.
+- Storia 9:16: nome e frase accanto alla foto in un unico blocco, senza vuoti.
+
 ## 1.7.0
 - Foto centrata sul volto: il volto viene trovato nel browser (face-api, modello Tiny Face Detector, MIT; la foto non esce dal sito) già nel modulo rapido, con anteprima dell'inquadratura. Manifesti, immagini e storie ingrandiscono e centrano il volto qualunque sia la foto; nella scheda del sito e nei santini la foto è spostata sul volto.
 - Per le foto già caricate il volto viene cercato la prima volta che si apre il manifesto.

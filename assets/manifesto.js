@@ -107,20 +107,45 @@
 	}
 
 	// Adatta i testi al foglio: prima il nome alla larghezza, poi il resto all'altezza.
-	function overflow() {
-		var box = (o.stile === 'lilla' && o.fmt !== 'story') ? colb : inner;
-		var f = sheet.classList.contains('L-v') && o.stile === 'lilla' ? inner : box;
-		return box.scrollHeight > box.clientHeight + 1 || f.scrollHeight > f.clientHeight + 1;
+	// Spazio occupato dai testi nel loro riquadro (anche con lo zoom dell'anteprima).
+	function boxOf() { return (o.stile === 'lilla' && o.fmt === 'story') ? inner : (o.stile === 'lilla' ? colb : inner); }
+	function filled(box) {
+		var r = box.getBoundingClientRect(), k = box.offsetHeight ? r.height / box.offsetHeight : 1;
+		var cs = getComputedStyle(box), avail = (box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)) * k;
+		var top = Infinity, bot = -Infinity;
+		(function walk(n) {
+			Array.prototype.forEach.call(n.children, function (c) {
+				var d = getComputedStyle(c).display;
+				if (d === 'none') return;
+				if (d === 'contents') return walk(c);
+				var q = c.getBoundingClientRect();
+				if (!q.height) return;
+				top = Math.min(top, q.top); bot = Math.max(bot, q.bottom);
+			});
+		})(box);
+		return top === Infinity ? 0 : (bot - top) / avail;
 	}
+	// Adatta i testi al foglio: il nome alla larghezza, poi tutto il resto cresce o cala fino a riempire bene lo spazio.
 	function fit() {
-		var name = el('name'), wrap = (o.stile === 'lilla' && o.fmt !== 'story') ? colb : inner;
-		var ns = 1;
-		sheet.style.setProperty('--ns', ns);
-		var avail = (o.stile === 'lilla' && o.fmt === 'story') ? name.clientWidth : wrap.clientWidth - (parseFloat(getComputedStyle(wrap).paddingLeft) || 0) - (parseFloat(getComputedStyle(wrap).paddingRight) || 0);
-		while (name.scrollWidth > avail && ns > 0.4) { ns -= 0.03; sheet.style.setProperty('--ns', ns.toFixed(2)); }
-		var fs = o.stile === 'lilla' ? 1.1 : 1.15;
-		sheet.style.setProperty('--fs', fs);
-		while (overflow() && fs > 0.5) { fs -= 0.025; sheet.style.setProperty('--fs', fs.toFixed(3)); }
+		var story = o.stile === 'lilla' && o.fmt === 'story';
+		var name = el('name'), wrap = story ? $('head') : boxOf();
+		var avail = story ? wrap.clientWidth : wrap.clientWidth - (parseFloat(getComputedStyle(wrap).paddingLeft) || 0) - (parseFloat(getComputedStyle(wrap).paddingRight) || 0);
+		var lo = 0.4, hi = 1.3, ns = hi;
+		sheet.style.setProperty('--fs', 1);
+		for (var i = 0; i < 10; i++) {
+			sheet.style.setProperty('--ns', ns.toFixed(3));
+			if (name.scrollWidth > avail + 1) hi = ns; else lo = ns;
+			ns = (lo + hi) / 2;
+		}
+		sheet.style.setProperty('--ns', lo.toFixed(3));
+		var box = boxOf(), target = story ? 0.97 : 0.93;
+		lo = 0.5; hi = o.stile === 'lilla' ? 1.7 : 1.6;
+		for (var j = 0; j < 12; j++) {
+			var fs = (lo + hi) / 2;
+			sheet.style.setProperty('--fs', fs.toFixed(3));
+			if (filled(box) > target) hi = fs; else lo = fs;
+		}
+		sheet.style.setProperty('--fs', lo.toFixed(3));
 	}
 
 	// Anteprima a misura di schermo (in stampa resta a grandezza reale).

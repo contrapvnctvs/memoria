@@ -354,6 +354,7 @@ echo $sel( 'o-sym', 'Simbolo', array( 'nessuno' => 'nessuno', 'croce' => 'croce'
 <div class="brand"><?php if ( $logo ) : ?><img src="<?php echo esc_url( $logo ); ?>" alt="" crossorigin="anonymous"><?php endif; ?><div><b><?php echo esc_html( $brand ); ?></b><?php if ( $bsub ) : ?><small><?php echo esc_html( $bsub ); ?></small><?php endif; ?></div></div>
 </div>
 <div class="colb" id="colb">
+<div class="head" id="head">
 <div class="sym" id="sym"></div>
 <?php
 echo $ce( 'kick', 'Frase in alto' ); // phpcs:ignore
@@ -361,6 +362,7 @@ echo $ce( 'name', 'Nome' ); // phpcs:ignore
 echo $ce( 'sub', 'in … / ved. … (facoltativo)' ); // phpcs:ignore
 echo $ce( 'age', 'Età o anni' ); // phpcs:ignore
 ?>
+</div>
 <div class="orn"><i></i><svg viewBox="-20 -20 40 40"><g fill="oklch(74% 0.075 283)"><?php echo $flower; // phpcs:ignore ?></g><circle r="3.4" fill="oklch(80% 0.12 85)"/></svg><i></i></div>
 <?php echo $ce( 'body', 'Chi dà l\'annuncio' ); // phpcs:ignore ?>
 <div class="evs" id="evs" aria-hidden="true"></div>
@@ -497,6 +499,7 @@ body.exp .phc{cursor:default}
 .s-lilla.mrg .qrbox img{padding:0;background:none}
 /* orizzontale */
 .s-lilla.L-o .inner{grid-template-columns:calc(392 * var(--u)) 1fr}
+.s-lilla.L-o .phw{width:calc(312 * var(--u));height:calc(410 * var(--u))}
 .s-lilla.L-o .cola{display:flex;flex-direction:column;align-items:center;justify-content:center;padding-left:calc(64 * var(--u));position:relative}
 .s-lilla.L-o .cola::after{content:"";position:absolute;right:0;top:calc(70 * var(--u));bottom:calc(70 * var(--u));width:1px;background:linear-gradient(transparent,oklch(70% 0.05 288 / .6),transparent)}
 .s-lilla.L-o .colb{padding:calc(30 * var(--u)) calc(70 * var(--u)) calc(30 * var(--u)) calc(30 * var(--u))}
@@ -509,6 +512,7 @@ body.exp .phc{cursor:default}
 .s-lilla.L-v .foot{padding:0 calc(40 * var(--u))}
 .s-lilla.L-v .wm{right:calc(-150 * var(--u));top:calc(-140 * var(--u))}
 /* storia 9:16: niente QR (si guarda sullo stesso telefono), c\'è l\'indirizzo della pagina */
+.head{display:contents}
 .s-lilla .evs{display:none}
 /* ===== Storia 9:16: date e orari in grande ===== */
 .s-lilla.f-story .paper{grid-template-rows:1fr calc(104 * var(--u))}
@@ -519,16 +523,18 @@ body.exp .phc{cursor:default}
 .s-lilla.f-story .brand img{width:calc(34 * var(--u));height:calc(34 * var(--u));border-radius:calc(8 * var(--u))}
 .s-lilla.f-story .brand b{font-size:calc(18 * var(--u))}
 .s-lilla.f-story .brand small{font-size:calc(8.5 * var(--u));margin-top:calc(4 * var(--u))}
-.s-lilla.f-story .phw{grid-column:1;grid-row:2/7;align-self:center;width:calc(118 * var(--u));height:calc(150 * var(--u));padding:calc(6 * var(--u))}
+.s-lilla.f-story .phw{grid-column:1;grid-row:2;align-self:center;width:calc(118 * var(--u));height:calc(150 * var(--u));padding:calc(6 * var(--u))}
 .s-lilla.f-story .phw::after{inset:calc(3 * var(--u))}
-.s-lilla.f-story .sym{grid-column:2;grid-row:2;margin-bottom:calc(4 * var(--u))}
-.s-lilla.f-story .b-kick{grid-column:2;grid-row:3;text-align:left;font-size:calc(15 * var(--u) * var(--fs))}
-.s-lilla.f-story .b-name{grid-column:2;grid-row:4;text-align:left;white-space:normal;margin-top:calc(6 * var(--u));font-size:calc(38 * var(--u) * var(--ns) * var(--fs));line-height:1}
-.s-lilla.f-story .b-sub{grid-column:2;grid-row:5;text-align:left;font-size:calc(18 * var(--u) * var(--fs));margin-top:calc(4 * var(--u))}
-.s-lilla.f-story .b-age{grid-column:2;grid-row:6;text-align:left;align-self:start;margin-top:calc(8 * var(--u));font-size:calc(11 * var(--u))}
-.s-lilla.f-story.nofoto .sym,.s-lilla.f-story.nofoto .b-kick,.s-lilla.f-story.nofoto .b-name,.s-lilla.f-story.nofoto .b-sub,.s-lilla.f-story.nofoto .b-age{grid-column:1/-1;text-align:center;justify-self:center}
-.s-lilla.f-story .b-body{grid-column:1/-1;grid-row:7;justify-self:center;text-align:center;margin-top:calc(16 * var(--u) * var(--fs));font-size:calc(16 * var(--u) * var(--fs));line-height:1.4}
-.s-lilla.f-story .evs{grid-column:1/-1;grid-row:8;display:flex;flex-direction:column;gap:calc(10 * var(--u) * var(--fs));margin-top:calc(16 * var(--u) * var(--fs))}
+.s-lilla.f-story .head{display:flex;flex-direction:column;justify-content:center;grid-column:2;grid-row:2;min-width:0}
+.s-lilla.f-story .sym{margin-bottom:calc(4 * var(--u))}
+.s-lilla.f-story .b-kick{text-align:left;font-size:calc(15 * var(--u) * var(--fs))}
+.s-lilla.f-story .b-name{text-align:left;white-space:normal;margin-top:calc(6 * var(--u));font-size:calc(38 * var(--u) * var(--ns) * var(--fs));line-height:1}
+.s-lilla.f-story .b-sub{text-align:left;font-size:calc(18 * var(--u) * var(--fs));margin-top:calc(4 * var(--u))}
+.s-lilla.f-story .b-age{text-align:left;margin-top:calc(8 * var(--u));font-size:calc(11 * var(--u))}
+.s-lilla.f-story.nofoto .head{grid-column:1/-1;align-items:center}
+.s-lilla.f-story.nofoto .head>*{text-align:center}
+.s-lilla.f-story .b-body{grid-column:1/-1;grid-row:3;justify-self:center;text-align:center;margin-top:calc(16 * var(--u) * var(--fs));font-size:calc(16 * var(--u) * var(--fs));line-height:1.4}
+.s-lilla.f-story .evs{grid-column:1/-1;grid-row:4;display:flex;flex-direction:column;gap:calc(10 * var(--u) * var(--fs));margin-top:calc(16 * var(--u) * var(--fs))}
 .s-lilla.f-story .ev{display:grid;grid-template-columns:calc(86 * var(--u) * var(--fs)) 1fr;column-gap:calc(14 * var(--u));align-items:center;background:oklch(99% 0.006 292 / .75);border:1px solid oklch(85% 0.03 290);border-radius:calc(14 * var(--u));padding:calc(9 * var(--u) * var(--fs));text-align:left}
 .s-lilla.f-story .ev.nt{grid-template-columns:1fr;padding-left:calc(16 * var(--u))}
 .s-lilla.f-story .tile{background:linear-gradient(160deg,oklch(44% 0.1 288),oklch(34% 0.105 290));color:oklch(98% 0.01 292);border-radius:calc(10 * var(--u));text-align:center;padding:calc(8 * var(--u) * var(--fs)) 0 calc(9 * var(--u) * var(--fs));font-family:var(--m-fb)}
@@ -540,8 +546,8 @@ body.exp .phc{cursor:default}
 .s-lilla.f-story .ev .t{display:block;font-weight:600;font-size:calc(36 * var(--u) * var(--fs));line-height:1.05;color:var(--viola);margin-top:calc(2 * var(--u));font-variant-numeric:lining-nums tabular-nums}
 .s-lilla.f-story .ev .t small{font-size:.5em;font-weight:500;color:var(--viola2);margin-right:.15em}
 .s-lilla.f-story .ev .p{display:block;font-size:calc(16 * var(--u) * var(--fs));line-height:1.3;margin-top:calc(4 * var(--u));text-wrap:pretty}
-.s-lilla.f-story .b-dest{grid-column:1/-1;grid-row:9;justify-self:center;text-align:center;margin-top:calc(14 * var(--u) * var(--fs));font-size:calc(16 * var(--u) * var(--fs))}
-.s-lilla.f-story .b-close{grid-column:1/-1;grid-row:10;justify-self:center;text-align:center;margin-top:calc(6 * var(--u) * var(--fs));font-size:calc(15 * var(--u) * var(--fs))}
+.s-lilla.f-story .b-dest{grid-column:1/-1;grid-row:5;justify-self:center;text-align:center;margin-top:calc(14 * var(--u) * var(--fs));font-size:calc(16 * var(--u) * var(--fs))}
+.s-lilla.f-story .b-close{grid-column:1/-1;grid-row:6;justify-self:center;text-align:center;margin-top:calc(6 * var(--u) * var(--fs));font-size:calc(15 * var(--u) * var(--fs))}
 .s-lilla.f-story .foot{flex-direction:column;justify-content:center;gap:calc(8 * var(--u));padding:0 calc(24 * var(--u))}
 .s-lilla.f-story .ag{display:none}
 .s-lilla.f-story .qrbox img,.s-lilla.f-story .qrbox p{display:none}
