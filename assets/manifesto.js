@@ -42,15 +42,15 @@
 
 	// Adatta i testi al foglio: prima il nome alla larghezza, poi il resto all'altezza.
 	function overflow() {
-		var box = o.stile === 'lilla' ? colb : inner;
+		var box = (o.stile === 'lilla' && o.fmt !== 'story') ? colb : inner;
 		var f = sheet.classList.contains('L-v') && o.stile === 'lilla' ? inner : box;
 		return box.scrollHeight > box.clientHeight + 1 || f.scrollHeight > f.clientHeight + 1;
 	}
 	function fit() {
-		var name = el('name'), wrap = o.stile === 'lilla' ? colb : inner;
+		var name = el('name'), wrap = (o.stile === 'lilla' && o.fmt !== 'story') ? colb : inner;
 		var ns = 1;
 		sheet.style.setProperty('--ns', ns);
-		var avail = wrap.clientWidth - (parseFloat(getComputedStyle(wrap).paddingLeft) || 0) - (parseFloat(getComputedStyle(wrap).paddingRight) || 0);
+		var avail = (o.stile === 'lilla' && o.fmt === 'story') ? name.clientWidth : wrap.clientWidth - (parseFloat(getComputedStyle(wrap).paddingLeft) || 0) - (parseFloat(getComputedStyle(wrap).paddingRight) || 0);
 		while (name.scrollWidth > avail && ns > 0.4) { ns -= 0.03; sheet.style.setProperty('--ns', ns.toFixed(2)); }
 		var fs = o.stile === 'lilla' ? 1.1 : 1.15;
 		sheet.style.setProperty('--fs', fs);
@@ -74,7 +74,7 @@
 		sheet.style.width = f[1] + 'mm';
 		sheet.style.height = f[2] + 'mm';
 		sheet.style.setProperty('--k', (Math.min(f[1], f[2]) / 210).toFixed(4));
-		sheet.style.setProperty('--u', (sheet.offsetWidth / (land ? 1123 : (o.fmt === 'story' ? 600 : 794))).toFixed(5) + 'px');
+		sheet.style.setProperty('--u', (sheet.offsetWidth / (land ? 1123 : (o.fmt === 'story' ? 460 : 794))).toFixed(5) + 'px');
 		$('pg').textContent = '@page{size:' + f[1] + 'mm ' + f[2] + 'mm;margin:0}';
 		var sym = $('sym');
 		sym.className = 'sym' + (o.sym === 'rametto' ? ' rametto' : '');

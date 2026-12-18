@@ -481,8 +481,29 @@ html,body{overflow-x:hidden}
 .s-lilla.L-v .wm{right:calc(-150 * var(--u));top:calc(-140 * var(--u))}
 /* storia 9:16: niente QR (si guarda sullo stesso telefono), c\'è l\'indirizzo della pagina */
 .s-lilla.f-story .paper{grid-template-rows:1fr calc(120 * var(--u))}
-.s-lilla.f-story .rows{grid-template-columns:calc(120 * var(--u)) 1fr;column-gap:calc(16 * var(--u))}
-.s-lilla.f-story .colb{padding:calc(20 * var(--u)) calc(34 * var(--u)) calc(26 * var(--u))}
+/* storia: foto piccola accanto al nome, tutto il resto a piena larghezza e testi grandi */
+.s-lilla.f-story .inner{display:grid;grid-template-columns:calc(150 * var(--u)) 1fr;column-gap:calc(22 * var(--u));align-content:center;padding:calc(26 * var(--u)) calc(28 * var(--u));overflow:hidden}
+.s-lilla.f-story .cola,.s-lilla.f-story .colb{display:contents}
+.s-lilla.f-story .brand{grid-column:1/-1;grid-row:1;justify-self:center;margin:0 0 calc(22 * var(--u))}
+.s-lilla.f-story .brand img{width:calc(40 * var(--u));height:calc(40 * var(--u));border-radius:calc(9 * var(--u))}
+.s-lilla.f-story .brand b{font-size:calc(20 * var(--u))}
+.s-lilla.f-story .brand small{font-size:calc(9 * var(--u))}
+.s-lilla.f-story .phw{grid-column:1;grid-row:2/7;align-self:center;width:calc(150 * var(--u));height:calc(190 * var(--u));padding:calc(7 * var(--u))}
+.s-lilla.f-story .phw::after{inset:calc(3 * var(--u))}
+.s-lilla.f-story .sym{grid-column:2;grid-row:2;margin-bottom:calc(6 * var(--u))}
+.s-lilla.f-story .b-kick{grid-column:2;grid-row:3;text-align:left;font-size:calc(17 * var(--u) * var(--fs))}
+.s-lilla.f-story .b-name{grid-column:2;grid-row:4;text-align:left;white-space:normal;margin-top:calc(8 * var(--u));font-size:calc(44 * var(--u) * var(--ns) * var(--fs));line-height:1}
+.s-lilla.f-story .b-sub{grid-column:2;grid-row:5;text-align:left;font-size:calc(21 * var(--u) * var(--fs))}
+.s-lilla.f-story .b-age{grid-column:2;grid-row:6;text-align:left;align-self:start;margin-top:calc(10 * var(--u))}
+.s-lilla.f-story .orn{grid-column:1/-1;grid-row:7;justify-self:center;margin:calc(22 * var(--u) * var(--fs)) 0 calc(16 * var(--u) * var(--fs))}
+.s-lilla.f-story .b-body{grid-column:1/-1;grid-row:8;justify-self:center;text-align:center;font-size:calc(21 * var(--u) * var(--fs))}
+.s-lilla.f-story .rows{grid-column:1/-1;grid-row:9;display:flex;flex-direction:column;gap:calc(14 * var(--u) * var(--fs));text-align:center;max-width:none}
+.s-lilla.f-story .row{display:block}
+.s-lilla.f-story .lab{text-align:center;font-size:calc(11 * var(--u) * var(--fs));line-height:1.6}
+.s-lilla.f-story .txt{font-size:calc(21 * var(--u) * var(--fs))}
+.s-lilla.f-story .b-dest{grid-column:1/-1;grid-row:10;justify-self:center;text-align:center;font-size:calc(19.5 * var(--u) * var(--fs))}
+.s-lilla.f-story .b-close{grid-column:1/-1;grid-row:11;justify-self:center;text-align:center;font-size:calc(19.5 * var(--u) * var(--fs))}
+.s-lilla.f-story .wm{display:none}
 .s-lilla.f-story .foot{flex-direction:column;justify-content:center;gap:calc(10 * var(--u))}
 .s-lilla.f-story .ag{display:none}
 .s-lilla.f-story .qrbox img,.s-lilla.f-story .qrbox p{display:none}

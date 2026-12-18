@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.4.2
+- Storia 9:16 ridisegnata per il telefono: foto piccola accanto al nome, programma su una colonna, testi circa il 50% più grandi.
+
 ## 1.4.1
 - Storia 9:16: testi più grandi, leggibili sul telefono.
 - Orari nelle righe del programma: a capo più naturale.
