@@ -196,6 +196,11 @@ function memoria_agency() {
 	return '' !== $a ? $a : get_bloginfo( 'name' );
 }
 
+/** Indirizzo della scheda con utm per le condivisioni (whatsapp, condivisione del telefono). */
+function memoria_share_url( $id, $source, $content = '' ) {
+	return add_query_arg( array_filter( array( 'utm_source' => $source, 'utm_medium' => 'social', 'utm_campaign' => 'necrologi', 'utm_content' => $content ) ), get_permalink( $id ) );
+}
+
 /** Indirizzo della scheda con utm, per misurare le visite da QR stampati. */
 function memoria_qr_target( $id, $source = 'qr' ) {
 	return add_query_arg( array( 'utm_source' => $source, 'utm_medium' => 'qr', 'utm_campaign' => 'necrologi' ), get_permalink( $id ) );

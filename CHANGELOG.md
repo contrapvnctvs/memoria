@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.7.4
+- Link condivisi con utm: pulsante Condividi della pagina (utm_source=whatsapp o condivisione, utm_medium=social, utm_campaign=necrologi, utm_content=pulsante-condividi) e pulsante "Invia su WhatsApp" del modulo rapido (utm_content=agenzia).
+
 ## 1.7.3
 - Storia 9:16: accanto alla foto, a destra, frase, nome, età e chi dà l'annuncio.
 

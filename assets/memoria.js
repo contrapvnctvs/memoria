@@ -88,14 +88,22 @@
 
 	function initShare(b) {
 		b.addEventListener('click', function () {
-			var url = b.getAttribute('data-url'), text = b.getAttribute('data-text');
+			var base = b.getAttribute('data-url'), text = b.getAttribute('data-text');
+			var utm = function (src) {
+				try {
+					var u = new URL(base, location.href);
+					u.searchParams.set('utm_source', src); u.searchParams.set('utm_medium', 'social');
+					u.searchParams.set('utm_campaign', 'necrologi'); u.searchParams.set('utm_content', 'pulsante-condividi');
+					return u.toString();
+				} catch (e) { return base; }
+			};
 			if (navigator.share) {
-				navigator.share({ title: document.title, text: text, url: url })
+				navigator.share({ title: document.title, text: text, url: utm('condivisione') })
 					.then(function () { track('memoria_condividi', { metodo: 'telefono' }); })
 					.catch(function () {});
 			} else {
 				track('memoria_condividi', { metodo: 'whatsapp' });
-				window.open('https://wa.me/?text=' + encodeURIComponent(text + ' ' + url), '_blank', 'noopener');
+				window.open('https://wa.me/?text=' + encodeURIComponent(text + ' ' + utm('whatsapp')), '_blank', 'noopener');
 			}
 		});
 	}

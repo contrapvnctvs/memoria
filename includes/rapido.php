@@ -329,7 +329,7 @@ add_shortcode( 'necrologio_rapido', function () {
 			wp_enqueue_script( 'memoria-qr', MEMORIA_URL . 'assets/qrcode.js', array(), '2.0.4', true );
 			$url  = get_permalink( $id );
 			$name = get_the_title( $id );
-			$wa   = 'https://wa.me/?text=' . rawurlencode( memoria_t( 'q_wa', array( 'nome' => $name, 'link' => $url ) ) );
+			$wa   = 'https://wa.me/?text=' . rawurlencode( memoria_t( 'q_wa', array( 'nome' => $name, 'link' => memoria_share_url( $id, 'whatsapp', 'agenzia' ) ) ) );
 			$out .= '<h1>' . $h1 . '</h1><div class="msg">Il necrologio di <strong>' . esc_html( $name ) . '</strong> è online' . ( 'mod' === $param ? ' con le modifiche' : '' ) . '.</div>';
 			$out .= '<a class="btn wa" href="' . esc_url( $wa ) . '">Invia su WhatsApp</a>';
 			$out .= '<a class="btn sec" href="' . esc_url( $url ) . '" target="_blank" rel="noopener">Apri il necrologio</a>';
