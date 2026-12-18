@@ -63,7 +63,7 @@ add_action( 'save_post_' . MEMORIA_CPT, function ( $id ) {
 			$v = sanitize_text_field( wp_unslash( $_POST[ 'memoria_' . $k ] ) );
 			if ( $v !== memoria_meta( $id, $k ) ) {
 				// Cambiato a mano: i valori grezzi del modulo rapido non valgono più.
-				$raw = array( 'nascita' => array( 'raw_nascita' ), 'morte' => array( 'raw_morte' ), 'funerale' => array( 'raw_fdata', 'raw_fora', 'raw_fluogo' ) );
+				$raw = array( 'nascita' => array( 'raw_nascita' ), 'morte' => array( 'raw_morte' ), 'funerale' => array( 'raw_fdata', 'raw_fora', 'raw_fluogo' ), 'dopo' => array( 'raw_dopo', 'raw_dopol' ) );
 				foreach ( $raw[ $k ] ?? array() as $r ) {
 					delete_post_meta( $id, MEMORIA_META . $r );
 				}

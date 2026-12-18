@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.0
+- Manifesto in stile lilla (foto a sinistra, programma in righe: camera ardente, rosario, funerale, cremazione o sepoltura), oltre al classico.
+- Formati nuovi: A4 orizzontale (tavolo firme) e storia 9:16 per i social.
+- Pulsante "Immagine per WhatsApp": PNG a tutta pagina; da telefono apre la condivisione.
+- In stampa: bordo bianco e piede chiaro (meno inchiostro, niente bordi storti).
+- Modulo rapido: camera ardente, rosario o veglia, cremazione o sepoltura (facoltativi); compaiono anche nella scheda del sito.
+- Nome sul manifesto con il cognome prima, come d'uso.
+
 ## 1.3.1 (17 dicembre 2026)
 
 - Manifesto: "nella chiesa di…", "nel cimitero…" invece di "presso Chiesa di…".

@@ -31,3 +31,4 @@ Disattivare gli aggiornamenti: `define( 'MEMORIA_DISABLE_UPDATES', true );` in `
 - Temi: adattamento automatico per Divi; per gli altri temi nasconde intestazione e meta standard.
 - Cache: svuota SiteGround, WP Rocket, LiteSpeed, W3 Total Cache e WP Super Cache quando serve.
 - SEO: Rank Math, Yoast e robots di WordPress.
+- Librerie incluse: qrcode-generator (MIT) per i QR, html-to-image 1.11.13 (MIT, `assets/html-to-image.LICENSE`) per le immagini WhatsApp e social.

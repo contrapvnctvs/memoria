@@ -8,10 +8,12 @@ defined( 'ABSPATH' ) || exit;
 
 function memoria_manifesto_formats() {
 	return array(
-		'a4'  => array( 'A4 (21×29,7)', 210, 297 ),
+		'a4o'   => array( 'A4 orizzontale (tavolo firme, WhatsApp)', 297, 210 ),
+		'a4'  => array( 'A4 verticale', 210, 297 ),
 		'a3'  => array( 'A3 (29,7×42)', 297, 420 ),
 		'50'  => array( '50×70', 500, 700 ),
 		'70'  => array( '70×100', 700, 1000 ),
+		'story' => array( 'Storia 9:16 (social)', 108, 192 ),
 	);
 }
 
@@ -59,66 +61,137 @@ function memoria_manifesto_funeral( $id ) {
 	return $f ? 'I funerali avranno luogo ' . mb_strtolower( mb_substr( $f, 0, 1 ) ) . mb_substr( $f, 1 ) . '.' : '';
 }
 
+/** "Giovanni Bertolino" → "Bertolino Giovanni" (come si usa sui manifesti); "Anna De Luca" → "De Luca Anna". */
+function memoria_surname_first( $t ) {
+	$w = preg_split( '/\s+/u', trim( $t ) );
+	if ( count( $w ) < 2 ) {
+		return trim( $t );
+	}
+	$part = array( 'de', 'di', 'da', 'del', 'della', 'dei', 'delle', 'degli', 'dal', 'dalla', 'lo', 'la', 'li', 'le', 'van', 'von', 'mc', 'san' );
+	$i    = count( $w ) - 1;
+	while ( $i > 1 && in_array( mb_strtolower( rtrim( $w[ $i - 1 ], "'" ) ), $part, true ) ) {
+		$i--;
+	}
+	return implode( ' ', array_slice( $w, $i ) ) . ' ' . implode( ' ', array_slice( $w, 0, $i ) );
+}
+
+/** "Tempio Crematorio Socrem" → "al Tempio Crematorio Socrem"; "Cappella…" → "alla cappella…"; altrimenti "presso …". */
+function memoria_manifesto_to( $l ) {
+	$l = trim( $l );
+	if ( preg_match( '/^(tempio|cimitero|crematorio|santuario|camposanto)\b/iu', $l ) ) {
+		return 'al ' . $l;
+	}
+	if ( preg_match( '/^(cappella|chiesa)\b/iu', $l ) ) {
+		return 'alla ' . $l;
+	}
+	return 'presso ' . $l;
+}
+
+/** Riga del funerale: "venerdì 18 dicembre, ore 10:00" a capo "Chiesa di San Secondo, via San Secondo 8". */
+function memoria_manifesto_fun_row( $id ) {
+	$d = (string) get_post_meta( $id, MEMORIA_META . 'raw_fdata', true );
+	$o = (string) get_post_meta( $id, MEMORIA_META . 'raw_fora', true );
+	$l = (string) get_post_meta( $id, MEMORIA_META . 'raw_fluogo', true );
+	if ( $d || $o || $l ) {
+		$a = trim( ( $d ? memoria_it_date( $d, 'l j F' ) : '' ) . ( $o ? ( $d ? ', ' : '' ) . 'ore ' . $o : '' ) );
+		return trim( $a . ( $a && $l ? "\n" : '' ) . $l );
+	}
+	return memoria_meta( $id, 'funerale' );
+}
+
+/** Frase su cremazione o sepoltura, secondo il genere. */
+function memoria_manifesto_after( $id, $g ) {
+	$tipo = (string) get_post_meta( $id, MEMORIA_META . 'raw_dopo', true );
+	$dove = (string) get_post_meta( $id, MEMORIA_META . 'raw_dopol', true );
+	if ( ! $tipo ) {
+		$free = memoria_meta( $id, 'dopo' );
+		return $free ? $free . '.' : '';
+	}
+	$w     = preg_split( '/\s+/u', trim( get_the_title( $id ) ) );
+	$first = $w[0] ?? '';
+	$who   = 'm' === $g ? 'Il caro ' . $first : ( 'f' === $g ? 'La cara ' . $first : 'Il feretro' );
+	$what  = array( 'cremazione' => 'per la cremazione', 'tumulazione' => 'per la tumulazione', 'inumazione' => 'per la sepoltura' );
+	return $who . ' proseguirà ' . ( $what[ $tipo ] ?? '' ) . ( $dove ? ' ' . memoria_manifesto_to( $dove ) : '' ) . '.';
+}
+
+/** Blocchi di testo del manifesto, nell'ordine in cui compaiono. */
+function memoria_manifesto_blocks() {
+	return array( 'kick', 'name', 'sub', 'age', 'body', 'l_cam', 'cam', 'l_ros', 'ros', 'l_fun', 'fun', 'dest', 'close' );
+}
+
 /** Testi predefiniti per ogni tipo e genere (m, f, n). */
 function memoria_manifesto_defaults( $id ) {
-	$name  = get_the_title( $id );
+	$name  = memoria_surname_first( get_the_title( $id ) );
 	$age   = memoria_age( $id );
 	$years = memoria_print_years( $id );
 	$text  = trim( wp_strip_all_tags( str_replace( array( '</p>', '<br />', '<br>' ), array( "\n\n", "\n", "\n" ), (string) get_post_field( 'post_content', $id ) ) ) );
 	$text  = preg_replace( "/\n{3,}/", "\n\n", $text );
 	// Il nome sul manifesto c'è già in grande: togli il paragrafo che lo ripete ("… ci ha lasciati Nome.").
 	$paras = array_values( array_filter( array_map( 'trim', preg_split( "/\n\s*\n/", $text ) ) ) );
-	if ( count( $paras ) > 1 && false !== mb_stripos( $paras[0], get_the_title( $id ) ) && preg_match( '/ci ha lasciat|è mancat|si è spent/iu', $paras[0] ) ) {
+	if ( $paras && false !== mb_stripos( $paras[0], get_the_title( $id ) ) && preg_match( '/ci ha lasciat|è mancat|si è spent/iu', $paras[0] ) ) {
 		array_shift( $paras );
-		$text = implode( "\n\n", $paras );
 	}
-	$fun   = memoria_manifesto_funeral( $id );
+	$text  = implode( "\n\n", $paras );
+	$rows  = array(
+		'l_cam' => memoria_t( 't_wake' ),
+		'cam'   => memoria_meta( $id, 'camera' ),
+		'l_ros' => memoria_t( 't_rosary' ),
+		'ros'   => memoria_meta( $id, 'rosario' ),
+		'l_fun' => memoria_t( 't_funeral' ),
+		'fun'   => memoria_manifesto_fun_row( $id ),
+	);
+	$none  = array( 'l_cam' => memoria_t( 't_wake' ), 'cam' => '', 'l_ros' => memoria_t( 't_rosary' ), 'ros' => '', 'l_fun' => memoria_t( 't_funeral' ), 'fun' => '' );
 	$out   = array();
 	foreach ( array( 'm', 'f', 'n' ) as $g ) {
-		$o   = 'm' === $g ? 'o' : ( 'f' === $g ? 'a' : 'o' );
-		$lo  = 'm' === $g ? 'lo' : ( 'f' === $g ? 'la' : 'lo' );
+		$o   = 'f' === $g ? 'a' : 'o';
+		$lo  = 'f' === $g ? 'la' : 'lo';
 		$suo = 'm' === $g ? 'al suo caro' : ( 'f' === $g ? 'alla sua cara' : 'al loro caro' );
 		$out[ $g ] = array(
 			'necrologio'     => array(
 				'kick'  => 'n' === $g ? 'Ci ha lasciati' : "È mancat{$o} all'affetto dei suoi cari",
 				'name'  => $name,
+				'sub'   => '',
 				'age'   => $age ? 'di anni ' . $age : $years,
-				'body'  => $text ? $text : 'Ne danno il triste annuncio i familiari.',
-				'fun'   => $fun,
-				'close' => 'Si ringrazia anticipatamente quanti parteciperanno.',
-			),
+				'body'  => '' !== $text ? $text : 'Ne danno il triste annuncio i familiari.',
+				'dest'  => memoria_manifesto_after( $id, $g ),
+				'close' => 'I familiari ringraziano quanti parteciperanno al loro dolore.',
+			) + $rows,
 			'partecipazione' => array(
 				'kick'  => 'Partecipano al lutto per la scomparsa di',
 				'name'  => $name,
+				'sub'   => '',
 				'age'   => '',
 				'body'  => '[Chi partecipa: es. I condomini di via Roma 10] si stringono con affetto alla famiglia.',
-				'fun'   => '',
+				'dest'  => '',
 				'close' => '',
-			),
+			) + $none,
 			'ringraziamento' => array(
 				'kick'  => 'Ringraziamento',
 				'name'  => $name,
+				'sub'   => '',
 				'age'   => $years,
 				'body'  => "La famiglia, commossa per la grande dimostrazione di affetto e di stima tributata {$suo}, ringrazia di cuore quanti hanno preso parte al suo dolore.",
-				'fun'   => '',
+				'dest'  => '',
 				'close' => '',
-			),
+			) + $none,
 			'trigesimo'      => array(
 				'kick'  => 'Nel trigesimo della scomparsa di',
 				'name'  => $name,
+				'sub'   => '',
 				'age'   => $years,
 				'body'  => "Con immutato affetto {$lo} ricordano i familiari.",
-				'fun'   => '[Facoltativo: giorno, ora e luogo della funzione in ricordo]',
+				'dest'  => '',
 				'close' => '',
-			),
+			) + array( 'l_fun' => 'Funzione in ricordo' ) + $none,
 			'anniversario'   => array(
 				'kick'  => 'Nel primo anniversario della scomparsa di',
 				'name'  => $name,
+				'sub'   => '',
 				'age'   => $years,
 				'body'  => "Il tuo ricordo vive ogni giorno in chi ti ha voluto bene.\n\nI tuoi cari",
-				'fun'   => '',
+				'dest'  => '',
 				'close' => '',
-			),
+			) + $none,
 		);
 	}
 	return $out;
@@ -147,7 +220,8 @@ function memoria_ajax_manifesto_save() {
 	$o     = (array) ( $in['opts'] ?? array() );
 	$opts  = array(
 		'tipo' => in_array( $o['tipo'] ?? '', $types, true ) ? $o['tipo'] : 'necrologio',
-		'fmt'  => isset( memoria_manifesto_formats()[ $o['fmt'] ?? '' ] ) ? $o['fmt'] : 'a4',
+		'fmt'  => isset( memoria_manifesto_formats()[ $o['fmt'] ?? '' ] ) ? $o['fmt'] : 'a4o',
+		'stile'=> in_array( $o['stile'] ?? '', array( 'lilla', 'classico' ), true ) ? $o['stile'] : 'lilla',
 		'g'    => in_array( $o['g'] ?? '', array( 'm', 'f', 'n' ), true ) ? $o['g'] : 'n',
 		'sym'  => in_array( $o['sym'] ?? '', array( 'nessuno', 'croce', 'rametto' ), true ) ? $o['sym'] : 'nessuno',
 		'foto' => ! empty( $o['foto'] ) ? 1 : 0,
@@ -159,7 +233,7 @@ function memoria_ajax_manifesto_save() {
 		if ( ! in_array( $t, $types, true ) || ! is_array( $blocks ) ) {
 			continue;
 		}
-		foreach ( array( 'kick', 'name', 'age', 'body', 'fun', 'close' ) as $k ) {
+		foreach ( memoria_manifesto_blocks() as $k ) {
 			if ( isset( $blocks[ $k ] ) ) {
 				$texts[ $t ][ $k ] = mb_substr( sanitize_textarea_field( (string) $blocks[ $k ] ), 0, 4000 );
 			}
@@ -174,21 +248,34 @@ add_action( 'wp_ajax_nopriv_memoria_manifesto_save', 'memoria_ajax_manifesto_sav
 function memoria_manifesto_page( $id ) {
 	$saved = memoria_manifesto_saved( $id );
 	$photo = has_post_thumbnail( $id ) ? wp_get_attachment_image_url( get_post_thumbnail_id( $id ), 'full' ) : '';
+	$info  = (string) memoria_opt( 'agency_info' );
+	$addr  = trim( (string) preg_split( '/\s+[·|]\s+/u', $info )[0] );
 	$cfg   = array(
 		'id'       => (int) $id,
 		'ajax'     => admin_url( 'admin-ajax.php' ),
 		'nonce'    => is_user_logged_in() ? wp_create_nonce( 'memoria_stampa_' . $id ) : '',
 		'k'        => is_user_logged_in() ? '' : memoria_q_key(),
 		'defaults' => memoria_manifesto_defaults( $id ),
+		'blocks'   => memoria_manifesto_blocks(),
 		'saved'    => $saved,
 		'formats'  => memoria_manifesto_formats(),
+		'stile'    => (string) memoria_opt( 'man_style' ),
+		'fmt'      => (string) memoria_opt( 'man_fmt' ),
 		'photo'    => $photo,
 		'qr'       => memoria_qr_target( $id, 'manifesto' ),
 		'url'      => preg_replace( '#^https?://(www\.)?#', '', untrailingslashit( get_permalink( $id ) ) ),
 		'qrtxt'    => memoria_t( 't_man_qr' ),
 		'agency'   => memoria_agency(),
-		'info'     => (string) memoria_opt( 'agency_info' ),
+		'info'     => $info,
+		'addr'     => $addr,
+		'tel'      => memoria_t( 'man_tel' ),
+		'telsub'   => memoria_t( 'man_tel_sub' ),
+		'file'     => sanitize_title( get_the_title( $id ) ),
 	);
+	$brand = trim( (string) memoria_opt( 'man_brand' ) );
+	$brand = '' !== $brand ? $brand : memoria_agency();
+	$bsub  = (string) memoria_opt( 'man_brand_sub' );
+	$logo  = get_site_icon_url( 256 );
 	$fonts = memoria_google_fonts_url();
 	$name  = get_the_title( $id );
 	$sel   = function ( $id_attr, $label, $opts ) {
@@ -198,59 +285,29 @@ function memoria_manifesto_page( $id ) {
 		}
 		return $h . '</select></label>';
 	};
-	$css = memoria_css_vars() . '
-*{box-sizing:border-box}
-html,body{margin:0;background:oklch(90% 0.005 60);color:var(--m-ink);font-family:var(--m-fb)}
-.bar{position:sticky;top:0;z-index:5;display:flex;gap:8px 14px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 12px;background:oklch(24% 0.01 60);color:oklch(96% 0 0);font:14px/1.3 system-ui,sans-serif}
-.bar select{font:14px system-ui,sans-serif;padding:5px 6px;border-radius:6px;border:0}
-.bar label{display:flex;gap:6px;align-items:center;white-space:nowrap}
-.bar button{font:600 14px system-ui,sans-serif;padding:9px 14px;border:0;border-radius:8px;cursor:pointer;background:oklch(40% 0.01 60);color:oklch(98% 0 0)}
-.bar button.pri{background:var(--m-acc);color:var(--m-btn-text)}
-.bar .st{font-size:12px;opacity:.75;min-width:90px}
-.hint{text-align:center;font:13px system-ui,sans-serif;color:oklch(40% 0.01 60);margin:10px 0 0}
-.stage{transform-origin:0 0;margin:14px 0 40px;width:max-content}
-html,body{overflow-x:hidden}
-.sheet{--k:1;position:relative;width:calc(210mm * var(--k));height:calc(297mm * var(--k));background:oklch(100% 0 0);box-shadow:0 4px 24px oklch(0% 0 0 / .15);overflow:hidden}
-.frame{position:absolute;inset:calc(9mm * var(--k));border:calc(.6mm * var(--k)) solid var(--m-ink);pointer-events:none}
-.frame::after{content:"";position:absolute;inset:calc(1.6mm * var(--k));border:calc(.2mm * var(--k)) solid var(--m-ink)}
-.inner{position:absolute;inset:calc(16mm * var(--k)) calc(20mm * var(--k)) calc(15mm * var(--k));display:flex;flex-direction:column;align-items:center;text-align:center}
-.sym{width:calc(12mm * var(--k));margin:calc(2mm * var(--k)) 0 calc(4mm * var(--k));color:var(--m-ink)}
-.sym svg{display:block;width:100%;height:auto}
-.sym.rametto{width:calc(16mm * var(--k))}
-.kick{font-size:calc(13pt * var(--k) * var(--fs,1));letter-spacing:.06em;color:var(--m-muted);margin:calc(2mm * var(--k)) 0 calc(5mm * var(--k))}
-.ph{width:calc(44mm * var(--k));height:calc(55mm * var(--k));object-fit:cover;border:calc(.3mm * var(--k)) solid var(--m-rule);padding:calc(2mm * var(--k));background:oklch(100% 0 0);margin-bottom:calc(5mm * var(--k));flex:none}
-.bw .ph{filter:grayscale(1)}
-.name{font-family:var(--m-fh);font-weight:var(--m-fh-w);font-size:calc(40pt * var(--k) * var(--ns,1));line-height:1.05;margin:0 0 calc(2.5mm * var(--k));white-space:nowrap;max-width:100%}
-.age{font-size:calc(13pt * var(--k));color:var(--m-muted);margin:0 0 calc(7mm * var(--k))}
-.body{font-family:var(--m-fh);font-size:calc(14pt * var(--k) * var(--fs,1));line-height:1.5;max-width:calc(160mm * var(--k));white-space:pre-line}
-.fun{font-family:var(--m-fh);font-size:calc(14pt * var(--k) * var(--fs,1));line-height:1.45;max-width:calc(160mm * var(--k));margin-top:calc(6mm * var(--k));padding-top:calc(5mm * var(--k));border-top:calc(.3mm * var(--k)) solid var(--m-ink);white-space:pre-line}
-.close{font-size:calc(11pt * var(--k) * var(--fs,1));color:var(--m-muted);margin-top:calc(5mm * var(--k));white-space:pre-line}
-.foot{margin-top:auto;width:100%;display:flex;align-items:flex-end;justify-content:space-between;gap:calc(8mm * var(--k));padding-top:calc(6mm * var(--k));text-align:left}
-.ag{font-size:calc(10.5pt * var(--k));line-height:1.4;white-space:pre-line}.ag b{display:block;font-family:var(--m-fh);font-size:calc(13pt * var(--k));font-weight:500}
-.qrbox{display:flex;align-items:center;gap:calc(4mm * var(--k));max-width:calc(95mm * var(--k))}
-.qrbox img{width:calc(26mm * var(--k));height:calc(26mm * var(--k));image-rendering:pixelated;flex:none}
-.qrbox p{margin:0;font-size:calc(9.5pt * var(--k));line-height:1.35;color:var(--m-muted)}
-.qrbox p b{display:block;color:var(--m-ink);font-weight:600;font-size:calc(10pt * var(--k))}
-[contenteditable]{outline:none;border-radius:2px;cursor:text}
-[contenteditable]:empty::before{content:attr(data-ph);color:oklch(70% 0 0)}
-@media screen{[contenteditable]:hover{box-shadow:0 0 0 1px oklch(70% 0.1 250 / .6)}[contenteditable]:focus{box-shadow:0 0 0 2px oklch(60% 0.15 250)}}
-.hide{display:none!important}
-@media print{html,body{background:none;overflow:visible}.bar,.hint{display:none}.stage{transform:none!important;margin:0!important;height:auto!important}.sheet{box-shadow:none}[contenteditable]:empty{display:none}}
-';
+	$ce  = function ( $k, $ph, $cls = '' ) {
+		return '<div class="' . esc_attr( trim( 'b-' . $k . ' ' . $cls ) ) . '" data-k="' . esc_attr( $k ) . '" contenteditable="plaintext-only" data-ph="' . esc_attr( $ph ) . '"></div>';
+	};
+	$row = function ( $r, $ph ) use ( $ce ) {
+		return '<div class="row" data-row="' . esc_attr( $r ) . '">' . $ce( 'l_' . $r, 'Etichetta', 'lab' ) . $ce( $r, $ph, 'txt' ) . '</div>';
+	};
+	$petal = '<ellipse cx="0" cy="-10" rx="6.5" ry="7.5"/>';
+	$flower = '<g>' . $petal . '<g transform="rotate(72)">' . $petal . '</g><g transform="rotate(144)">' . $petal . '</g><g transform="rotate(216)">' . $petal . '</g><g transform="rotate(288)">' . $petal . '</g></g>';
+	$css = memoria_css_vars() . memoria_manifesto_css();
 	$cross = '<svg viewBox="0 0 40 60" aria-hidden="true"><rect x="16.5" y="0" width="7" height="60" fill="currentColor"/><rect x="2" y="14" width="36" height="7" fill="currentColor"/></svg>';
 
 	ob_start();
 	?>
 <!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title><?php echo esc_html( 'Manifesto - ' . $name ); ?></title>
-<?php if ( $fonts ) : ?><link rel="stylesheet" href="<?php echo esc_url( $fonts ); ?>"><?php endif; ?>
-<link rel="stylesheet" href="<?php echo esc_url( MEMORIA_URL . 'assets/memoria.css?v=' . MEMORIA_VERSION ); ?>">
-<style id="pg">@page{size:210mm 297mm;margin:0}</style>
+<?php if ( $fonts ) : ?><link rel="stylesheet" href="<?php echo esc_url( $fonts ); ?>" crossorigin="anonymous"><?php endif; ?>
+<style id="pg">@page{size:297mm 210mm;margin:0}</style>
 <style><?php echo $css; // phpcs:ignore ?></style></head>
 <body class="memoria-scope">
 <div class="bar">
 <?php
 echo $sel( 'o-tipo', 'Tipo', memoria_manifesto_types() ); // phpcs:ignore
 echo $sel( 'o-fmt', 'Formato', memoria_manifesto_formats() ); // phpcs:ignore
+echo $sel( 'o-stile', 'Stile', array( 'lilla' => 'lilla', 'classico' => 'classico' ) ); // phpcs:ignore
 echo $sel( 'o-g', 'Per', array( 'f' => 'lei', 'm' => 'lui', 'n' => 'neutro' ) ); // phpcs:ignore
 echo $sel( 'o-sym', 'Simbolo', array( 'nessuno' => 'nessuno', 'croce' => 'croce', 'rametto' => 'rametto' ) ); // phpcs:ignore
 ?>
@@ -259,25 +316,175 @@ echo $sel( 'o-sym', 'Simbolo', array( 'nessuno' => 'nessuno', 'croce' => 'croce'
 <label><input type="checkbox" id="o-qr"> QR</label>
 <button type="button" id="reset" title="Rimette i testi proposti per questo tipo">Testi originali</button>
 <button type="button" id="save">Salva</button>
-<button type="button" class="pri" id="print">Stampa o salva PDF</button>
+<button type="button" class="pri" id="img">Immagine per WhatsApp</button>
+<button type="button" class="pri" id="print">Stampa o PDF</button>
 <span class="st" id="st"></span>
 </div>
-<p class="hint">Clicca su un testo per modificarlo. Le dimensioni si adattano da sole al foglio. Per la tipografia: "Salva come PDF", formato "Predefinito", margini "Nessuno".</p>
-<div class="stage" id="stage"><div class="sheet" id="sheet"><div class="frame"></div><div class="inner" id="inner">
+<p class="hint" id="hint">Clicca su un testo per modificarlo: le dimensioni si adattano da sole. Le righe vuote non vengono stampate.</p>
+<div class="stage" id="stage"><div class="sheet" id="sheet"><div class="paper" id="paper">
+<div class="frame"></div>
+<svg class="wm" viewBox="-60 -60 120 120" aria-hidden="true"><g fill="oklch(35% 0.105 288)" fill-opacity=".06" transform="scale(2.6)"><?php echo $flower; // phpcs:ignore ?></g></svg>
+<div class="inner" id="inner">
+<div class="cola">
+<?php if ( $photo ) : ?><div class="phw" id="phw"><img class="ph" id="ph" src="<?php echo esc_url( $photo ); ?>" alt="" crossorigin="anonymous"></div><?php endif; ?>
+<div class="brand"><?php if ( $logo ) : ?><img src="<?php echo esc_url( $logo ); ?>" alt="" crossorigin="anonymous"><?php endif; ?><div><b><?php echo esc_html( $brand ); ?></b><?php if ( $bsub ) : ?><small><?php echo esc_html( $bsub ); ?></small><?php endif; ?></div></div>
+</div>
+<div class="colb" id="colb">
 <div class="sym" id="sym"></div>
-<div class="kick" data-k="kick" contenteditable="plaintext-only" data-ph="Frase in alto"></div>
-<?php if ( $photo ) : ?><img class="ph" id="ph" src="<?php echo esc_url( $photo ); ?>" alt=""><?php endif; ?>
-<div class="name" data-k="name" contenteditable="plaintext-only" data-ph="Nome"></div>
-<div class="age" data-k="age" contenteditable="plaintext-only" data-ph="Età o anni"></div>
-<div class="body" data-k="body" contenteditable="plaintext-only" data-ph="Testo"></div>
-<div class="fun" data-k="fun" contenteditable="plaintext-only" data-ph="Funerale o funzione"></div>
-<div class="close" data-k="close" contenteditable="plaintext-only" data-ph="Frase finale"></div>
-<div class="foot"><div class="ag" id="ag"></div><div class="qrbox" id="qrbox"><img id="qrimg" alt="QR code"><p><b id="qrt"></b><span id="qru"></span></p></div></div>
+<?php
+echo $ce( 'kick', 'Frase in alto' ); // phpcs:ignore
+echo $ce( 'name', 'Nome' ); // phpcs:ignore
+echo $ce( 'sub', 'in … / ved. … (facoltativo)' ); // phpcs:ignore
+echo $ce( 'age', 'Età o anni' ); // phpcs:ignore
+?>
+<div class="orn"><i></i><svg viewBox="-20 -20 40 40"><g fill="oklch(74% 0.075 283)"><?php echo $flower; // phpcs:ignore ?></g><circle r="3.4" fill="oklch(80% 0.12 85)"/></svg><i></i></div>
+<?php echo $ce( 'body', 'Chi dà l\'annuncio' ); // phpcs:ignore ?>
+<div class="rows" id="rows">
+<?php
+echo $row( 'cam', 'Dove e orari' ); // phpcs:ignore
+echo $row( 'ros', 'Giorno, ora e luogo' ); // phpcs:ignore
+echo $row( 'fun', 'Giorno, ora e luogo' ); // phpcs:ignore
+?>
+</div>
+<?php
+echo $ce( 'dest', 'Cremazione o sepoltura (facoltativo)' ); // phpcs:ignore
+echo $ce( 'close', 'Frase finale' ); // phpcs:ignore
+?>
+</div>
+</div>
+<div class="foot"><div class="ag" id="ag"></div><div class="tel" id="tel"></div><div class="qrbox" id="qrbox"><p id="qrt"></p><img id="qrimg" alt="QR code"><span class="url" id="qru"></span></div></div>
 </div></div></div>
 <script src="<?php echo esc_url( MEMORIA_URL . 'assets/qrcode.js?v=2.0.4' ); ?>"></script>
+<script src="<?php echo esc_url( MEMORIA_URL . 'assets/html-to-image.js?v=1.11.13' ); ?>"></script>
 <script>window.memoriaMan=<?php echo wp_json_encode( $cfg, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ); ?>;window.memoriaCross=<?php echo wp_json_encode( $cross ); ?>;window.memoriaSprig=<?php echo wp_json_encode( memoria_sprig( true ) ); ?>;</script>
 <script src="<?php echo esc_url( MEMORIA_URL . 'assets/manifesto.js?v=' . MEMORIA_VERSION ); ?>"></script>
 </body></html>
 	<?php
 	return ob_get_clean();
+}
+
+function memoria_manifesto_css() {
+	return '
+*{box-sizing:border-box}
+html,body{margin:0;background:oklch(90% 0.005 60);color:var(--m-ink);font-family:var(--m-fb)}
+.bar{position:sticky;top:0;z-index:5;display:flex;gap:8px 14px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 12px;background:oklch(24% 0.01 60);color:oklch(96% 0 0);font:14px/1.3 system-ui,sans-serif}
+.bar select{font:14px system-ui,sans-serif;padding:5px 6px;border-radius:6px;border:0;max-width:220px}
+.bar label{display:flex;gap:6px;align-items:center;white-space:nowrap}
+.bar button{font:600 14px system-ui,sans-serif;padding:9px 14px;border:0;border-radius:8px;cursor:pointer;background:oklch(40% 0.01 60);color:oklch(98% 0 0)}
+.bar button.pri{background:var(--m-acc);color:var(--m-btn-text)}
+.bar button[disabled]{opacity:.6;cursor:wait}
+.bar .st{font-size:12px;opacity:.75;min-width:90px}
+.hint{text-align:center;font:13px system-ui,sans-serif;color:oklch(40% 0.01 60);margin:10px 12px 0}
+html,body{overflow-x:hidden}
+.stage{transform-origin:0 0;margin:14px 0 40px;width:max-content}
+.sheet{--k:1;--u:1px;--fs:1;--ns:1;position:relative;background:oklch(100% 0 0);box-shadow:0 4px 24px oklch(0% 0 0 / .15);overflow:hidden}
+.paper{position:absolute;inset:0;overflow:hidden}
+.hide{display:none!important}
+[contenteditable]{outline:none;border-radius:2px;cursor:text;min-width:1em}
+[contenteditable]:empty::before{content:attr(data-ph);color:oklch(65% 0.02 290);font-style:italic}
+@media screen{body:not(.exp) [contenteditable]:hover{box-shadow:0 0 0 1px oklch(70% 0.1 250 / .6)}body:not(.exp) [contenteditable]:focus{box-shadow:0 0 0 2px oklch(60% 0.15 250)}}
+.row.off{opacity:.45}
+.exp [contenteditable]:empty,.exp .row.off,.exp .rows.none{display:none!important}
+.s-lilla .agn,.s-lilla .agi,.s-classico .aga{display:none}
+.s-classico .agi{display:block}
+@media print{html,body{background:none;overflow:visible}.bar,.hint{display:none}.stage{transform:none!important;margin:0!important;height:auto!important}.sheet{box-shadow:none}[contenteditable]:empty,.row.off,.rows.none{display:none!important}}
+
+/* ===== Stile classico: bianco, doppia cornice ===== */
+.s-classico .wm,.s-classico .orn,.s-classico .brand,.s-classico .tel{display:none}
+.s-classico .frame{position:absolute;inset:calc(9mm * var(--k));border:calc(.6mm * var(--k)) solid var(--m-ink);pointer-events:none}
+.s-classico .frame::after{content:"";position:absolute;inset:calc(1.6mm * var(--k));border:calc(.2mm * var(--k)) solid var(--m-ink)}
+.s-classico .inner{position:absolute;inset:calc(16mm * var(--k)) calc(20mm * var(--k)) calc(44mm * var(--k));display:flex;flex-direction:column;align-items:center;text-align:center}
+.s-classico .cola,.s-classico .colb{display:contents}
+.s-classico .sym{order:1;width:calc(12mm * var(--k));margin:calc(2mm * var(--k)) 0 calc(4mm * var(--k));color:var(--m-ink)}
+.s-classico .sym svg{display:block;width:100%;height:auto}
+.s-classico .sym.rametto{width:calc(16mm * var(--k))}
+.s-classico .b-kick{order:2;font-size:calc(13pt * var(--k) * var(--fs));letter-spacing:.06em;color:var(--m-muted);margin:calc(2mm * var(--k)) 0 calc(5mm * var(--k))}
+.s-classico .phw{order:3;flex:none;margin-bottom:calc(5mm * var(--k))}
+.s-classico .ph{display:block;width:calc(44mm * var(--k));height:calc(55mm * var(--k));object-fit:cover;border:calc(.3mm * var(--k)) solid var(--m-rule);padding:calc(2mm * var(--k));background:oklch(100% 0 0)}
+.s-classico .b-name{order:4;font-family:var(--m-fh);font-weight:var(--m-fh-w);font-size:calc(40pt * var(--k) * var(--ns));line-height:1.05;margin:0 0 calc(1.5mm * var(--k));white-space:nowrap;max-width:100%}
+.s-classico .b-sub{order:5;font-family:var(--m-fh);font-size:calc(17pt * var(--k) * var(--fs));margin:0 0 calc(1.5mm * var(--k))}
+.s-classico .b-age{order:6;font-size:calc(13pt * var(--k));color:var(--m-muted);margin:0 0 calc(7mm * var(--k))}
+.s-classico .b-body{order:7;font-family:var(--m-fh);font-size:calc(14pt * var(--k) * var(--fs));line-height:1.5;max-width:calc(160mm * var(--k));white-space:pre-line}
+.s-classico .rows{order:8;margin-top:calc(6mm * var(--k));padding-top:calc(4mm * var(--k));border-top:calc(.3mm * var(--k)) solid var(--m-ink);max-width:calc(160mm * var(--k));width:100%}
+.s-classico .row{margin-top:calc(2.5mm * var(--k))}
+.s-classico .lab{font-size:calc(9.5pt * var(--k) * var(--fs));letter-spacing:.18em;text-transform:uppercase;color:var(--m-muted)}
+.s-classico .txt{font-family:var(--m-fh);font-size:calc(14pt * var(--k) * var(--fs));line-height:1.4;white-space:pre-line}
+.s-classico .b-dest{order:9;font-family:var(--m-fh);font-size:calc(13pt * var(--k) * var(--fs));margin-top:calc(5mm * var(--k));white-space:pre-line;max-width:calc(160mm * var(--k))}
+.s-classico .b-close{order:10;font-size:calc(11pt * var(--k) * var(--fs));color:var(--m-muted);margin-top:calc(4mm * var(--k));white-space:pre-line}
+.s-classico .foot{position:absolute;left:calc(20mm * var(--k));right:calc(20mm * var(--k));bottom:calc(15mm * var(--k));display:flex;align-items:flex-end;justify-content:space-between;gap:calc(8mm * var(--k))}
+.s-classico .ag{font-size:calc(10.5pt * var(--k));line-height:1.4;white-space:pre-line}.s-classico .ag b{display:block;font-family:var(--m-fh);font-size:calc(13pt * var(--k));font-weight:500}
+.s-classico .qrbox{display:flex;flex-direction:row-reverse;align-items:center;gap:calc(4mm * var(--k));max-width:calc(95mm * var(--k))}
+.s-classico .qrbox img{width:calc(26mm * var(--k));height:calc(26mm * var(--k));image-rendering:pixelated;flex:none}
+.s-classico .qrbox p{margin:0;font-size:calc(9.5pt * var(--k));line-height:1.35;color:var(--m-muted)}
+.s-classico .qrbox .url{display:none}
+.s-classico.bw .ph{filter:grayscale(1)}
+
+/* ===== Stile lilla ===== */
+.s-lilla{--carta:oklch(96.2% 0.016 292);--carta2:oklch(92.5% 0.032 288);--lav:oklch(74% 0.075 283);--viola:oklch(35% 0.105 288);--viola2:oklch(48% 0.085 288);--testo:oklch(29% 0.045 288);--filo:oklch(70% 0.05 288);--oro:oklch(80% 0.12 85)}
+.s-lilla .frame{display:none}
+.s-lilla .paper{background:radial-gradient(120% 90% at 88% 6%,oklch(99% 0.006 292) 0%,transparent 55%),linear-gradient(160deg,var(--carta) 0%,var(--carta2) 100%);color:var(--testo);font-family:var(--m-fh);display:grid;grid-template-rows:1fr calc(76 * var(--u))}
+.s-lilla.mrg .paper{inset:6mm;box-shadow:0 0 0 .25mm var(--filo)}
+.s-lilla .wm{position:absolute;right:calc(-120 * var(--u));top:calc(-110 * var(--u));width:calc(420 * var(--u));pointer-events:none}
+.s-lilla .inner{position:relative;min-height:0;display:grid}
+.s-lilla .sym{color:var(--viola2);margin-bottom:calc(10 * var(--u))}
+.s-lilla .sym svg{display:block;width:calc(26 * var(--u));height:auto}
+.s-lilla .sym.rametto svg{width:calc(44 * var(--u))}
+.s-lilla .phw{width:calc(296 * var(--u));height:calc(380 * var(--u));padding:calc(11 * var(--u));background:oklch(99% 0.004 292);position:relative;flex:none;box-shadow:0 calc(18 * var(--u)) calc(40 * var(--u)) calc(-18 * var(--u)) oklch(30% 0.08 288 / .55),0 calc(2 * var(--u)) calc(6 * var(--u)) oklch(30% 0.06 288 / .18)}
+.s-lilla .phw::after{content:"";position:absolute;inset:calc(5 * var(--u));border:1px solid var(--filo);pointer-events:none}
+.s-lilla .ph{width:100%;height:100%;object-fit:cover;object-position:50% 25%;display:block}
+.s-lilla.bw .ph{filter:grayscale(1)}
+.s-lilla .brand{display:flex;align-items:center;gap:calc(14 * var(--u));margin-top:calc(30 * var(--u))}
+.s-lilla .brand img{width:calc(58 * var(--u));height:calc(58 * var(--u));border-radius:calc(12 * var(--u));display:block;box-shadow:0 calc(4 * var(--u)) calc(10 * var(--u)) calc(-4 * var(--u)) oklch(30% 0.08 288 / .45)}
+.s-lilla .brand b{display:block;font-style:italic;font-weight:500;font-size:calc(25 * var(--u));line-height:1;color:var(--viola)}
+.s-lilla .brand small{display:block;margin-top:calc(6 * var(--u));font:500 calc(10.5 * var(--u))/1 var(--m-fb);letter-spacing:.22em;text-transform:uppercase;color:var(--viola2)}
+.s-lilla .colb{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:0;overflow:hidden}
+.s-lilla .b-kick{font-style:italic;font-size:calc(21 * var(--u) * var(--fs));line-height:1.2;color:var(--viola2)}
+.s-lilla .b-name{margin-top:calc(12 * var(--u));font-weight:600;font-size:calc(62 * var(--u) * var(--ns));line-height:1.02;color:var(--viola);letter-spacing:-.012em;white-space:nowrap;max-width:100%}
+.s-lilla .b-sub{margin-top:calc(6 * var(--u));font-weight:500;font-size:calc(26 * var(--u) * var(--fs));color:var(--viola)}
+.s-lilla .b-age{margin-top:calc(12 * var(--u));font:500 calc(12 * var(--u))/1 var(--m-fb);letter-spacing:.3em;text-transform:uppercase;color:var(--viola2)}
+.s-lilla .orn{display:flex;align-items:center;gap:calc(14 * var(--u));margin:calc(20 * var(--u) * var(--fs)) 0 calc(16 * var(--u) * var(--fs));width:calc(320 * var(--u));color:var(--lav)}
+.s-lilla .orn i{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--filo),transparent)}
+.s-lilla .orn svg{width:calc(22 * var(--u));height:calc(22 * var(--u))}
+.s-lilla .b-body{font-style:italic;font-size:calc(18.5 * var(--u) * var(--fs));line-height:1.45;max-width:calc(560 * var(--u));white-space:pre-line;text-wrap:balance}
+.s-lilla .rows{margin-top:calc(20 * var(--u) * var(--fs));width:100%;max-width:calc(590 * var(--u));display:grid;grid-template-columns:calc(150 * var(--u)) 1fr;row-gap:calc(12 * var(--u) * var(--fs));column-gap:calc(22 * var(--u));text-align:left;border-top:1px solid oklch(70% 0.05 288 / .5);border-bottom:1px solid oklch(70% 0.05 288 / .5);padding:calc(16 * var(--u) * var(--fs)) calc(4 * var(--u))}
+.s-lilla .row{display:contents}
+.s-lilla .row.off>*{opacity:.45}
+.s-lilla .lab{font:600 calc(10.5 * var(--u) * var(--fs))/1.9 var(--m-fb);letter-spacing:.2em;text-transform:uppercase;color:var(--viola2);text-align:right}
+.s-lilla .txt{font-size:calc(18 * var(--u) * var(--fs));line-height:1.32;white-space:pre-line}
+.s-lilla .b-dest{margin-top:calc(14 * var(--u) * var(--fs));font-size:calc(17.5 * var(--u) * var(--fs));line-height:1.4;max-width:calc(560 * var(--u));white-space:pre-line;text-wrap:balance}
+.s-lilla .b-close{margin-top:calc(8 * var(--u) * var(--fs));font-style:italic;font-size:calc(17.5 * var(--u) * var(--fs));line-height:1.4;color:var(--viola2);white-space:pre-line}
+.s-lilla .foot{display:flex;align-items:center;justify-content:space-between;gap:calc(20 * var(--u));padding:0 calc(40 * var(--u)) 0 calc(64 * var(--u));background:linear-gradient(90deg,oklch(42% 0.1 288),oklch(36% 0.105 290));color:oklch(96% 0.015 292)}
+.s-lilla .ag{font:500 calc(13 * var(--u))/1.3 var(--m-fb);letter-spacing:.06em}
+.s-lilla .tel{font:600 calc(15 * var(--u))/1 var(--m-fb);letter-spacing:.08em;text-align:center}
+.s-lilla .tel small{display:block;margin-top:calc(5 * var(--u));font-weight:400;font-size:calc(10.5 * var(--u));letter-spacing:.22em;text-transform:uppercase;opacity:.75}
+.s-lilla .qrbox{display:flex;align-items:center;gap:calc(12 * var(--u));text-align:right}
+.s-lilla .qrbox p{margin:0;max-width:calc(170 * var(--u));font:italic 400 calc(14 * var(--u))/1.25 var(--m-fh);color:oklch(90% 0.05 292)}
+.s-lilla .qrbox img{width:calc(62 * var(--u));height:calc(62 * var(--u));background:oklch(99% 0 0);padding:calc(4 * var(--u));border-radius:calc(4 * var(--u));image-rendering:pixelated;display:block}
+.s-lilla .qrbox .url{display:none}
+/* in stampa: piede chiaro, meno inchiostro */
+.s-lilla.mrg .foot{background:none;color:var(--viola);border-top:1px solid oklch(70% 0.05 288 / .6);margin:0 calc(40 * var(--u))}
+.s-lilla.mrg .foot{padding:0 calc(10 * var(--u)) 0 calc(24 * var(--u))}
+.s-lilla.mrg .qrbox p{color:var(--viola2)}
+.s-lilla.mrg .qrbox img{padding:0;background:none}
+/* orizzontale */
+.s-lilla.L-o .inner{grid-template-columns:calc(392 * var(--u)) 1fr}
+.s-lilla.L-o .cola{display:flex;flex-direction:column;align-items:center;justify-content:center;padding-left:calc(64 * var(--u));position:relative}
+.s-lilla.L-o .cola::after{content:"";position:absolute;right:0;top:calc(70 * var(--u));bottom:calc(70 * var(--u));width:1px;background:linear-gradient(transparent,oklch(70% 0.05 288 / .6),transparent)}
+.s-lilla.L-o .colb{padding:calc(30 * var(--u)) calc(70 * var(--u)) calc(30 * var(--u)) calc(30 * var(--u))}
+/* verticale e storia */
+.s-lilla.L-v .inner{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+.s-lilla.L-v .cola{display:flex;flex-direction:column-reverse;align-items:center;padding-top:calc(46 * var(--u))}
+.s-lilla.L-v .brand{margin:0 0 calc(30 * var(--u))}
+.s-lilla.L-v .phw{width:calc(250 * var(--u));height:calc(320 * var(--u))}
+.s-lilla.L-v .colb{padding:calc(26 * var(--u)) calc(60 * var(--u)) calc(30 * var(--u))}
+.s-lilla.L-v .foot{padding:0 calc(40 * var(--u))}
+.s-lilla.L-v .wm{right:calc(-150 * var(--u));top:calc(-140 * var(--u))}
+/* storia 9:16: niente QR (si guarda sullo stesso telefono), c\'è l\'indirizzo della pagina */
+.s-lilla.f-story .paper{grid-template-rows:1fr calc(120 * var(--u))}
+.s-lilla.f-story .foot{flex-direction:column;justify-content:center;gap:calc(10 * var(--u))}
+.s-lilla.f-story .ag{display:none}
+.s-lilla.f-story .qrbox img,.s-lilla.f-story .qrbox p{display:none}
+.s-lilla.f-story .qrbox .url{display:block;font:500 calc(13 * var(--u))/1 var(--m-fb);letter-spacing:.04em;opacity:.85}
+.s-lilla.f-story .tel{font-size:calc(19 * var(--u))}
+';
 }

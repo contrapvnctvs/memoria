@@ -128,6 +128,11 @@ add_action( 'init', function () {
 	$f_ora   = preg_match( '/^\d{1,2}:\d{2}$/', $f_ora ) ? $f_ora : '';
 	$f_luogo = sanitize_text_field( wp_unslash( $_POST['f_luogo'] ?? '' ) );
 	$luogo   = sanitize_text_field( wp_unslash( $_POST['luogo'] ?? '' ) );
+	$camera  = sanitize_text_field( wp_unslash( $_POST['camera'] ?? '' ) );
+	$rosario = sanitize_text_field( wp_unslash( $_POST['rosario'] ?? '' ) );
+	$dopo    = sanitize_key( wp_unslash( $_POST['dopo'] ?? '' ) );
+	$dopo    = isset( memoria_after_types()[ $dopo ] ) ? $dopo : '';
+	$dopo_l  = sanitize_text_field( wp_unslash( $_POST['dopo_luogo'] ?? '' ) );
 	$testo   = sanitize_textarea_field( wp_unslash( $_POST['testo'] ?? '' ) );
 	$fam     = sanitize_email( wp_unslash( $_POST['famiglia'] ?? '' ) );
 	$morte   = memoria_it_date( $raw['morte'] );
@@ -164,6 +169,11 @@ add_action( 'init', function () {
 	update_post_meta( $id, MEMORIA_META . 'raw_fora', $f_ora );
 	update_post_meta( $id, MEMORIA_META . 'raw_fluogo', $f_luogo );
 	update_post_meta( $id, MEMORIA_META . 'famiglia', $fam );
+	update_post_meta( $id, MEMORIA_META . 'camera', $camera );
+	update_post_meta( $id, MEMORIA_META . 'rosario', $rosario );
+	update_post_meta( $id, MEMORIA_META . 'raw_dopo', $dopo );
+	update_post_meta( $id, MEMORIA_META . 'raw_dopol', $dopo_l );
+	update_post_meta( $id, MEMORIA_META . 'dopo', memoria_after_text( $dopo, $dopo_l ) );
 	if ( ! $edit ) {
 		update_post_meta( $id, MEMORIA_META . 'consenso', current_time( 'mysql' ) );
 	}
@@ -198,6 +208,28 @@ add_action( 'init', function () {
 	exit;
 } );
 
+function memoria_after_types() {
+	return array(
+		'cremazione'  => 'Cremazione',
+		'tumulazione' => 'Tumulazione',
+		'inumazione'  => 'Sepoltura in terra',
+	);
+}
+
+function memoria_after_options( $cur ) {
+	$h = '<option value="">Non indicare</option>';
+	foreach ( memoria_after_types() as $v => $l ) {
+		$h .= '<option value="' . esc_attr( $v ) . '"' . selected( $cur, $v, false ) . '>' . esc_html( $l ) . '</option>';
+	}
+	return $h;
+}
+
+/** Testo per la scheda del sito: "Cremazione, Tempio Crematorio Socrem di Torino". */
+function memoria_after_text( $tipo, $luogo ) {
+	$t = memoria_after_types()[ $tipo ] ?? '';
+	return trim( $t . ( $t && $luogo ? ', ' : '' ) . ( $t ? $luogo : '' ) );
+}
+
 /** Valori del modulo per un necrologio esistente (anche se scritto a mano in bacheca). */
 function memoria_q_values( $id ) {
 	$g   = function ( $k ) use ( $id ) {
@@ -215,6 +247,10 @@ function memoria_q_values( $id ) {
 		'f_luogo'  => $raw ? $g( 'raw_fluogo' ) : memoria_meta( $id, 'funerale' ),
 		'testo'    => preg_replace( "/\n{3,}/", "\n\n", $txt ),
 		'famiglia' => $g( 'famiglia' ),
+		'camera'   => $g( 'camera' ),
+		'rosario'  => $g( 'rosario' ),
+		'dopo'     => $g( 'raw_dopo' ),
+		'dopo_l'   => $g( 'raw_dopol' ),
 		'foto'     => has_post_thumbnail( $id ),
 	);
 }
@@ -232,6 +268,9 @@ function memoria_q_css() {
 .memoria-q .row{display:flex;gap:12px}.memoria-q .row>div{flex:1;min-width:0}
 .memoria-q fieldset{border:1px solid oklch(90% 0.012 60);border-radius:12px;padding:6px 14px 16px;margin:20px 0 0;min-width:0}
 .memoria-q legend{font-weight:700;padding:0 6px;color:var(--qa)}
+.memoria-q select{width:100%;font-family:inherit;font-size:18px;padding:12px 10px;border:1px solid oklch(85% 0.015 60);border-radius:10px;background:oklch(99% 0.003 60);color:inherit}
+.memoria-q details.more{margin-top:16px}
+.memoria-q details.more summary{cursor:pointer;font-weight:600;color:var(--qa);padding:6px 0}
 .memoria-q .foto{padding:14px;border:2px dashed oklch(80% 0.02 60);border-radius:12px;text-align:center;background:oklch(97% 0.008 60)}
 .memoria-q .foto input{max-width:100%}
 .memoria-q .cons{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:20px}
@@ -253,7 +292,7 @@ function memoria_q_css() {
 }
 
 function memoria_q_print_buttons( $id ) {
-	return '<div class="pr"><a class="btn sec" target="_blank" rel="noopener" href="' . esc_url( memoria_print_url( $id, 'manifesto' ) ) . '">Manifesto</a><a class="btn sec" target="_blank" rel="noopener" href="' . esc_url( memoria_print_url( $id, 'santino' ) ) . '">Santini</a><a class="btn sec" target="_blank" rel="noopener" href="' . esc_url( memoria_print_url( $id, 'libro' ) ) . '">Libro</a></div>';
+	return '<div class="pr"><a class="btn sec" target="_blank" rel="noopener" href="' . esc_url( memoria_print_url( $id, 'manifesto' ) ) . '">Manifesto e immagine</a><a class="btn sec" target="_blank" rel="noopener" href="' . esc_url( memoria_print_url( $id, 'santino' ) ) . '">Santini</a><a class="btn sec" target="_blank" rel="noopener" href="' . esc_url( memoria_print_url( $id, 'libro' ) ) . '">Libro</a></div>';
 }
 
 // Modulo.
@@ -303,7 +342,7 @@ add_shortcode( 'necrologio_rapido', function () {
 	if ( $edit && MEMORIA_CPT !== get_post_type( $edit ) ) {
 		$edit = 0;
 	}
-	$v = $edit ? memoria_q_values( $edit ) : array( 'nome' => '', 'nascita' => '', 'morte' => current_time( 'Y-m-d' ), 'luogo' => memoria_opt( 'q_place' ), 'f_data' => '', 'f_ora' => '', 'f_luogo' => '', 'testo' => '', 'famiglia' => '', 'foto' => false );
+	$v = $edit ? memoria_q_values( $edit ) : array( 'nome' => '', 'nascita' => '', 'morte' => current_time( 'Y-m-d' ), 'luogo' => memoria_opt( 'q_place' ), 'f_data' => '', 'f_ora' => '', 'f_luogo' => '', 'testo' => '', 'famiglia' => '', 'camera' => '', 'rosario' => '', 'dopo' => '', 'dopo_l' => '', 'foto' => false );
 	$e = function ( $k ) use ( $v ) {
 		return esc_attr( $v[ $k ] );
 	};
@@ -319,6 +358,11 @@ add_shortcode( 'necrologio_rapido', function () {
 <fieldset><legend>Funerale</legend>
 <div class="row"><div><label for="nq_fdata">Giorno</label><input type="date" id="nq_fdata" name="f_data" value="' . $e( 'f_data' ) . '"></div><div><label for="nq_fora">Ora</label><input type="time" id="nq_fora" name="f_ora" value="' . $e( 'f_ora' ) . '"></div></div>
 <label for="nq_fluogo">Luogo<small>Es. Chiesa di Santa Teresa, via Santa Teresa 5</small></label><input type="text" id="nq_fluogo" name="f_luogo" value="' . $e( 'f_luogo' ) . '">
+<details class="more"' . ( $v['camera'] || $v['rosario'] || $v['dopo'] ? ' open' : '' ) . '><summary>Camera ardente, rosario, cremazione (facoltativi)</summary>
+<label for="nq_cam">Camera ardente<small>Dove e orari. Es. Casa funeraria Memoria, giovedì 9-12:30 e 14:30-18</small></label><input type="text" id="nq_cam" name="camera" value="' . $e( 'camera' ) . '">
+<label for="nq_ros">Rosario o veglia<small>Giorno, ora e luogo. Es. giovedì 17 dicembre ore 18, Parrocchia Santa Giulia</small></label><input type="text" id="nq_ros" name="rosario" value="' . $e( 'rosario' ) . '">
+<div class="row"><div><label for="nq_dopo">Dopo il funerale</label><select id="nq_dopo" name="dopo">' . memoria_after_options( $v['dopo'] ) . '</select></div><div><label for="nq_dopol">Dove</label><input type="text" id="nq_dopol" name="dopo_luogo" value="' . $e( 'dopo_l' ) . '" placeholder="Es. Socrem di Torino"></div></div>
+</details>
 </fieldset>
 <label for="nq_testo">Testo<small>Facoltativo. Se lo lasci vuoto viene usato un testo standard.</small></label><textarea id="nq_testo" name="testo" rows="5">' . esc_textarea( $v['testo'] ) . '</textarea>
 <label for="nq_fam">Email della famiglia<small>Facoltativa. Serve se è la famiglia ad approvare i messaggi di condoglianze.</small></label><input type="email" id="nq_fam" name="famiglia" value="' . $e( 'famiglia' ) . '" autocomplete="off">';

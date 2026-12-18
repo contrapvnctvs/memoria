@@ -6,7 +6,10 @@ function memoria_fields_meta() {
 		'nascita'  => 'Data di nascita (es. 12 marzo 1940)',
 		'morte'    => 'Data di morte (es. 15 dicembre 2026)',
 		'luogo'    => 'Comune (es. Torino)',
+		'camera'   => 'Camera ardente: dove e orari (facoltativo)',
+		'rosario'  => 'Rosario o veglia: giorno, ora e luogo (facoltativo)',
 		'funerale' => 'Funerale: giorno, ora e luogo (es. Venerdì 19 dicembre, ore 10:30, Chiesa di San Secondo)',
+		'dopo'     => 'Dopo il funerale (es. Cremazione, Tempio Crematorio Socrem di Torino)',
 	);
 }
 
