@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.7.3
+- Storia 9:16: accanto alla foto, a destra, frase, nome, età e chi dà l'annuncio.
+
 ## 1.7.2
 - Indirizzo dei nuovi necrologi con la data della scomparsa (es. /necrologi/giovanni-bertolino-16-12-2026/): gli omonimi non diventano più nome-cognome-2. Gli indirizzi esistenti non cambiano, così i QR già stampati continuano a funzionare.
 
