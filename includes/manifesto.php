@@ -271,6 +271,8 @@ function memoria_manifesto_page( $id ) {
 		'tel'      => memoria_t( 'man_tel' ),
 		'telsub'   => memoria_t( 'man_tel_sub' ),
 		'file'     => sanitize_title( get_the_title( $id ) ),
+		'fdate'    => (string) get_post_meta( $id, MEMORIA_META . 'raw_fdata', true ),
+		'mdate'    => (string) get_post_meta( $id, MEMORIA_META . 'raw_morte', true ),
 	);
 	$brand = trim( (string) memoria_opt( 'man_brand' ) );
 	$brand = '' !== $brand ? $brand : memoria_agency();
@@ -339,6 +341,7 @@ echo $ce( 'age', 'Età o anni' ); // phpcs:ignore
 ?>
 <div class="orn"><i></i><svg viewBox="-20 -20 40 40"><g fill="oklch(74% 0.075 283)"><?php echo $flower; // phpcs:ignore ?></g><circle r="3.4" fill="oklch(80% 0.12 85)"/></svg><i></i></div>
 <?php echo $ce( 'body', 'Chi dà l\'annuncio' ); // phpcs:ignore ?>
+<div class="evs" id="evs" aria-hidden="true"></div>
 <div class="rows" id="rows">
 <?php
 echo $row( 'cam', 'Dove e orari' ); // phpcs:ignore
@@ -480,34 +483,44 @@ html,body{overflow-x:hidden}
 .s-lilla.L-v .foot{padding:0 calc(40 * var(--u))}
 .s-lilla.L-v .wm{right:calc(-150 * var(--u));top:calc(-140 * var(--u))}
 /* storia 9:16: niente QR (si guarda sullo stesso telefono), c\'è l\'indirizzo della pagina */
-.s-lilla.f-story .paper{grid-template-rows:1fr calc(120 * var(--u))}
-/* storia: foto piccola accanto al nome, tutto il resto a piena larghezza e testi grandi */
-.s-lilla.f-story .inner{display:grid;grid-template-columns:calc(150 * var(--u)) 1fr;column-gap:calc(22 * var(--u));align-content:center;padding:calc(26 * var(--u)) calc(28 * var(--u));overflow:hidden}
+.s-lilla .evs{display:none}
+/* ===== Storia 9:16: date e orari in grande ===== */
+.s-lilla.f-story .paper{grid-template-rows:1fr calc(104 * var(--u))}
+.s-lilla.f-story .wm,.s-lilla.f-story .orn,.s-lilla.f-story .rows{display:none}
+.s-lilla.f-story .inner{display:grid;grid-template-columns:calc(118 * var(--u)) 1fr;column-gap:calc(18 * var(--u));align-content:center;padding:calc(20 * var(--u)) calc(24 * var(--u));overflow:hidden}
 .s-lilla.f-story .cola,.s-lilla.f-story .colb{display:contents}
-.s-lilla.f-story .brand{grid-column:1/-1;grid-row:1;justify-self:center;margin:0 0 calc(22 * var(--u))}
-.s-lilla.f-story .brand img{width:calc(40 * var(--u));height:calc(40 * var(--u));border-radius:calc(9 * var(--u))}
-.s-lilla.f-story .brand b{font-size:calc(20 * var(--u))}
-.s-lilla.f-story .brand small{font-size:calc(9 * var(--u))}
-.s-lilla.f-story .phw{grid-column:1;grid-row:2/7;align-self:center;width:calc(150 * var(--u));height:calc(190 * var(--u));padding:calc(7 * var(--u))}
+.s-lilla.f-story .brand{grid-column:1/-1;grid-row:1;justify-self:center;margin:0 0 calc(18 * var(--u) * var(--fs));gap:calc(10 * var(--u))}
+.s-lilla.f-story .brand img{width:calc(34 * var(--u));height:calc(34 * var(--u));border-radius:calc(8 * var(--u))}
+.s-lilla.f-story .brand b{font-size:calc(18 * var(--u))}
+.s-lilla.f-story .brand small{font-size:calc(8.5 * var(--u));margin-top:calc(4 * var(--u))}
+.s-lilla.f-story .phw{grid-column:1;grid-row:2/7;align-self:center;width:calc(118 * var(--u));height:calc(150 * var(--u));padding:calc(6 * var(--u))}
 .s-lilla.f-story .phw::after{inset:calc(3 * var(--u))}
-.s-lilla.f-story .sym{grid-column:2;grid-row:2;margin-bottom:calc(6 * var(--u))}
-.s-lilla.f-story .b-kick{grid-column:2;grid-row:3;text-align:left;font-size:calc(17 * var(--u) * var(--fs))}
-.s-lilla.f-story .b-name{grid-column:2;grid-row:4;text-align:left;white-space:normal;margin-top:calc(8 * var(--u));font-size:calc(44 * var(--u) * var(--ns) * var(--fs));line-height:1}
-.s-lilla.f-story .b-sub{grid-column:2;grid-row:5;text-align:left;font-size:calc(21 * var(--u) * var(--fs))}
-.s-lilla.f-story .b-age{grid-column:2;grid-row:6;text-align:left;align-self:start;margin-top:calc(10 * var(--u))}
-.s-lilla.f-story .orn{grid-column:1/-1;grid-row:7;justify-self:center;margin:calc(22 * var(--u) * var(--fs)) 0 calc(16 * var(--u) * var(--fs))}
-.s-lilla.f-story .b-body{grid-column:1/-1;grid-row:8;justify-self:center;text-align:center;font-size:calc(21 * var(--u) * var(--fs))}
-.s-lilla.f-story .rows{grid-column:1/-1;grid-row:9;display:flex;flex-direction:column;gap:calc(14 * var(--u) * var(--fs));text-align:center;max-width:none}
-.s-lilla.f-story .row{display:block}
-.s-lilla.f-story .lab{text-align:center;font-size:calc(11 * var(--u) * var(--fs));line-height:1.6}
-.s-lilla.f-story .txt{font-size:calc(21 * var(--u) * var(--fs))}
-.s-lilla.f-story .b-dest{grid-column:1/-1;grid-row:10;justify-self:center;text-align:center;font-size:calc(19.5 * var(--u) * var(--fs))}
-.s-lilla.f-story .b-close{grid-column:1/-1;grid-row:11;justify-self:center;text-align:center;font-size:calc(19.5 * var(--u) * var(--fs))}
-.s-lilla.f-story .wm{display:none}
-.s-lilla.f-story .foot{flex-direction:column;justify-content:center;gap:calc(10 * var(--u))}
+.s-lilla.f-story .sym{grid-column:2;grid-row:2;margin-bottom:calc(4 * var(--u))}
+.s-lilla.f-story .b-kick{grid-column:2;grid-row:3;text-align:left;font-size:calc(15 * var(--u) * var(--fs))}
+.s-lilla.f-story .b-name{grid-column:2;grid-row:4;text-align:left;white-space:normal;margin-top:calc(6 * var(--u));font-size:calc(38 * var(--u) * var(--ns) * var(--fs));line-height:1}
+.s-lilla.f-story .b-sub{grid-column:2;grid-row:5;text-align:left;font-size:calc(18 * var(--u) * var(--fs));margin-top:calc(4 * var(--u))}
+.s-lilla.f-story .b-age{grid-column:2;grid-row:6;text-align:left;align-self:start;margin-top:calc(8 * var(--u));font-size:calc(11 * var(--u))}
+.s-lilla.f-story.nofoto .sym,.s-lilla.f-story.nofoto .b-kick,.s-lilla.f-story.nofoto .b-name,.s-lilla.f-story.nofoto .b-sub,.s-lilla.f-story.nofoto .b-age{grid-column:1/-1;text-align:center;justify-self:center}
+.s-lilla.f-story .b-body{grid-column:1/-1;grid-row:7;justify-self:center;text-align:center;margin-top:calc(16 * var(--u) * var(--fs));font-size:calc(16 * var(--u) * var(--fs));line-height:1.4}
+.s-lilla.f-story .evs{grid-column:1/-1;grid-row:8;display:flex;flex-direction:column;gap:calc(10 * var(--u) * var(--fs));margin-top:calc(16 * var(--u) * var(--fs))}
+.s-lilla.f-story .ev{display:grid;grid-template-columns:calc(86 * var(--u) * var(--fs)) 1fr;column-gap:calc(14 * var(--u));align-items:center;background:oklch(99% 0.006 292 / .75);border:1px solid oklch(85% 0.03 290);border-radius:calc(14 * var(--u));padding:calc(9 * var(--u) * var(--fs));text-align:left}
+.s-lilla.f-story .ev.nt{grid-template-columns:1fr;padding-left:calc(16 * var(--u))}
+.s-lilla.f-story .tile{background:linear-gradient(160deg,oklch(44% 0.1 288),oklch(34% 0.105 290));color:oklch(98% 0.01 292);border-radius:calc(10 * var(--u));text-align:center;padding:calc(8 * var(--u) * var(--fs)) 0 calc(9 * var(--u) * var(--fs));font-family:var(--m-fb)}
+.s-lilla.f-story .tile .wd{display:block;font-weight:600;font-size:calc(13 * var(--u) * var(--fs));letter-spacing:.14em}
+.s-lilla.f-story .tile .dd{display:block;font-family:var(--m-fh);font-weight:600;font-size:calc(44 * var(--u) * var(--fs));line-height:1;margin:calc(2 * var(--u)) 0}
+.s-lilla.f-story .tile .mm{display:block;font-weight:600;font-size:calc(13 * var(--u) * var(--fs));letter-spacing:.14em}
+.s-lilla.f-story .tile.solo .wd{font-size:calc(22 * var(--u) * var(--fs));padding:calc(14 * var(--u) * var(--fs)) 0}
+.s-lilla.f-story .ev .l{display:block;font:600 calc(11 * var(--u) * var(--fs))/1.3 var(--m-fb);letter-spacing:.18em;text-transform:uppercase;color:var(--viola2)}
+.s-lilla.f-story .ev .t{display:block;font-weight:600;font-size:calc(36 * var(--u) * var(--fs));line-height:1.05;color:var(--viola);margin-top:calc(2 * var(--u));font-variant-numeric:lining-nums tabular-nums}
+.s-lilla.f-story .ev .t small{font-size:.5em;font-weight:500;color:var(--viola2);margin-right:.15em}
+.s-lilla.f-story .ev .p{display:block;font-size:calc(16 * var(--u) * var(--fs));line-height:1.3;margin-top:calc(4 * var(--u));text-wrap:pretty}
+.s-lilla.f-story .b-dest{grid-column:1/-1;grid-row:9;justify-self:center;text-align:center;margin-top:calc(14 * var(--u) * var(--fs));font-size:calc(16 * var(--u) * var(--fs))}
+.s-lilla.f-story .b-close{grid-column:1/-1;grid-row:10;justify-self:center;text-align:center;margin-top:calc(6 * var(--u) * var(--fs));font-size:calc(15 * var(--u) * var(--fs))}
+.s-lilla.f-story .foot{flex-direction:column;justify-content:center;gap:calc(8 * var(--u));padding:0 calc(24 * var(--u))}
 .s-lilla.f-story .ag{display:none}
 .s-lilla.f-story .qrbox img,.s-lilla.f-story .qrbox p{display:none}
-.s-lilla.f-story .qrbox .url{display:block;font:500 calc(13 * var(--u))/1 var(--m-fb);letter-spacing:.04em;opacity:.85}
-.s-lilla.f-story .tel{font-size:calc(19 * var(--u))}
+.s-lilla.f-story .qrbox .url{display:block;font:500 calc(12 * var(--u))/1 var(--m-fb);letter-spacing:.04em;opacity:.85}
+.s-lilla.f-story .tel{font-size:calc(21 * var(--u))}
+.s-lilla.f-story .tel small{font-size:calc(9.5 * var(--u))}
 ';
 }

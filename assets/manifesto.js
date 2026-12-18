@@ -40,6 +40,61 @@
 		$('rows').classList.toggle('none', !any);
 	}
 
+
+	// --- Storia 9:16: date e orari letti dalle righe e messi in grande
+	var MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+	var GG = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'];
+	function ymd(x) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(x || ''); return m ? new Date(+m[1], m[2] - 1, +m[3]) : null; }
+	function hhmm(x) { return x.replace(/[.,]/, ':'); }
+	function parseEv(t, base, isFun) {
+		var s = t.replace(/\s*\n\s*/g, ', '), out = { date: null, wd: null, times: [], place: '' };
+		var w = /(^|[^a-zà-ÿ])(domenica|luned[iì]|marted[iì]|mercoled[iì]|gioved[iì]|venerd[iì]|sabato)(?![a-zà-ÿ])/i.exec(s);
+		var dm = /\b(\d{1,2})\s+(gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre)\b(\s+\d{4})?/i.exec(s);
+		if (w) out.wd = GG.indexOf(w[2].toLowerCase().replace(/i$/, 'ì'));
+		if (dm) {
+			var mo = MESI.indexOf(dm[2].toLowerCase()), b = base || new Date(), y = dm[3] ? +dm[3] : b.getFullYear();
+			if (!dm[3]) { if (mo < b.getMonth() - 6) y++; else if (mo > b.getMonth() + 6) y--; }
+			out.date = new Date(y, mo, +dm[1]);
+		} else if (out.wd !== null && base) {
+			for (var i = 0; i < 7; i++) { var d = new Date(base); d.setDate(d.getDate() - i); if (d.getDay() === out.wd) { out.date = d; break; } }
+		} else if (isFun && base) out.date = base;
+		var re = /(?:dalle\s+)?(\d{1,2}(?:[:.,]\d{2})?)\s*(?:[-–]|alle)\s*(\d{1,2}(?:[:.,]\d{2})?)(?!\d)|(?:\b(?:ore|alle|dalle)\s+)(\d{1,2}(?:[:.,]\d{2})?)(?!\d)|\b(\d{1,2}:\d{2})\b/gi, m, rest = s;
+		while ((m = re.exec(s))) {
+			out.times.push(m[1] ? hhmm(m[1]) + '–' + hhmm(m[2]) : hhmm(m[3] || m[4]).replace(/^(\d{1,2})$/, '$1:00'));
+			rest = rest.replace(m[0], ' ');
+		}
+		if (w) rest = rest.replace(w[2], ' ');
+		if (dm) rest = rest.replace(dm[0], ' ');
+		rest = rest.replace(/\b(ore|dalle|alle|con orari(o)?|orari(o)?|il|del|di)\b(?=\s*(,|$|e\b))/gi, ' ')
+			.replace(/(^|,)\s*e\s*(?=,|$)/g, '$1').replace(/\s+e\s*(?=,|$)/g, '')
+			.replace(/\s{2,}/g, ' ').replace(/\s*,\s*(,\s*)+/g, ', ').replace(/^[\s,;:.–-]+|[\s,;:–-]+$/g, '');
+		out.place = rest ? rest.charAt(0).toUpperCase() + rest.slice(1) : '';
+		return out;
+	}
+	function events() {
+		var box = $('evs'); box.innerHTML = '';
+		if (o.fmt !== 'story') return;
+		var base = ymd(C.fdate) || ymd(C.mdate);
+		document.querySelectorAll('.row').forEach(function (r) {
+			var txt = r.querySelector('.txt').textContent.trim(); if (!txt) return;
+			var lab = r.querySelector('.lab').textContent.trim();
+			var e = parseEv(txt, base, r.getAttribute('data-row') === 'fun');
+			var ev = document.createElement('div'); ev.className = 'ev';
+			var h = '';
+			if (e.date || e.wd !== null) {
+				var d = e.date, wd = d ? d.getDay() : e.wd;
+				h += d ? '<div class="tile"><span class="wd">' + GG[wd].slice(0, 3).toUpperCase() + '</span><span class="dd">' + d.getDate() + '</span><span class="mm">' + MESI[d.getMonth()].slice(0, 3).toUpperCase() + '</span></div>'
+					: '<div class="tile solo"><span class="wd">' + GG[wd].slice(0, 3).toUpperCase() + '</span></div>';
+			} else ev.className += ' nt';
+			var t = e.times.map(function (x) { return '<span class="t">' + (e.times.length === 1 && x.indexOf('–') < 0 ? '<small>ore</small>' : '') + x + '</span>'; }).join('');
+			h += '<div><span class="l"></span>' + t + (e.place ? '<span class="p"></span>' : '') + '</div>';
+			ev.innerHTML = h;
+			ev.querySelector('.l').textContent = lab;
+			if (e.place) ev.querySelector('.p').textContent = e.place;
+			box.appendChild(ev);
+		});
+	}
+
 	// Adatta i testi al foglio: prima il nome alla larghezza, poi il resto all'altezza.
 	function overflow() {
 		var box = (o.stile === 'lilla' && o.fmt !== 'story') ? colb : inner;
@@ -82,11 +137,14 @@
 		sym.classList.toggle('hide', o.sym === 'nessuno');
 		var ph = $('phw');
 		if (ph) ph.classList.toggle('hide', !o.foto);
+		sheet.classList.toggle('nofoto', !ph || !o.foto);
 		$('qrbox').classList.toggle('hide', !o.qr && o.fmt !== 'story');
 		blocks.forEach(function (k) { var e = el(k); if (e) e.textContent = val(k); });
 		$('print').classList.toggle('hide', o.fmt === 'story');
 		$('img').textContent = o.fmt === 'story' ? 'Scarica immagine' : 'Immagine per WhatsApp';
+		$('hint').textContent = o.fmt === 'story' ? 'Date e orari vengono presi dalle righe del programma: per cambiarli passa al formato A4 e modifica lì.' : 'Clicca su un testo per modificarlo: le dimensioni si adattano da sole. Le righe vuote non vengono stampate.';
 		rows();
+		events();
 		fit();
 		scale();
 	}
@@ -144,6 +202,7 @@
 			texts[o.tipo] = texts[o.tipo] || {};
 			texts[o.tipo][k] = e.innerText.replace(/\n$/, '');
 			rows();
+			events();
 			fit();
 			markDirty();
 		});
