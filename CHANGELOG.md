@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.7.2
+- Indirizzo dei nuovi necrologi con la data della scomparsa (es. /necrologi/giovanni-bertolino-16-12-2026/): gli omonimi non diventano più nome-cognome-2. Gli indirizzi esistenti non cambiano, così i QR già stampati continuano a funzionare.
+
 ## 1.7.1
 - Manifesto: i testi crescono fino a riempire il foglio (non solo si rimpiccioliscono quando non ci stanno); nome più grande quando c'è spazio; foto più grande nell'A4 orizzontale.
 - Storia 9:16: nome e frase accanto alla foto in un unico blocco, senza vuoti.

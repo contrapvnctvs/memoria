@@ -153,6 +153,10 @@ add_action( 'init', function () {
 		$post['post_status']    = 'publish';
 		$post['post_author']    = $admins ? (int) $admins[0] : 1;
 		$post['comment_status'] = 'open';
+		// Indirizzo con la data della scomparsa: niente "-2" per gli omonimi e niente ambiguità (giovanni-bertolino-16-12-2026).
+		if ( $raw['morte'] ) {
+			$post['post_name'] = sanitize_title( $nome . ' ' . gmdate( 'd-m-Y', strtotime( $raw['morte'] . ' 12:00' ) ) );
+		}
 		$id                     = wp_insert_post( $post, true );
 	}
 	if ( is_wp_error( $id ) || ! $id ) {
