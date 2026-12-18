@@ -370,6 +370,7 @@ add_shortcode( 'necrologio_rapido', function () {
 		$out .= '<label class="cons"><input type="checkbox" name="consenso" value="1" required><span>' . esc_html( memoria_t( 'q_consent' ) ) . '</span></label>';
 	}
 	$out .= '<button type="submit">' . ( $edit ? 'Salva le modifiche' : 'Pubblica' ) . '</button></form>';
+	$out .= '<script src="' . esc_url( MEMORIA_URL . 'assets/rapido-check.js?v=' . MEMORIA_VERSION ) . '" defer></script>';
 
 	if ( $edit ) {
 		$out .= '<h2>Da stampare</h2>' . memoria_q_print_buttons( $edit );
