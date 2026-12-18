@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.5.1
+- Controllo: nomi di chiese, cimiteri e vie con le iniziali maiuscole (Santa Giulia, Cimitero Monumentale, corso Regina Margherita); spazio dopo il punto anche prima di una minuscola.
+
 ## 1.5.0
 - Modulo rapido: controllo prima di pubblicare. Propone le correzioni (maiuscole nei nomi e nei luoghi, spazi e virgole, accenti scritti con l'apostrofo, orari 9,30 → 9:30, parole ripetute, maiuscola a inizio frase) e segnala le date incoerenti (morte prima della nascita, funerale passato, di domenica o lontano, giorno della settimana sbagliato, ora insolita, luogo mancante). Mostra il riepilogo di come verrà pubblicato. Nulla cambia senza conferma.
 - Correttore ortografico del telefono attivo sui campi di testo.

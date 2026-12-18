@@ -28,6 +28,7 @@
 			.replace(/\( +/g, '(')
 			.replace(/,(?=[A-Za-zÀ-ÿ])/g, ', ')
 			.replace(/([a-zà-ÿ]{2})\.(?=[A-ZÀ-Þ])/g, '$1. ')
+			.replace(/([a-zà-ÿ]{4,})\.(?=[a-zà-ÿ])/g, '$1. ')
 			.replace(/[ \t]+$/gm, '')
 			.trim();
 	}
@@ -54,14 +55,18 @@
 		var t = s.replace(/^([a-zà-ÿ])/, function (m) { return cap(m); });
 		return t.replace(/([.!?]\s+)([a-zà-ÿ])/g, function (m, a, b) { return a + cap(b); });
 	}
+	function titolo(rest) {
+		return rest.replace(/[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ'’.]*/g, function (w) { return MINUSCOLE.test(w) ? w.toLowerCase() : cap(w); });
+	}
 	function luogo(s) {
-		// prima lettera maiuscola; nomi di santi e nomi dopo via/corso/piazza in maiuscolo
-		var t = s.replace(/^([a-zà-ÿ])/, function (m) { return cap(m); });
-		t = t.replace(/\b(san|santa|santo|sant'|santi|ss\.)\s*([a-zà-ÿ])/gi, function (m, a, b) { return cap(a.toLowerCase()) + (/'$/.test(a) ? '' : ' ') + cap(b); });
-		t = t.replace(/\b(via|viale|corso|c\.so|piazza|p\.zza|largo|strada|vicolo|borgo)\s+([a-zà-ÿ][a-zà-ÿ']+)/gi, function (m, a, b) {
-			return a + ' ' + (MINUSCOLE.test(b) ? b : cap(b));
-		});
-		return t;
+		// santi, nomi di chiese e cimiteri, vie: iniziali maiuscole come si scrivono i nomi propri
+		var t = s.replace(/\b(?:(sant['’])|(santa|santo|santi|san|ss\.)\s+)([a-zà-ÿ])/gi, function (m, a, b, c) { return a ? cap(a.toLowerCase()) + cap(c) : cap(b.toLowerCase()) + ' ' + cap(c); });
+		t = t.split(',').map(function (seg) {
+			return seg
+				.replace(/^(\s*)(via|viale|corso|c\.so|piazza|p\.zza|piazzale|largo|strada|vicolo|borgo|lungo\s*po)\b([^0-9]*)/i, function (m, sp, w, rest) { return sp + w.toLowerCase() + titolo(rest); })
+				.replace(/^(\s*)(chiesa|parrocchia|basilica|santuario|cimitero|camposanto|tempio|sala|cappella|casa funeraria|ospedale|presidio|crematorio|duomo|cattedrale)\b([^0-9]*)/i, function (m, sp, w, rest) { return sp + cap(w.toLowerCase()) + titolo(rest); });
+		}).join(',');
+		return t.replace(/^([a-zà-ÿ])/, function (m) { return cap(m); });
 	}
 	function nome(s) {
 		var t = spazi(s);
