@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.5.2
+- Controllo: elenchi senza pallini con Divi.
+
 ## 1.5.1
 - Controllo: nomi di chiese, cimiteri e vie con le iniziali maiuscole (Santa Giulia, Cimitero Monumentale, corso Regina Margherita); spazio dopo il punto anche prima di una minuscola.
 
