@@ -450,7 +450,7 @@ html,body{overflow-x:hidden}
 .s-lilla .row{display:contents}
 .s-lilla .row.off>*{opacity:.45}
 .s-lilla .lab{font:600 calc(10.5 * var(--u) * var(--fs))/1.9 var(--m-fb);letter-spacing:.2em;text-transform:uppercase;color:var(--viola2);text-align:right}
-.s-lilla .txt{font-size:calc(18 * var(--u) * var(--fs));line-height:1.32;white-space:pre-line}
+.s-lilla .txt{font-size:calc(18 * var(--u) * var(--fs));line-height:1.32;white-space:pre-line;text-wrap:pretty}
 .s-lilla .b-dest{margin-top:calc(14 * var(--u) * var(--fs));font-size:calc(17.5 * var(--u) * var(--fs));line-height:1.4;max-width:calc(560 * var(--u));white-space:pre-line;text-wrap:balance}
 .s-lilla .b-close{margin-top:calc(8 * var(--u) * var(--fs));font-style:italic;font-size:calc(17.5 * var(--u) * var(--fs));line-height:1.4;color:var(--viola2);white-space:pre-line}
 .s-lilla .foot{display:flex;align-items:center;justify-content:space-between;gap:calc(20 * var(--u));padding:0 calc(40 * var(--u)) 0 calc(64 * var(--u));background:linear-gradient(90deg,oklch(42% 0.1 288),oklch(36% 0.105 290));color:oklch(96% 0.015 292)}
@@ -481,6 +481,8 @@ html,body{overflow-x:hidden}
 .s-lilla.L-v .wm{right:calc(-150 * var(--u));top:calc(-140 * var(--u))}
 /* storia 9:16: niente QR (si guarda sullo stesso telefono), c\'è l\'indirizzo della pagina */
 .s-lilla.f-story .paper{grid-template-rows:1fr calc(120 * var(--u))}
+.s-lilla.f-story .rows{grid-template-columns:calc(120 * var(--u)) 1fr;column-gap:calc(16 * var(--u))}
+.s-lilla.f-story .colb{padding:calc(20 * var(--u)) calc(34 * var(--u)) calc(26 * var(--u))}
 .s-lilla.f-story .foot{flex-direction:column;justify-content:center;gap:calc(10 * var(--u))}
 .s-lilla.f-story .ag{display:none}
 .s-lilla.f-story .qrbox img,.s-lilla.f-story .qrbox p{display:none}

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.1
+- Storia 9:16: testi più grandi, leggibili sul telefono.
+- Orari nelle righe del programma: a capo più naturale.
+
 ## 1.4.0
 - Manifesto in stile lilla (foto a sinistra, programma in righe: camera ardente, rosario, funerale, cremazione o sepoltura), oltre al classico.
 - Formati nuovi: A4 orizzontale (tavolo firme) e storia 9:16 per i social.

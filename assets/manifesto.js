@@ -74,7 +74,7 @@
 		sheet.style.width = f[1] + 'mm';
 		sheet.style.height = f[2] + 'mm';
 		sheet.style.setProperty('--k', (Math.min(f[1], f[2]) / 210).toFixed(4));
-		sheet.style.setProperty('--u', (sheet.offsetWidth / (land ? 1123 : 794)).toFixed(5) + 'px');
+		sheet.style.setProperty('--u', (sheet.offsetWidth / (land ? 1123 : (o.fmt === 'story' ? 600 : 794))).toFixed(5) + 'px');
 		$('pg').textContent = '@page{size:' + f[1] + 'mm ' + f[2] + 'mm;margin:0}';
 		var sym = $('sym');
 		sym.className = 'sym' + (o.sym === 'rametto' ? ' rametto' : '');
