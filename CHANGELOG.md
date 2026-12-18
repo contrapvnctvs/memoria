@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.7.5
+- Storia 9:16: orari e giorno un po' più piccoli (lo spazio va ai testi).
+
 ## 1.7.4
 - Link condivisi con utm: pulsante Condividi della pagina (utm_source=whatsapp o condivisione, utm_medium=social, utm_campaign=necrologi, utm_content=pulsante-condividi) e pulsante "Invia su WhatsApp" del modulo rapido (utm_content=agenzia).
 

@@ -536,15 +536,15 @@ body.exp .phc{cursor:default}
 .s-lilla.f-story .b-body{grid-column:2;grid-row:3;align-self:start;text-align:left;margin-top:calc(10 * var(--u) * var(--fs));font-size:calc(15 * var(--u) * var(--fs));line-height:1.35;max-width:none;text-wrap:pretty}
 .s-lilla.f-story.nofoto .b-body{grid-column:1/-1;text-align:center;justify-self:center}
 .s-lilla.f-story .evs{grid-column:1/-1;grid-row:4;display:flex;flex-direction:column;gap:calc(10 * var(--u) * var(--fs));margin-top:calc(16 * var(--u) * var(--fs))}
-.s-lilla.f-story .ev{display:grid;grid-template-columns:calc(86 * var(--u) * var(--fs)) 1fr;column-gap:calc(14 * var(--u));align-items:center;background:oklch(99% 0.006 292 / .75);border:1px solid oklch(85% 0.03 290);border-radius:calc(14 * var(--u));padding:calc(9 * var(--u) * var(--fs));text-align:left}
+.s-lilla.f-story .ev{display:grid;grid-template-columns:calc(76 * var(--u) * var(--fs)) 1fr;column-gap:calc(14 * var(--u));align-items:center;background:oklch(99% 0.006 292 / .75);border:1px solid oklch(85% 0.03 290);border-radius:calc(14 * var(--u));padding:calc(9 * var(--u) * var(--fs));text-align:left}
 .s-lilla.f-story .ev.nt{grid-template-columns:1fr;padding-left:calc(16 * var(--u))}
 .s-lilla.f-story .tile{background:linear-gradient(160deg,oklch(44% 0.1 288),oklch(34% 0.105 290));color:oklch(98% 0.01 292);border-radius:calc(10 * var(--u));text-align:center;padding:calc(8 * var(--u) * var(--fs)) 0 calc(9 * var(--u) * var(--fs));font-family:var(--m-fb)}
 .s-lilla.f-story .tile .wd{display:block;font-weight:600;font-size:calc(13 * var(--u) * var(--fs));letter-spacing:.14em}
-.s-lilla.f-story .tile .dd{display:block;font-family:var(--m-fh);font-weight:600;font-size:calc(44 * var(--u) * var(--fs));line-height:1;margin:calc(2 * var(--u)) 0}
+.s-lilla.f-story .tile .dd{display:block;font-family:var(--m-fh);font-weight:600;font-size:calc(36 * var(--u) * var(--fs));line-height:1;margin:calc(2 * var(--u)) 0}
 .s-lilla.f-story .tile .mm{display:block;font-weight:600;font-size:calc(13 * var(--u) * var(--fs));letter-spacing:.14em}
 .s-lilla.f-story .tile.solo .wd{font-size:calc(22 * var(--u) * var(--fs));padding:calc(14 * var(--u) * var(--fs)) 0}
 .s-lilla.f-story .ev .l{display:block;font:600 calc(11 * var(--u) * var(--fs))/1.3 var(--m-fb);letter-spacing:.18em;text-transform:uppercase;color:var(--viola2)}
-.s-lilla.f-story .ev .t{display:block;font-weight:600;font-size:calc(36 * var(--u) * var(--fs));line-height:1.05;color:var(--viola);margin-top:calc(2 * var(--u));font-variant-numeric:lining-nums tabular-nums}
+.s-lilla.f-story .ev .t{display:block;font-weight:600;font-size:calc(27 * var(--u) * var(--fs));line-height:1.1;color:var(--viola);margin-top:calc(2 * var(--u));font-variant-numeric:lining-nums tabular-nums}
 .s-lilla.f-story .ev .t small{font-size:.5em;font-weight:500;color:var(--viola2);margin-right:.15em}
 .s-lilla.f-story .ev .p{display:block;font-size:calc(16 * var(--u) * var(--fs));line-height:1.3;margin-top:calc(4 * var(--u));text-wrap:pretty}
 .s-lilla.f-story .b-dest{grid-column:1/-1;grid-row:5;justify-self:center;text-align:center;margin-top:calc(14 * var(--u) * var(--fs));font-size:calc(16 * var(--u) * var(--fs))}
