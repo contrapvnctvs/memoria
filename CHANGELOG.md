@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.3
+- Modulo rapido: "Coniugata o vedova" con il cognome del marito ("in Bianchi" / "ved. Bianchi"). Va nel titolo e, sul manifesto, sotto il nome ("Rossi Maria" / "ved. Bianchi"). L'indirizzo della pagina resta nome-cognome-data.
+- Rosario o veglia: aggiunti "Ultimo saluto" e "Cerimonia di commiato" per le cerimonie non religiose.
+
 ## 1.8.2
 - Rosario o veglia: menu "Cosa si scrive" (Santo Rosario / Veglia di preghiera) che cambia l'etichetta su pagina e manifesto.
 

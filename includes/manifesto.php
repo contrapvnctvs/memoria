@@ -156,6 +156,7 @@ function memoria_manifesto_blocks() {
 /** Testi predefiniti per ogni tipo e genere (m, f, n). */
 function memoria_manifesto_defaults( $id ) {
 	$name  = memoria_manifesto_name( $id );
+	$sub   = memoria_spouse_line( $id );
 	$age   = memoria_age( $id );
 	$years = memoria_print_years( $id );
 	if ( $age > 112 ) { // data di nascita sbagliata: meglio niente che "di anni 139"
@@ -167,7 +168,7 @@ function memoria_manifesto_defaults( $id ) {
 	$text  = preg_replace( "/\n{3,}/", "\n\n", $text );
 	// Il nome sul manifesto c'è già in grande: togli il paragrafo che lo ripete ("… ci ha lasciati Nome.").
 	$paras = array_values( array_filter( array_map( 'trim', preg_split( "/\n\s*\n/", $text ) ) ) );
-	if ( $paras && false !== mb_stripos( $paras[0], get_the_title( $id ) ) && preg_match( '/ci ha lasciat|è mancat|si è spent/iu', $paras[0] ) ) {
+	if ( $paras && false !== mb_stripos( $paras[0], preg_replace( '/\s+(in|ved\.)\s+\S.*$/u', '', get_the_title( $id ) ) ) && preg_match( '/ci ha lasciat|è mancat|si è spent/iu', $paras[0] ) ) {
 		array_shift( $paras );
 	}
 	$text  = implode( "\n\n", $paras );
@@ -189,7 +190,7 @@ function memoria_manifesto_defaults( $id ) {
 			'necrologio'     => array(
 				'kick'  => 'n' === $g ? 'Ci ha lasciati' : "È mancat{$o} all'affetto dei suoi cari",
 				'name'  => $name,
-				'sub'   => '',
+				'sub'   => $sub,
 				'age'   => $age ? 'di anni ' . $age : $years,
 				'body'  => '' !== $text ? $text : 'Ne danno il triste annuncio i familiari.',
 				'dest'  => memoria_manifesto_after( $id, $g ),
@@ -198,7 +199,7 @@ function memoria_manifesto_defaults( $id ) {
 			'partecipazione' => array(
 				'kick'  => 'Partecipano al lutto per la scomparsa di',
 				'name'  => $name,
-				'sub'   => '',
+				'sub'   => $sub,
 				'age'   => '',
 				'body'  => '[Chi partecipa: es. I condomini di via Roma 10] si stringono con affetto alla famiglia.',
 				'dest'  => '',
@@ -207,7 +208,7 @@ function memoria_manifesto_defaults( $id ) {
 			'ringraziamento' => array(
 				'kick'  => 'Ringraziamento',
 				'name'  => $name,
-				'sub'   => '',
+				'sub'   => $sub,
 				'age'   => $years,
 				'body'  => "La famiglia, commossa per la grande dimostrazione di affetto e di stima tributata {$suo}, ringrazia di cuore quanti hanno preso parte al suo dolore.",
 				'dest'  => '',
@@ -216,7 +217,7 @@ function memoria_manifesto_defaults( $id ) {
 			'trigesimo'      => array(
 				'kick'  => 'Nel trigesimo della scomparsa di',
 				'name'  => $name,
-				'sub'   => '',
+				'sub'   => $sub,
 				'age'   => $years,
 				'body'  => "Con immutato affetto {$lo} ricordano i familiari.",
 				'dest'  => '',
@@ -225,7 +226,7 @@ function memoria_manifesto_defaults( $id ) {
 			'anniversario'   => array(
 				'kick'  => 'Nel primo anniversario della scomparsa di',
 				'name'  => $name,
-				'sub'   => '',
+				'sub'   => $sub,
 				'age'   => $years,
 				'body'  => "Il tuo ricordo vive ogni giorno in chi ti ha voluto bene.\n\nI tuoi cari",
 				'dest'  => '',

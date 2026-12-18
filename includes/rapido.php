@@ -116,7 +116,11 @@ add_action( 'init', function () {
 	}
 	$nomep   = trim( sanitize_text_field( wp_unslash( $_POST['nome'] ?? '' ) ) );
 	$cognome = trim( sanitize_text_field( wp_unslash( $_POST['cognome'] ?? '' ) ) );
-	$nome    = trim( $nomep . ' ' . $cognome );
+	$con_t   = sanitize_key( wp_unslash( $_POST['coniuge_tipo'] ?? '' ) );
+	$con_t   = isset( memoria_spouse_types()[ $con_t ] ) ? $con_t : '';
+	$coniuge = $con_t ? trim( sanitize_text_field( wp_unslash( $_POST['coniuge'] ?? '' ) ) ) : '';
+	$con_t   = $coniuge ? $con_t : '';
+	$nome    = trim( $nomep . ' ' . $cognome . ( $coniuge ? ' ' . ( 'ved' === $con_t ? 'ved.' : $con_t ) . ' ' . $coniuge : '' ) );
 	if ( '' === $nomep || '' === $cognome || ( ! $edit && empty( $_POST['consenso'] ) ) ) {
 		wp_safe_redirect( add_query_arg( array_filter( array( 'err' => 'dati', 'edit' => $edit ?: null ) ), $back ) );
 		exit;
@@ -172,7 +176,7 @@ add_action( 'init', function () {
 		$post['comment_status'] = 'open';
 		// Indirizzo con la data della scomparsa: niente "-2" per gli omonimi e niente ambiguità (giovanni-bertolino-16-12-2026).
 		if ( $raw['morte'] ) {
-			$post['post_name'] = sanitize_title( $nome . ' ' . gmdate( 'd-m-Y', strtotime( $raw['morte'] . ' 12:00' ) ) );
+			$post['post_name'] = sanitize_title( $nomep . ' ' . $cognome . ' ' . gmdate( 'd-m-Y', strtotime( $raw['morte'] . ' 12:00' ) ) );
 		}
 		$id                     = wp_insert_post( $post, true );
 	}
@@ -192,7 +196,9 @@ add_action( 'init', function () {
 	update_post_meta( $id, MEMORIA_META . 'famiglia', $fam );
 	update_post_meta( $id, MEMORIA_META . 'raw_nomep', $nomep );
 	update_post_meta( $id, MEMORIA_META . 'raw_cognome', $cognome );
-	foreach ( array( 'cluogo' => $cam['luogo'], 'cdata' => $cam['data'], 'corari' => $cam['orari'], 'rdata' => $ros['data'], 'rora' => $ros['ora'], 'rluogo' => $ros['luogo'], 'rstesso' => $ros['stesso'], 'rtipo' => 'veglia' === $r_tipo ? 'veglia' : 'rosario' ) as $k => $val ) {
+	update_post_meta( $id, MEMORIA_META . 'raw_contipo', $con_t );
+	update_post_meta( $id, MEMORIA_META . 'raw_coniuge', $coniuge );
+	foreach ( array( 'cluogo' => $cam['luogo'], 'cdata' => $cam['data'], 'corari' => $cam['orari'], 'rdata' => $ros['data'], 'rora' => $ros['ora'], 'rluogo' => $ros['luogo'], 'rstesso' => $ros['stesso'], 'rtipo' => isset( memoria_ros_types()[ $r_tipo ] ) ? $r_tipo : 'rosario' ) as $k => $val ) {
 		update_post_meta( $id, MEMORIA_META . 'raw_' . $k, $val );
 	}
 	update_post_meta( $id, MEMORIA_META . 'camera', str_replace( "\n", ', ', memoria_cam_text( $cam ) ) );
@@ -290,9 +296,20 @@ function memoria_places() {
 	return array_values( $all );
 }
 
+/** "in Bianchi" (marito in vita) o "ved. Bianchi" (vedova), sotto il nome sul manifesto. */
+function memoria_spouse_types() {
+	return array( 'in' => 'in … (coniugata)', 'ved' => 'ved. … (vedova)' );
+}
+
+function memoria_spouse_line( $id ) {
+	$t = (string) get_post_meta( $id, MEMORIA_META . 'raw_contipo', true );
+	$c = (string) get_post_meta( $id, MEMORIA_META . 'raw_coniuge', true );
+	return $t && $c ? ( 'ved' === $t ? 'ved.' : $t ) . ' ' . $c : '';
+}
+
 /** Rosario (cattolico) o veglia di preghiera: cambia solo l'etichetta della riga. */
 function memoria_ros_types() {
-	return array( 'rosario' => memoria_t( 't_rosary' ), 'veglia' => 'Veglia di preghiera' );
+	return array( 'rosario' => memoria_t( 't_rosary' ), 'veglia' => 'Veglia di preghiera', 'saluto' => 'Ultimo saluto', 'commiato' => 'Cerimonia di commiato' );
 }
 
 function memoria_ros_label( $id ) {
@@ -332,6 +349,8 @@ function memoria_q_values( $id ) {
 	return array(
 		'nome'     => $g( 'raw_cognome' ) ? $g( 'raw_nomep' ) : memoria_split_name( get_the_title( $id ) )[0],
 		'cognome'  => $g( 'raw_cognome' ) ?: memoria_split_name( get_the_title( $id ) )[1],
+		'coniuge_tipo' => $g( 'raw_contipo' ),
+		'coniuge'  => $g( 'raw_coniuge' ),
 		'nascita'  => $g( 'raw_nascita' ) ?: memoria_parse_it_date( memoria_meta( $id, 'nascita' ) ),
 		'morte'    => $g( 'raw_morte' ) ?: memoria_parse_it_date( memoria_meta( $id, 'morte' ) ),
 		'luogo'    => memoria_meta( $id, 'luogo' ),
@@ -446,7 +465,7 @@ add_shortcode( 'necrologio_rapido', function () {
 	if ( $edit && MEMORIA_CPT !== get_post_type( $edit ) ) {
 		$edit = 0;
 	}
-	$v = $edit ? memoria_q_values( $edit ) : array( 'nome' => '', 'cognome' => '', 'nascita' => '', 'morte' => current_time( 'Y-m-d' ), 'luogo' => memoria_opt( 'q_place' ), 'f_data' => '', 'f_ora' => '', 'f_luogo' => '', 'testo' => '', 'famiglia' => '', 'cam_luogo' => '', 'cam_data' => '', 'cam_orari' => '', 'ros_data' => '', 'ros_ora' => '', 'ros_luogo' => '', 'ros_stesso' => '', 'ros_tipo' => 'rosario', 'dopo' => '', 'dopo_l' => '', 'foto' => false );
+	$v = $edit ? memoria_q_values( $edit ) : array( 'nome' => '', 'cognome' => '', 'coniuge_tipo' => '', 'coniuge' => '', 'nascita' => '', 'morte' => current_time( 'Y-m-d' ), 'luogo' => memoria_opt( 'q_place' ), 'f_data' => '', 'f_ora' => '', 'f_luogo' => '', 'testo' => '', 'famiglia' => '', 'cam_luogo' => '', 'cam_data' => '', 'cam_orari' => '', 'ros_data' => '', 'ros_ora' => '', 'ros_luogo' => '', 'ros_stesso' => '', 'ros_tipo' => 'rosario', 'dopo' => '', 'dopo_l' => '', 'foto' => false );
 	$e = function ( $k ) use ( $v ) {
 		return esc_attr( $v[ $k ] );
 	};
@@ -456,18 +475,25 @@ add_shortcode( 'necrologio_rapido', function () {
 <input type="hidden" name="memoria_quick" value="1"><input type="hidden" name="k" value="' . $k . '"><input type="hidden" name="memoria_edit" value="' . (int) $edit . '">
 <p class="memoria-hp" aria-hidden="true"><input type="text" name="memoria_hp" tabindex="-1" autocomplete="off"></p>
 <div class="row"><div><label for="nq_nome">Nome *<small>Anche il secondo nome</small></label><input type="text" id="nq_nome" name="nome" required autocomplete="off" autocapitalize="words" value="' . $e( 'nome' ) . '"></div><div><label for="nq_cognome">Cognome *<small>Es. De Luca, Dell\'Acqua</small></label><input type="text" id="nq_cognome" name="cognome" required autocomplete="off" autocapitalize="words" value="' . $e( 'cognome' ) . '"></div></div>
+<div class="row"><div><label for="nq_contipo">Coniugata o vedova<small>Facoltativo</small></label><select id="nq_contipo" name="coniuge_tipo"><option value="">—</option>' . ( function ( $cur ) {
+	$h = '';
+	foreach ( memoria_spouse_types() as $k => $l ) {
+		$h .= '<option value="' . esc_attr( $k ) . '"' . selected( $cur, $k, false ) . '>' . esc_html( $l ) . '</option>';
+	}
+	return $h;
+} )( $v['coniuge_tipo'] ) . '</select></div><div><label for="nq_coniuge">Cognome del marito</label><input type="text" id="nq_coniuge" name="coniuge" autocomplete="off" autocapitalize="words" value="' . $e( 'coniuge' ) . '"></div></div>
 <div class="foto"><label for="nq_foto" style="margin-top:0">Foto</label><small>' . ( $v['foto'] ? 'C\'è già una foto: scegline una nuova solo per sostituirla' : 'Scatta o scegli dalla galleria (facoltativa)' ) . '</small><input type="file" id="nq_foto" name="foto" accept="image/*" style="margin-top:10px"><input type="hidden" name="foto_focus" id="nq_focus" value=""><div class="vprev" id="nq_vprev" hidden><div class="vbox"><img alt=""></div><span class="vmsg"></span></div>' . ( $v['foto'] ? '<label class="cons" style="justify-content:center;margin-top:10px"><input type="checkbox" name="togli_foto" value="1"><span>Togli la foto</span></label>' : '' ) . '</div>
 <div class="row"><div><label for="nq_nascita">Nato/a il</label><input type="date" id="nq_nascita" name="nascita" value="' . $e( 'nascita' ) . '"></div><div><label for="nq_morte">Mancato/a il</label><input type="date" id="nq_morte" name="morte" value="' . $e( 'morte' ) . '"></div></div>
 <label for="nq_luogo">Comune</label><input type="text" id="nq_luogo" name="luogo" value="' . $e( 'luogo' ) . '">
 <fieldset><legend>Funerale</legend>
 <div class="row"><div><label for="nq_fdata">Giorno</label><input type="date" id="nq_fdata" name="f_data" value="' . $e( 'f_data' ) . '"></div><div><label for="nq_fora">Ora</label><input type="time" id="nq_fora" name="f_ora" value="' . $e( 'f_ora' ) . '"></div></div>
 <label for="nq_fluogo">Luogo<small>Es. Chiesa di Santa Teresa, via Santa Teresa 5</small></label><input type="text" id="nq_fluogo" name="f_luogo" list="memoria-luoghi" autocomplete="off" value="' . $e( 'f_luogo' ) . '">
-<details class="more"' . ( $v['cam_luogo'] || $v['cam_data'] || $v['ros_data'] || $v['ros_luogo'] || $v['dopo'] ? ' open' : '' ) . '><summary>Camera ardente, rosario, cremazione (facoltativi)</summary>
+<details class="more"' . ( $v['cam_luogo'] || $v['cam_data'] || $v['ros_data'] || $v['ros_luogo'] || $v['dopo'] ? ' open' : '' ) . '><summary>Camera ardente, rosario o saluto, cremazione (facoltativi)</summary>
 <fieldset class="sub"><legend>Camera ardente</legend>
 <label for="nq_cluogo">Luogo</label><input type="text" id="nq_cluogo" name="cam_luogo" list="memoria-luoghi" autocomplete="off" value="' . $e( 'cam_luogo' ) . '">
 <div class="row"><div><label for="nq_cdata">Giorno</label><input type="date" id="nq_cdata" name="cam_data" value="' . $e( 'cam_data' ) . '"></div><div><label for="nq_corari">Orari<small>Es. 9-12:30 e 14:30-18</small></label><input type="text" id="nq_corari" name="cam_orari" inputmode="text" value="' . $e( 'cam_orari' ) . '"></div></div>
 </fieldset>
-<fieldset class="sub"><legend>Rosario o veglia</legend>
+<fieldset class="sub"><legend>Rosario, veglia o saluto</legend>
 <label for="nq_rtipo">Cosa si scrive</label><select id="nq_rtipo" name="ros_tipo">' . ( function ( $cur ) {
 	$h = '';
 	foreach ( memoria_ros_types() as $k => $l ) {
