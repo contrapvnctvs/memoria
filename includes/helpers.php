@@ -52,12 +52,44 @@ function memoria_fl_label( $n, $prefix = 't_fl' ) {
  * Foto del defunto con la cornice scelta, oppure il sostituto (iniziali o rametto).
  * $data: array( 'img' => url per l'anteprima ) se non è un post vero.
  */
+/** Volto nella foto: "x,y,h" in % (centro e altezza), salvato quando la foto viene caricata o sistemata. */
+function memoria_focus( $id ) {
+	$f = (string) get_post_meta( $id, MEMORIA_META . 'foto_focus', true );
+	return preg_match( '/^\d{1,3}(\.\d+)?,\d{1,3}(\.\d+)?(,\d{1,3}(\.\d+)?)?$/', $f ) ? $f : '';
+}
+
+function memoria_focus_sanitize( $f ) {
+	$f = trim( (string) $f );
+	if ( ! preg_match( '/^(\d{1,3}(?:\.\d+)?),(\d{1,3}(?:\.\d+)?)(?:,(\d{1,3}(?:\.\d+)?))?$/', $f, $m ) ) {
+		return '';
+	}
+	$c = function ( $v ) {
+		return round( min( 100, max( 0, (float) $v ) ), 1 );
+	};
+	return $c( $m[1] ) . ',' . $c( $m[2] ) . ( isset( $m[3] ) && '' !== $m[3] ? ',' . $c( $m[3] ) : '' );
+}
+
+/** object-position che porta il volto verso il centro (per le foto ritagliate con object-fit:cover). */
+function memoria_focus_style( $id ) {
+	$f = memoria_focus( $id );
+	if ( ! $f ) {
+		return '';
+	}
+	$p = explode( ',', $f );
+	$y = max( 0, min( 100, (float) $p[1] - 6 ) );
+	return 'object-position:' . (float) $p[0] . '% ' . $y . '%';
+}
+
 function memoria_photo( $id, $size = 'large', $data = array() ) {
 	$title = $data['title'] ?? get_the_title( $id );
 	if ( ! empty( $data['img'] ) ) {
 		$img = '<img src="' . esc_url( $data['img'] ) . '" alt="' . esc_attr( $title ) . '">';
 	} elseif ( $id && has_post_thumbnail( $id ) ) {
-		$img = get_the_post_thumbnail( $id, $size, array( 'loading' => 'lazy', 'alt' => esc_attr( $title ) ) );
+		$attr = array( 'loading' => 'lazy', 'alt' => esc_attr( $title ) );
+		if ( memoria_focus_style( $id ) ) {
+			$attr['style'] = memoria_focus_style( $id );
+		}
+		$img = get_the_post_thumbnail( $id, $size, $attr );
 	} else {
 		$fb = memoria_opt( 'fallback' );
 		if ( 'iniziali' === $fb ) {

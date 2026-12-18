@@ -32,7 +32,8 @@ function memoria_print_photo( $id, $size = 'large' ) {
 		return '';
 	}
 	$src = wp_get_attachment_image_url( get_post_thumbnail_id( $id ), $size );
-	return $src ? '<img class="ph" src="' . esc_url( $src ) . '" alt="">' : '';
+	$st  = memoria_focus_style( $id );
+	return $src ? '<img class="ph" src="' . esc_url( $src ) . '" alt=""' . ( $st ? ' style="' . esc_attr( $st ) . '"' : '' ) . '>' : '';
 }
 
 function memoria_print_years( $id ) {

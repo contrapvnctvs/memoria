@@ -180,7 +180,9 @@ add_action( 'init', function () {
 
 	if ( $edit && ! empty( $_POST['togli_foto'] ) ) {
 		delete_post_thumbnail( $id );
+		delete_post_meta( $id, MEMORIA_META . 'foto_focus' );
 	}
+	$focus = memoria_focus_sanitize( wp_unslash( $_POST['foto_focus'] ?? '' ) );
 	if ( ! empty( $_FILES['foto']['name'] ) && empty( $_FILES['foto']['error'] ) && $_FILES['foto']['size'] < 12 * 1024 * 1024 ) {
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 		require_once ABSPATH . 'wp-admin/includes/media.php';
@@ -190,6 +192,11 @@ add_action( 'init', function () {
 			$att = media_handle_upload( 'foto', $id, array( 'post_title' => $nome ), array( 'test_form' => false ) );
 			if ( ! is_wp_error( $att ) ) {
 				set_post_thumbnail( $id, $att );
+				if ( $focus ) {
+					update_post_meta( $id, MEMORIA_META . 'foto_focus', $focus );
+				} else {
+					delete_post_meta( $id, MEMORIA_META . 'foto_focus' );
+				}
 			}
 		}
 	}
@@ -270,6 +277,10 @@ function memoria_q_css() {
 .memoria-q legend{font-weight:700;padding:0 6px;color:var(--qa)}
 .memoria-q select{width:100%;font-family:inherit;font-size:18px;padding:12px 10px;border:1px solid oklch(85% 0.015 60);border-radius:10px;background:oklch(99% 0.003 60);color:inherit}
 .memoria-q details.more{margin-top:16px}
+.memoria-q .vprev{display:flex;gap:14px;align-items:center;justify-content:center;margin-top:12px}
+.memoria-q .vprev[hidden]{display:none}
+.memoria-q .vbox{position:relative;width:96px;height:120px;overflow:hidden;border-radius:6px;background:oklch(92% 0.01 290);flex:none;box-shadow:0 2px 8px oklch(30% 0.05 290 / .2)}
+.memoria-q .vmsg{font-size:15px;text-align:left;color:oklch(35% 0.03 290)}
 .memoria-q details.more summary{cursor:pointer;font-weight:600;color:var(--qa);padding:6px 0}
 .memoria-q .foto{padding:14px;border:2px dashed oklch(80% 0.02 60);border-radius:12px;text-align:center;background:oklch(97% 0.008 60)}
 .memoria-q .foto input{max-width:100%}
@@ -352,7 +363,7 @@ add_shortcode( 'necrologio_rapido', function () {
 <input type="hidden" name="memoria_quick" value="1"><input type="hidden" name="k" value="' . $k . '"><input type="hidden" name="memoria_edit" value="' . (int) $edit . '">
 <p class="memoria-hp" aria-hidden="true"><input type="text" name="memoria_hp" tabindex="-1" autocomplete="off"></p>
 <label for="nq_nome">Nome e cognome *</label><input type="text" id="nq_nome" name="nome" required autocomplete="off" autocapitalize="words" value="' . $e( 'nome' ) . '">
-<div class="foto"><label for="nq_foto" style="margin-top:0">Foto</label><small>' . ( $v['foto'] ? 'C\'è già una foto: scegline una nuova solo per sostituirla' : 'Scatta o scegli dalla galleria (facoltativa)' ) . '</small><input type="file" id="nq_foto" name="foto" accept="image/*" style="margin-top:10px">' . ( $v['foto'] ? '<label class="cons" style="justify-content:center;margin-top:10px"><input type="checkbox" name="togli_foto" value="1"><span>Togli la foto</span></label>' : '' ) . '</div>
+<div class="foto"><label for="nq_foto" style="margin-top:0">Foto</label><small>' . ( $v['foto'] ? 'C\'è già una foto: scegline una nuova solo per sostituirla' : 'Scatta o scegli dalla galleria (facoltativa)' ) . '</small><input type="file" id="nq_foto" name="foto" accept="image/*" style="margin-top:10px"><input type="hidden" name="foto_focus" id="nq_focus" value=""><div class="vprev" id="nq_vprev" hidden><div class="vbox"><img alt=""></div><span class="vmsg"></span></div>' . ( $v['foto'] ? '<label class="cons" style="justify-content:center;margin-top:10px"><input type="checkbox" name="togli_foto" value="1"><span>Togli la foto</span></label>' : '' ) . '</div>
 <div class="row"><div><label for="nq_nascita">Nato/a il</label><input type="date" id="nq_nascita" name="nascita" value="' . $e( 'nascita' ) . '"></div><div><label for="nq_morte">Mancato/a il</label><input type="date" id="nq_morte" name="morte" value="' . $e( 'morte' ) . '"></div></div>
 <label for="nq_luogo">Comune</label><input type="text" id="nq_luogo" name="luogo" value="' . $e( 'luogo' ) . '">
 <fieldset><legend>Funerale</legend>
@@ -371,6 +382,7 @@ add_shortcode( 'necrologio_rapido', function () {
 	}
 	$out .= '<button type="submit">' . ( $edit ? 'Salva le modifiche' : 'Pubblica' ) . '</button></form>';
 	$out .= '<script src="' . esc_url( MEMORIA_URL . 'assets/rapido-check.js?v=' . MEMORIA_VERSION ) . '" defer></script>';
+	$out .= '<script src="' . esc_url( MEMORIA_URL . 'assets/volto.js?v=' . MEMORIA_VERSION ) . '" defer></script><script src="' . esc_url( MEMORIA_URL . 'assets/rapido-volto.js?v=' . MEMORIA_VERSION ) . '" defer></script>';
 
 	if ( $edit ) {
 		$out .= '<h2>Da stampare</h2>' . memoria_q_print_buttons( $edit );

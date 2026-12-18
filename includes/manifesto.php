@@ -243,6 +243,27 @@ function memoria_ajax_manifesto_save() {
 	wp_send_json_success();
 }
 add_action( 'wp_ajax_memoria_manifesto_save', 'memoria_ajax_manifesto_save' );
+
+// Volto nella foto, trovato nel browser o spostato a mano nel manifesto.
+function memoria_ajax_foto_focus() {
+	$id = absint( $_POST['id'] ?? 0 );
+	if ( ! $id || MEMORIA_CPT !== get_post_type( $id ) ) {
+		wp_send_json_error( null, 404 );
+	}
+	$ok = ( is_user_logged_in() && current_user_can( 'edit_post', $id ) && check_ajax_referer( 'memoria_stampa_' . $id, 'nonce', false ) ) || memoria_q_ok();
+	if ( ! $ok ) {
+		wp_send_json_error( null, 403 );
+	}
+	$f = memoria_focus_sanitize( wp_unslash( $_POST['focus'] ?? '' ) );
+	if ( ! $f ) {
+		wp_send_json_error( null, 400 );
+	}
+	update_post_meta( $id, MEMORIA_META . 'foto_focus', $f );
+	memoria_purge_post( $id );
+	wp_send_json_success();
+}
+add_action( 'wp_ajax_memoria_foto_focus', 'memoria_ajax_foto_focus' );
+add_action( 'wp_ajax_nopriv_memoria_foto_focus', 'memoria_ajax_foto_focus' );
 add_action( 'wp_ajax_nopriv_memoria_manifesto_save', 'memoria_ajax_manifesto_save' );
 
 function memoria_manifesto_page( $id ) {
@@ -273,6 +294,7 @@ function memoria_manifesto_page( $id ) {
 		'file'     => sanitize_title( get_the_title( $id ) ),
 		'fdate'    => (string) get_post_meta( $id, MEMORIA_META . 'raw_fdata', true ),
 		'mdate'    => (string) get_post_meta( $id, MEMORIA_META . 'raw_morte', true ),
+		'focus'    => memoria_focus( $id ),
 	);
 	$brand = trim( (string) memoria_opt( 'man_brand' ) );
 	$brand = '' !== $brand ? $brand : memoria_agency();
@@ -328,7 +350,7 @@ echo $sel( 'o-sym', 'Simbolo', array( 'nessuno' => 'nessuno', 'croce' => 'croce'
 <svg class="wm" viewBox="-60 -60 120 120" aria-hidden="true"><g fill="oklch(35% 0.105 288)" fill-opacity=".06" transform="scale(2.6)"><?php echo $flower; // phpcs:ignore ?></g></svg>
 <div class="inner" id="inner">
 <div class="cola">
-<?php if ( $photo ) : ?><div class="phw" id="phw"><img class="ph" id="ph" src="<?php echo esc_url( $photo ); ?>" alt="" crossorigin="anonymous"></div><?php endif; ?>
+<?php if ( $photo ) : ?><div class="phw" id="phw"><div class="phc" id="phc" title="Trascina per spostare la foto"><img class="ph" id="ph" src="<?php echo esc_url( $photo ); ?>" alt="" crossorigin="anonymous"></div></div><?php endif; ?>
 <div class="brand"><?php if ( $logo ) : ?><img src="<?php echo esc_url( $logo ); ?>" alt="" crossorigin="anonymous"><?php endif; ?><div><b><?php echo esc_html( $brand ); ?></b><?php if ( $bsub ) : ?><small><?php echo esc_html( $bsub ); ?></small><?php endif; ?></div></div>
 </div>
 <div class="colb" id="colb">
@@ -359,6 +381,7 @@ echo $ce( 'close', 'Frase finale' ); // phpcs:ignore
 </div></div></div>
 <script src="<?php echo esc_url( MEMORIA_URL . 'assets/qrcode.js?v=2.0.4' ); ?>"></script>
 <script src="<?php echo esc_url( MEMORIA_URL . 'assets/html-to-image.js?v=1.11.13' ); ?>"></script>
+<script src="<?php echo esc_url( MEMORIA_URL . 'assets/volto.js?v=' . MEMORIA_VERSION ); ?>"></script>
 <script>window.memoriaMan=<?php echo wp_json_encode( $cfg, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ); ?>;window.memoriaCross=<?php echo wp_json_encode( $cross ); ?>;window.memoriaSprig=<?php echo wp_json_encode( memoria_sprig( true ) ); ?>;</script>
 <script src="<?php echo esc_url( MEMORIA_URL . 'assets/manifesto.js?v=' . MEMORIA_VERSION ); ?>"></script>
 </body></html>
@@ -403,7 +426,8 @@ html,body{overflow-x:hidden}
 .s-classico .sym.rametto{width:calc(16mm * var(--k))}
 .s-classico .b-kick{order:2;font-size:calc(13pt * var(--k) * var(--fs));letter-spacing:.06em;color:var(--m-muted);margin:calc(2mm * var(--k)) 0 calc(5mm * var(--k))}
 .s-classico .phw{order:3;flex:none;margin-bottom:calc(5mm * var(--k))}
-.s-classico .ph{display:block;width:calc(44mm * var(--k));height:calc(55mm * var(--k));object-fit:cover;border:calc(.3mm * var(--k)) solid var(--m-rule);padding:calc(2mm * var(--k));background:oklch(100% 0 0)}
+.s-classico .phw{border:calc(.3mm * var(--k)) solid var(--m-rule);padding:calc(2mm * var(--k));background:oklch(100% 0 0)}
+.s-classico .phc{width:calc(44mm * var(--k));height:calc(55mm * var(--k))}
 .s-classico .b-name{order:4;font-family:var(--m-fh);font-weight:var(--m-fh-w);font-size:calc(40pt * var(--k) * var(--ns));line-height:1.05;margin:0 0 calc(1.5mm * var(--k));white-space:nowrap;max-width:100%}
 .s-classico .b-sub{order:5;font-family:var(--m-fh);font-size:calc(17pt * var(--k) * var(--fs));margin:0 0 calc(1.5mm * var(--k))}
 .s-classico .b-age{order:6;font-size:calc(13pt * var(--k));color:var(--m-muted);margin:0 0 calc(7mm * var(--k))}
@@ -434,7 +458,9 @@ html,body{overflow-x:hidden}
 .s-lilla .sym.rametto svg{width:calc(44 * var(--u))}
 .s-lilla .phw{width:calc(296 * var(--u));height:calc(380 * var(--u));padding:calc(11 * var(--u));background:oklch(99% 0.004 292);position:relative;flex:none;box-shadow:0 calc(18 * var(--u)) calc(40 * var(--u)) calc(-18 * var(--u)) oklch(30% 0.08 288 / .55),0 calc(2 * var(--u)) calc(6 * var(--u)) oklch(30% 0.06 288 / .18)}
 .s-lilla .phw::after{content:"";position:absolute;inset:calc(5 * var(--u));border:1px solid var(--filo);pointer-events:none}
-.s-lilla .ph{width:100%;height:100%;object-fit:cover;object-position:50% 25%;display:block}
+.phc{position:relative;overflow:hidden;width:100%;height:100%;touch-action:none;cursor:grab}
+.phc .ph{position:absolute;display:block}
+body.exp .phc{cursor:default}
 .s-lilla.bw .ph{filter:grayscale(1)}
 .s-lilla .brand{display:flex;align-items:center;gap:calc(14 * var(--u));margin-top:calc(30 * var(--u))}
 .s-lilla .brand img{width:calc(58 * var(--u));height:calc(58 * var(--u));border-radius:calc(12 * var(--u));display:block;box-shadow:0 calc(4 * var(--u)) calc(10 * var(--u)) calc(-4 * var(--u)) oklch(30% 0.08 288 / .45)}
@@ -487,7 +513,7 @@ html,body{overflow-x:hidden}
 /* ===== Storia 9:16: date e orari in grande ===== */
 .s-lilla.f-story .paper{grid-template-rows:1fr calc(104 * var(--u))}
 .s-lilla.f-story .wm,.s-lilla.f-story .orn,.s-lilla.f-story .rows{display:none}
-.s-lilla.f-story .inner{display:grid;grid-template-columns:calc(118 * var(--u)) 1fr;column-gap:calc(18 * var(--u));align-content:center;padding:calc(20 * var(--u)) calc(24 * var(--u));overflow:hidden}
+.s-lilla.f-story .inner{display:grid;grid-template-rows:none;grid-template-columns:calc(118 * var(--u)) 1fr;column-gap:calc(18 * var(--u));align-content:center;padding:calc(20 * var(--u)) calc(24 * var(--u));overflow:hidden}
 .s-lilla.f-story .cola,.s-lilla.f-story .colb{display:contents}
 .s-lilla.f-story .brand{grid-column:1/-1;grid-row:1;justify-self:center;margin:0 0 calc(18 * var(--u) * var(--fs));gap:calc(10 * var(--u))}
 .s-lilla.f-story .brand img{width:calc(34 * var(--u));height:calc(34 * var(--u));border-radius:calc(8 * var(--u))}

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.0
+- Foto centrata sul volto: il volto viene trovato nel browser (face-api, modello Tiny Face Detector, MIT; la foto non esce dal sito) già nel modulo rapido, con anteprima dell'inquadratura. Manifesti, immagini e storie ingrandiscono e centrano il volto qualunque sia la foto; nella scheda del sito e nei santini la foto è spostata sul volto.
+- Per le foto già caricate il volto viene cercato la prima volta che si apre il manifesto.
+- Nel manifesto la foto si può trascinare per correggere l'inquadratura (salvata per tutte le stampe).
+- Storia 9:16: corretto lo spazio vuoto tra foto e nome.
+
 ## 1.6.0
 - Storia 9:16 ridisegnata: ogni momento (camera ardente, rosario, funerale) è una scheda con il giorno in un riquadro (SAB 19 DIC) e l'orario in grande; il luogo sotto. Date e orari vengono letti dalle righe del programma; se c'è solo il giorno della settimana, la data viene ricavata da quella del funerale.
 - Storia senza foto: nome centrato.

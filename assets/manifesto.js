@@ -8,6 +8,17 @@
 	var texts = (saved.texts && !Array.isArray(saved.texts)) ? saved.texts : {};
 	var blocks = C.blocks;
 	var dirty = false, timer = null;
+	var focus = window.memoriaParseFocus ? window.memoriaParseFocus(C.focus) : null;
+	function frame() { var im = $('ph'); if (im && window.memoriaFrame) window.memoriaFrame(im, focus); }
+	function saveFocus() {
+		if (!focus) return;
+		var b = new URLSearchParams();
+		b.append('action', 'memoria_foto_focus'); b.append('id', C.id);
+		b.append('focus', focus.x + ',' + focus.y + (focus.h ? ',' + focus.h : ''));
+		if (C.nonce) b.append('nonce', C.nonce);
+		if (C.k) b.append('k', C.k);
+		fetch(C.ajax, { method: 'POST', body: b, credentials: 'same-origin' }).catch(function () {});
+	}
 
 	function def(k) { return ((C.defaults[o.g] || {})[o.tipo] || {})[k] || ''; }
 	function val(k) { var t = texts[o.tipo]; return t && typeof t[k] === 'string' ? t[k] : def(k); }
@@ -138,6 +149,7 @@
 		var ph = $('phw');
 		if (ph) ph.classList.toggle('hide', !o.foto);
 		sheet.classList.toggle('nofoto', !ph || !o.foto);
+		frame();
 		$('qrbox').classList.toggle('hide', !o.qr && o.fmt !== 'story');
 		blocks.forEach(function (k) { var e = el(k); if (e) e.textContent = val(k); });
 		$('print').classList.toggle('hide', o.fmt === 'story');
@@ -239,5 +251,29 @@
 
 	if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
 	var img = $('ph'); if (img && !img.complete) img.addEventListener('load', render);
+
+	// Volto: se la foto non è ancora stata inquadrata, lo cerca adesso e salva il risultato.
+	if (img && !focus && window.memoriaVolto) {
+		window.memoriaVolto(C.photo).then(function (f) { if (f && !focus) { focus = f; frame(); saveFocus(); } });
+	}
+	// Trascinando la foto si sposta l'inquadratura.
+	var phc = $('phc');
+	if (phc && img) {
+		var drag = null;
+		phc.addEventListener('pointerdown', function (e) {
+			if (!focus) focus = { x: 50, y: 30, h: 0 };
+			var r = img.getBoundingClientRect();
+			drag = { x: e.clientX, y: e.clientY, fx: focus.x, fy: focus.y, w: r.width, h: r.height };
+			phc.setPointerCapture(e.pointerId); phc.style.cursor = 'grabbing'; e.preventDefault();
+		});
+		phc.addEventListener('pointermove', function (e) {
+			if (!drag) return;
+			focus.x = Math.round(Math.min(100, Math.max(0, drag.fx - (e.clientX - drag.x) / drag.w * 100)) * 10) / 10;
+			focus.y = Math.round(Math.min(100, Math.max(0, drag.fy - (e.clientY - drag.y) / drag.h * 100)) * 10) / 10;
+			frame();
+		});
+		var end = function () { if (!drag) return; drag = null; phc.style.cursor = ''; saveFocus(); setStatus('Foto spostata'); };
+		phc.addEventListener('pointerup', end); phc.addEventListener('pointercancel', end);
+	}
 	render();
 })();
