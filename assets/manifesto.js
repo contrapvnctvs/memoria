@@ -213,7 +213,10 @@
 			fit(); scale();
 			btn.disabled = false; btn.textContent = lab;
 		};
-		htmlToImage.toBlob(sheet, { pixelRatio: ratio, cacheBust: false, backgroundColor: '#ffffff', style: { boxShadow: 'none' } })
+		var opts = { pixelRatio: ratio, cacheBust: false, backgroundColor: '#ffffff', style: { boxShadow: 'none' } };
+		// Safari (iPhone) a volte disegna la prima volta senza foto e senza caratteri: si fa un giro a vuoto prima.
+		var safari = /^((?!chrome|crios|android).)*safari/i.test(navigator.userAgent);
+		(safari ? htmlToImage.toBlob(sheet, opts).then(function () { return htmlToImage.toBlob(sheet, opts); }) : htmlToImage.toBlob(sheet, opts))
 			.then(function (blob) {
 				done();
 				var name = 'necrologio-' + (C.file || C.id) + (o.fmt === 'story' ? '-storia' : '') + '.png';

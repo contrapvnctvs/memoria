@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.7.7
+- Immagine per WhatsApp su iPhone (Safari): doppio passaggio per evitare immagini senza foto o con caratteri sbagliati.
+
 ## 1.7.6
 - Nomi lunghi: se su una riga il nome scenderebbe sotto l'85% della dimensione normale, va su due righe bilanciate invece di rimpicciolirsi (storia: fino a tre righe).
 
