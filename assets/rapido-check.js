@@ -7,7 +7,7 @@
 	var isEdit = (form.querySelector('[name="memoria_edit"]') || {}).value > 0;
 	var MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
 	var GIORNI = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'];
-	var LABEL = { nome: 'Nome', luogo: 'Comune', f_luogo: 'Luogo del funerale', cam_luogo: 'Camera ardente: luogo', cam_orari: 'Camera ardente: orari', ros_luogo: 'Rosario: luogo', dopo_luogo: 'Dove (dopo il funerale)', testo: 'Testo' };
+	var LABEL = { nome: 'Nome', cognome: 'Cognome', luogo: 'Comune', f_luogo: 'Luogo del funerale', cam_luogo: 'Camera ardente: luogo', cam_orari: 'Camera ardente: orari', ros_luogo: 'Rosario: luogo', dopo_luogo: 'Dove (dopo il funerale)', testo: 'Testo' };
 	var MINUSCOLE = /^(di|de|del|della|dei|degli|delle|da|dal|dalla|e|ed|in|a|al|alla|ai|agli|alle|con|per|su|tra|fra|ved\.?|vedova|nata|nato)$/i;
 
 	function f(n) { return form.querySelector('[name="' + n + '"]'); }
@@ -92,7 +92,7 @@
 			if (to !== e.value && to.trim() !== e.value.trim()) fixes.push({ n: n, from: e.value, to: to });
 			else if (to !== e.value) e.value = to; // solo spazi in fondo: si sistema da solo
 		}
-		propose('nome', nome);
+		propose('nome', nome); propose('cognome', nome);
 		propose('luogo', function (s) { return spazi(s).split(' ').map(function (w, i) { return i && MINUSCOLE.test(w) ? w.toLowerCase() : capWord(w); }).join(' '); });
 		['f_luogo', 'dopo_luogo', 'cam_luogo', 'ros_luogo'].forEach(function (n) { propose(n, function (s) { return luogo(accenti(spazi(s))); }); });
 		propose('cam_orari', function (s) { return orari(spazi(s)).replace(/\s*-\s*/g, '-'); });
@@ -147,7 +147,7 @@
 		var v = function (k) { return Object.prototype.hasOwnProperty.call(over, k) ? over[k] : (f(k) ? f(k).value : ''); };
 		var r = [];
 		var n = parseYmd(v('nascita')), m = parseYmd(v('morte')), fd = parseYmd(v('f_data'));
-		r.push('<b>' + esc(v('nome')) + '</b>' + (n && m ? ', di anni ' + (m.getFullYear() - n.getFullYear() - ((m.getMonth() < n.getMonth() || (m.getMonth() === n.getMonth() && m.getDate() < n.getDate())) ? 1 : 0)) : ''));
+		r.push('<b>' + esc((v('cognome') + ' ' + v('nome')).trim()) + '</b>' + (n && m ? ', di anni ' + (m.getFullYear() - n.getFullYear() - ((m.getMonth() < n.getMonth() || (m.getMonth() === n.getMonth() && m.getDate() < n.getDate())) ? 1 : 0)) : ''));
 		if (m) r.push('Mancato/a ' + fmt(m) + (v('luogo') ? ', ' + esc(v('luogo')) : ''));
 		var cd = parseYmd(v('cam_data')), rd = parseYmd(v('ros_data'));
 		if (v('cam_luogo') || cd) r.push('Camera ardente: ' + (cd ? fmt(cd) : '') + (v('cam_orari') ? ', ' + esc(v('cam_orari')) : '') + (v('cam_luogo') ? ', ' + esc(v('cam_luogo')) : ''));
@@ -221,5 +221,5 @@
 		});
 	});
 	// il correttore del telefono aiuta sui testi
-	['testo', 'cam_luogo', 'ros_luogo', 'f_luogo', 'dopo_luogo', 'luogo', 'nome'].forEach(function (n) { var e = f(n); if (e) { e.setAttribute('spellcheck', 'true'); e.setAttribute('lang', 'it'); } });
+	['testo', 'cam_luogo', 'ros_luogo', 'f_luogo', 'dopo_luogo', 'luogo', 'nome', 'cognome'].forEach(function (n) { var e = f(n); if (e) { e.setAttribute('spellcheck', 'true'); e.setAttribute('lang', 'it'); } });
 })();

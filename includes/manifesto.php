@@ -61,18 +61,30 @@ function memoria_manifesto_funeral( $id ) {
 	return $f ? 'I funerali avranno luogo ' . mb_strtolower( mb_substr( $f, 0, 1 ) ) . mb_substr( $f, 1 ) . '.' : '';
 }
 
-/** "Giovanni Bertolino" → "Bertolino Giovanni" (come si usa sui manifesti); "Anna De Luca" → "De Luca Anna". */
-function memoria_surname_first( $t ) {
+/** Divide "Anna De Luca" in [ "Anna", "De Luca" ]: serve solo per i necrologi scritti prima dei campi separati. */
+function memoria_split_name( $t ) {
 	$w = preg_split( '/\s+/u', trim( $t ) );
 	if ( count( $w ) < 2 ) {
-		return trim( $t );
+		return array( trim( $t ), '' );
 	}
 	$part = array( 'de', 'di', 'da', 'del', 'della', 'dei', 'delle', 'degli', 'dal', 'dalla', 'lo', 'la', 'li', 'le', 'van', 'von', 'mc', 'san' );
 	$i    = count( $w ) - 1;
 	while ( $i > 1 && in_array( mb_strtolower( rtrim( $w[ $i - 1 ], "'" ) ), $part, true ) ) {
 		$i--;
 	}
-	return implode( ' ', array_slice( $w, $i ) ) . ' ' . implode( ' ', array_slice( $w, 0, $i ) );
+	return array( implode( ' ', array_slice( $w, 0, $i ) ), implode( ' ', array_slice( $w, $i ) ) );
+}
+
+/** "Giovanni Bertolino" → "Bertolino Giovanni" (come si usa sui manifesti). */
+function memoria_surname_first( $t ) {
+	list( $n, $c ) = memoria_split_name( $t );
+	return trim( $c . ' ' . $n );
+}
+
+/** Nome per il manifesto: cognome e nome dai campi separati, se ci sono. */
+function memoria_manifesto_name( $id ) {
+	$c = (string) get_post_meta( $id, MEMORIA_META . 'raw_cognome', true );
+	return $c ? trim( $c . ' ' . get_post_meta( $id, MEMORIA_META . 'raw_nomep', true ) ) : memoria_surname_first( get_the_title( $id ) );
 }
 
 /** "Tempio Crematorio Socrem" → "al Tempio Crematorio Socrem"; "Cappella…" → "alla cappella…"; altrimenti "presso …". */
@@ -143,7 +155,7 @@ function memoria_manifesto_blocks() {
 
 /** Testi predefiniti per ogni tipo e genere (m, f, n). */
 function memoria_manifesto_defaults( $id ) {
-	$name  = memoria_surname_first( get_the_title( $id ) );
+	$name  = memoria_manifesto_name( $id );
 	$age   = memoria_age( $id );
 	$years = memoria_print_years( $id );
 	if ( $age > 112 ) { // data di nascita sbagliata: meglio niente che "di anni 139"

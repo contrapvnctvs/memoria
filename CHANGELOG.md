@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.8.1
+- Modulo rapido: Nome e Cognome in due campi. Il manifesto mette il cognome prima senza indovinare (De Luca, Dell'Acqua, secondi nomi). I necrologi già pubblicati vengono divisi in automatico quando si riaprono per modificarli.
+
 ## 1.8.0
 - Modulo rapido: camera ardente (luogo, giorno, orari) e rosario (giorno, ora, luogo o "nello stesso luogo del funerale") in campi separati; righe del manifesto composte da sole.
 - Suggerimenti dei luoghi su tutti i campi "luogo": quelli già usati più una lista di indirizzi verificati (Impostazioni → Luoghi da suggerire).

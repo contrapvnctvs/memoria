@@ -114,8 +114,10 @@ add_action( 'init', function () {
 		wp_safe_redirect( add_query_arg( 'err', 'limite', $back ) );
 		exit;
 	}
-	$nome = sanitize_text_field( wp_unslash( $_POST['nome'] ?? '' ) );
-	if ( '' === $nome || ( ! $edit && empty( $_POST['consenso'] ) ) ) {
+	$nomep   = trim( sanitize_text_field( wp_unslash( $_POST['nome'] ?? '' ) ) );
+	$cognome = trim( sanitize_text_field( wp_unslash( $_POST['cognome'] ?? '' ) ) );
+	$nome    = trim( $nomep . ' ' . $cognome );
+	if ( '' === $nomep || '' === $cognome || ( ! $edit && empty( $_POST['consenso'] ) ) ) {
 		wp_safe_redirect( add_query_arg( array_filter( array( 'err' => 'dati', 'edit' => $edit ?: null ) ), $back ) );
 		exit;
 	}
@@ -187,6 +189,8 @@ add_action( 'init', function () {
 	update_post_meta( $id, MEMORIA_META . 'raw_fora', $f_ora );
 	update_post_meta( $id, MEMORIA_META . 'raw_fluogo', $f_luogo );
 	update_post_meta( $id, MEMORIA_META . 'famiglia', $fam );
+	update_post_meta( $id, MEMORIA_META . 'raw_nomep', $nomep );
+	update_post_meta( $id, MEMORIA_META . 'raw_cognome', $cognome );
 	foreach ( array( 'cluogo' => $cam['luogo'], 'cdata' => $cam['data'], 'corari' => $cam['orari'], 'rdata' => $ros['data'], 'rora' => $ros['ora'], 'rluogo' => $ros['luogo'], 'rstesso' => $ros['stesso'] ) as $k => $val ) {
 		update_post_meta( $id, MEMORIA_META . 'raw_' . $k, $val );
 	}
@@ -315,7 +319,8 @@ function memoria_q_values( $id ) {
 	$raw = $g( 'raw_fdata' ) || $g( 'raw_fora' ) || $g( 'raw_fluogo' );
 	$txt = trim( wp_strip_all_tags( str_replace( array( '</p>', '<br />', '<br>' ), array( "\n\n", "\n", "\n" ), (string) get_post_field( 'post_content', $id ) ) ) );
 	return array(
-		'nome'     => get_the_title( $id ),
+		'nome'     => $g( 'raw_cognome' ) ? $g( 'raw_nomep' ) : memoria_split_name( get_the_title( $id ) )[0],
+		'cognome'  => $g( 'raw_cognome' ) ?: memoria_split_name( get_the_title( $id ) )[1],
 		'nascita'  => $g( 'raw_nascita' ) ?: memoria_parse_it_date( memoria_meta( $id, 'nascita' ) ),
 		'morte'    => $g( 'raw_morte' ) ?: memoria_parse_it_date( memoria_meta( $id, 'morte' ) ),
 		'luogo'    => memoria_meta( $id, 'luogo' ),
@@ -429,7 +434,7 @@ add_shortcode( 'necrologio_rapido', function () {
 	if ( $edit && MEMORIA_CPT !== get_post_type( $edit ) ) {
 		$edit = 0;
 	}
-	$v = $edit ? memoria_q_values( $edit ) : array( 'nome' => '', 'nascita' => '', 'morte' => current_time( 'Y-m-d' ), 'luogo' => memoria_opt( 'q_place' ), 'f_data' => '', 'f_ora' => '', 'f_luogo' => '', 'testo' => '', 'famiglia' => '', 'cam_luogo' => '', 'cam_data' => '', 'cam_orari' => '', 'ros_data' => '', 'ros_ora' => '', 'ros_luogo' => '', 'ros_stesso' => '', 'dopo' => '', 'dopo_l' => '', 'foto' => false );
+	$v = $edit ? memoria_q_values( $edit ) : array( 'nome' => '', 'cognome' => '', 'nascita' => '', 'morte' => current_time( 'Y-m-d' ), 'luogo' => memoria_opt( 'q_place' ), 'f_data' => '', 'f_ora' => '', 'f_luogo' => '', 'testo' => '', 'famiglia' => '', 'cam_luogo' => '', 'cam_data' => '', 'cam_orari' => '', 'ros_data' => '', 'ros_ora' => '', 'ros_luogo' => '', 'ros_stesso' => '', 'dopo' => '', 'dopo_l' => '', 'foto' => false );
 	$e = function ( $k ) use ( $v ) {
 		return esc_attr( $v[ $k ] );
 	};
@@ -438,7 +443,7 @@ add_shortcode( 'necrologio_rapido', function () {
 	$out .= '<form method="post" enctype="multipart/form-data" action="' . esc_url( add_query_arg( 'k', $k, get_permalink() ) ) . '">
 <input type="hidden" name="memoria_quick" value="1"><input type="hidden" name="k" value="' . $k . '"><input type="hidden" name="memoria_edit" value="' . (int) $edit . '">
 <p class="memoria-hp" aria-hidden="true"><input type="text" name="memoria_hp" tabindex="-1" autocomplete="off"></p>
-<label for="nq_nome">Nome e cognome *</label><input type="text" id="nq_nome" name="nome" required autocomplete="off" autocapitalize="words" value="' . $e( 'nome' ) . '">
+<div class="row"><div><label for="nq_nome">Nome *<small>Anche il secondo nome</small></label><input type="text" id="nq_nome" name="nome" required autocomplete="off" autocapitalize="words" value="' . $e( 'nome' ) . '"></div><div><label for="nq_cognome">Cognome *<small>Es. De Luca, Dell\'Acqua</small></label><input type="text" id="nq_cognome" name="cognome" required autocomplete="off" autocapitalize="words" value="' . $e( 'cognome' ) . '"></div></div>
 <div class="foto"><label for="nq_foto" style="margin-top:0">Foto</label><small>' . ( $v['foto'] ? 'C\'è già una foto: scegline una nuova solo per sostituirla' : 'Scatta o scegli dalla galleria (facoltativa)' ) . '</small><input type="file" id="nq_foto" name="foto" accept="image/*" style="margin-top:10px"><input type="hidden" name="foto_focus" id="nq_focus" value=""><div class="vprev" id="nq_vprev" hidden><div class="vbox"><img alt=""></div><span class="vmsg"></span></div>' . ( $v['foto'] ? '<label class="cons" style="justify-content:center;margin-top:10px"><input type="checkbox" name="togli_foto" value="1"><span>Togli la foto</span></label>' : '' ) . '</div>
 <div class="row"><div><label for="nq_nascita">Nato/a il</label><input type="date" id="nq_nascita" name="nascita" value="' . $e( 'nascita' ) . '"></div><div><label for="nq_morte">Mancato/a il</label><input type="date" id="nq_morte" name="morte" value="' . $e( 'morte' ) . '"></div></div>
 <label for="nq_luogo">Comune</label><input type="text" id="nq_luogo" name="luogo" value="' . $e( 'luogo' ) . '">
