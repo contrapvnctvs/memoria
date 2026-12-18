@@ -227,6 +227,7 @@ function memoria_schema() {
 					'q_text_nodate'=> array( 'type' => 'textarea', 'label' => 'Testo standard senza data', 'default' => "Ci ha lasciati {nome}.\n\nNe danno il triste annuncio i familiari." ),
 					'q_wa'         => array( 'type' => 'textarea', 'label' => 'Messaggio WhatsApp', 'default' => 'Necrologio di {nome}, con le informazioni sul funerale. Qui si può lasciare un messaggio di condoglianze: {link}' ),
 					'q_consent'    => array( 'type' => 'text', 'label' => 'Conferma del consenso', 'default' => 'La famiglia ha dato il consenso a pubblicare nome, foto e dati del funerale.' ),
+					'q_places'     => array( 'type' => 'textarea', 'label' => 'Luoghi da suggerire', 'default' => "Cimitero Monumentale, corso Novara 135, Torino\nTempio Crematorio Socrem, corso Novara 147/b, Torino\nTempio Crematorio di Mappano, via Argentera, Mappano\nCimitero Parco, via Bertani 80, Torino\nOspedale Molinette, corso Bramante 88, Torino", 'help' => 'Uno per riga, con l\'indirizzo. Nel modulo compaiono come suggerimenti insieme ai luoghi già usati.' ),
 					'q_help'       => array( 'type' => 'text', 'label' => 'Chi chiamare in caso di errore', 'default' => 'chiama l\'assistenza' ),
 				),
 			),

@@ -94,9 +94,31 @@ function memoria_manifesto_fun_row( $id ) {
 	$l = (string) get_post_meta( $id, MEMORIA_META . 'raw_fluogo', true );
 	if ( $d || $o || $l ) {
 		$a = trim( ( $d ? memoria_it_date( $d, 'l j F' ) : '' ) . ( $o ? ( $d ? ', ' : '' ) . 'ore ' . $o : '' ) );
+		$l = $l ? mb_strtoupper( mb_substr( $l, 0, 1 ) ) . mb_substr( $l, 1 ) : '';
 		return trim( $a . ( $a && $l ? "\n" : '' ) . $l );
 	}
 	return memoria_meta( $id, 'funerale' );
+}
+
+/** Righe di camera ardente e rosario dai campi separati del modulo (o dal testo libero dei necrologi più vecchi). */
+function memoria_manifesto_cam_row( $id ) {
+	$g = function ( $k ) use ( $id ) {
+		return (string) get_post_meta( $id, MEMORIA_META . $k, true );
+	};
+	if ( $g( 'raw_cluogo' ) || $g( 'raw_cdata' ) || $g( 'raw_corari' ) ) {
+		return memoria_cam_text( array( 'luogo' => $g( 'raw_cluogo' ), 'data' => $g( 'raw_cdata' ), 'orari' => $g( 'raw_corari' ) ) );
+	}
+	return memoria_meta( $id, 'camera' );
+}
+
+function memoria_manifesto_ros_row( $id ) {
+	$g = function ( $k ) use ( $id ) {
+		return (string) get_post_meta( $id, MEMORIA_META . $k, true );
+	};
+	if ( $g( 'raw_rdata' ) || $g( 'raw_rora' ) || $g( 'raw_rluogo' ) || $g( 'raw_rstesso' ) ) {
+		return memoria_ros_text( array( 'data' => $g( 'raw_rdata' ), 'ora' => $g( 'raw_rora' ), 'luogo' => $g( 'raw_rluogo' ), 'stesso' => (int) $g( 'raw_rstesso' ) ), $g( 'raw_fluogo' ) );
+	}
+	return memoria_meta( $id, 'rosario' );
 }
 
 /** Frase su cremazione o sepoltura, secondo il genere. */
@@ -124,6 +146,11 @@ function memoria_manifesto_defaults( $id ) {
 	$name  = memoria_surname_first( get_the_title( $id ) );
 	$age   = memoria_age( $id );
 	$years = memoria_print_years( $id );
+	if ( $age > 112 ) { // data di nascita sbagliata: meglio niente che "di anni 139"
+		$age   = 0;
+		$years = '';
+	}
+
 	$text  = trim( wp_strip_all_tags( str_replace( array( '</p>', '<br />', '<br>' ), array( "\n\n", "\n", "\n" ), (string) get_post_field( 'post_content', $id ) ) ) );
 	$text  = preg_replace( "/\n{3,}/", "\n\n", $text );
 	// Il nome sul manifesto c'è già in grande: togli il paragrafo che lo ripete ("… ci ha lasciati Nome.").
@@ -134,9 +161,9 @@ function memoria_manifesto_defaults( $id ) {
 	$text  = implode( "\n\n", $paras );
 	$rows  = array(
 		'l_cam' => memoria_t( 't_wake' ),
-		'cam'   => memoria_meta( $id, 'camera' ),
+		'cam'   => memoria_manifesto_cam_row( $id ),
 		'l_ros' => memoria_t( 't_rosary' ),
-		'ros'   => memoria_meta( $id, 'rosario' ),
+		'ros'   => memoria_manifesto_ros_row( $id ),
 		'l_fun' => memoria_t( 't_funeral' ),
 		'fun'   => memoria_manifesto_fun_row( $id ),
 	);
@@ -292,6 +319,7 @@ function memoria_manifesto_page( $id ) {
 		'tel'      => memoria_t( 'man_tel' ),
 		'telsub'   => memoria_t( 'man_tel_sub' ),
 		'file'     => sanitize_title( get_the_title( $id ) ),
+		'base'     => MEMORIA_URL,
 		'fdate'    => (string) get_post_meta( $id, MEMORIA_META . 'raw_fdata', true ),
 		'mdate'    => (string) get_post_meta( $id, MEMORIA_META . 'raw_morte', true ),
 		'focus'    => memoria_focus( $id ),
@@ -341,13 +369,13 @@ echo $sel( 'o-sym', 'Simbolo', array( 'nessuno' => 'nessuno', 'croce' => 'croce'
 <button type="button" id="reset" title="Rimette i testi proposti per questo tipo">Testi originali</button>
 <button type="button" id="save">Salva</button>
 <button type="button" class="pri" id="img">Immagine per WhatsApp</button>
-<button type="button" class="pri" id="print">Stampa o PDF</button>
+<button type="button" class="pri" id="print">PDF da stampare</button>
 <span class="st" id="st"></span>
 </div>
-<p class="hint" id="hint">Clicca su un testo per modificarlo: le dimensioni si adattano da sole. Le righe vuote non vengono stampate.</p>
+<p class="hint" id="hint">Clicca su un testo per modificarlo: le dimensioni si adattano da sole. Le righe vuote non vengono stampate. "PDF da stampare" crea il file alla misura giusta: si stampa al 100%, senza adattare.</p>
 <div class="stage" id="stage"><div class="sheet" id="sheet"><div class="paper" id="paper">
 <div class="frame"></div>
-<svg class="wm" viewBox="-60 -60 120 120" aria-hidden="true"><g fill="oklch(35% 0.105 288)" fill-opacity=".06" transform="scale(2.6)"><?php echo $flower; // phpcs:ignore ?></g></svg>
+<svg class="wm" viewBox="-60 -60 120 120" aria-hidden="true"><g style="fill:oklch(62% 0.09 285)" opacity=".08" transform="scale(2.6)"><?php echo $flower; // phpcs:ignore ?></g></svg>
 <div class="inner" id="inner">
 <div class="cola">
 <?php if ( $photo ) : ?><div class="phw" id="phw"><div class="phc" id="phc" title="Trascina per spostare la foto"><img class="ph" id="ph" src="<?php echo esc_url( $photo ); ?>" alt="" crossorigin="anonymous"></div></div><?php endif; ?>
@@ -415,7 +443,7 @@ html,body{overflow-x:hidden}
 .exp [contenteditable]:empty,.exp .row.off,.exp .rows.none{display:none!important}
 .s-lilla .agn,.s-lilla .agi,.s-classico .aga{display:none}
 .s-classico .agi{display:block}
-@media print{html,body{background:none;overflow:visible}.bar,.hint{display:none}.stage{transform:none!important;margin:0!important;height:auto!important}.sheet{box-shadow:none}[contenteditable]:empty,.row.off,.rows.none{display:none!important}}
+@media print{.s-lilla .paper{background:var(--carta)!important}.s-lilla .foot{background:none!important;color:var(--viola)!important}.s-lilla .tile{background:var(--viola)!important}html,body{background:none;overflow:visible}.bar,.hint{display:none}.stage{transform:none!important;margin:0!important;height:auto!important}.sheet{box-shadow:none}[contenteditable]:empty,.row.off,.rows.none{display:none!important}}
 
 /* ===== Stile classico: bianco, doppia cornice ===== */
 .s-classico .wm,.s-classico .orn,.s-classico .brand,.s-classico .tel{display:none}
@@ -486,12 +514,16 @@ body.exp .phc{cursor:default}
 .s-lilla .b-close{margin-top:calc(8 * var(--u) * var(--fs));font-style:italic;font-size:calc(17.5 * var(--u) * var(--fs));line-height:1.4;color:var(--viola2);white-space:pre-line}
 .s-lilla .foot{display:flex;align-items:center;justify-content:space-between;gap:calc(20 * var(--u));padding:0 calc(40 * var(--u)) 0 calc(64 * var(--u));background:linear-gradient(90deg,oklch(42% 0.1 288),oklch(36% 0.105 290));color:oklch(96% 0.015 292)}
 .s-lilla .ag{font:500 calc(13 * var(--u))/1.3 var(--m-fb);letter-spacing:.06em}
-.s-lilla .tel{font:600 calc(15 * var(--u))/1 var(--m-fb);letter-spacing:.08em;text-align:center}
+.s-lilla .tel{font:600 calc(15 * var(--u))/1 var(--m-fb);letter-spacing:.08em;text-align:center;white-space:nowrap}
+.s-lilla.L-v .ag{font-size:calc(12 * var(--u));max-width:calc(200 * var(--u))}
 .s-lilla .tel small{display:block;margin-top:calc(5 * var(--u));font-weight:400;font-size:calc(10.5 * var(--u));letter-spacing:.22em;text-transform:uppercase;opacity:.75}
 .s-lilla .qrbox{display:flex;align-items:center;gap:calc(12 * var(--u));text-align:right}
 .s-lilla .qrbox p{margin:0;max-width:calc(170 * var(--u));font:italic 400 calc(14 * var(--u))/1.25 var(--m-fh);color:oklch(90% 0.05 292)}
 .s-lilla .qrbox img{width:calc(62 * var(--u));height:calc(62 * var(--u));background:oklch(99% 0 0);padding:calc(4 * var(--u));border-radius:calc(4 * var(--u));image-rendering:pixelated;display:block}
 .s-lilla .qrbox .url{display:none}
+/* esportazione: niente ombre (Safari le disegna come bande scure), solo un filo netto */
+body.exp .s-lilla .phw{box-shadow:none;outline:1px solid oklch(70% 0.05 288 / .7)}
+body.exp .s-lilla .brand img{box-shadow:none}
 /* in stampa: piede chiaro, meno inchiostro */
 .s-lilla.mrg .foot{background:none;color:var(--viola);border-top:1px solid oklch(70% 0.05 288 / .6);margin:0 calc(40 * var(--u))}
 .s-lilla.mrg .foot{padding:0 calc(10 * var(--u)) 0 calc(24 * var(--u))}

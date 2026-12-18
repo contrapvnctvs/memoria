@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.8.0
+- Modulo rapido: camera ardente (luogo, giorno, orari) e rosario (giorno, ora, luogo o "nello stesso luogo del funerale") in campi separati; righe del manifesto composte da sole.
+- Suggerimenti dei luoghi su tutti i campi "luogo": quelli già usati più una lista di indirizzi verificati (Impostazioni → Luoghi da suggerire).
+- "PDF da stampare": file PDF alla misura esatta del foglio (A4 orizzontale ecc.), al posto della stampa del browser che su Safari ignorava l'orientamento e rovinava le sfumature.
+- Immagine per WhatsApp sempre verticale; niente ombre nelle esportazioni (Safari le disegnava come bande scure); fiore di sfondo più leggero.
+- Età oltre 112 anni non stampata (data di nascita sbagliata); luogo del funerale con iniziale maiuscola.
+- Controllo prima di pubblicare: date di camera ardente e rosario rispetto a morte e funerale, luoghi mancanti.
+
 ## 1.7.7
 - Immagine per WhatsApp su iPhone (Safari): doppio passaggio per evitare immagini senza foto o con caratteri sbagliati.
 

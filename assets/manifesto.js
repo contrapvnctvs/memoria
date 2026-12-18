@@ -187,50 +187,82 @@
 		blocks.forEach(function (k) { var e = el(k); if (e) e.textContent = val(k); });
 		$('print').classList.toggle('hide', o.fmt === 'story');
 		$('img').textContent = o.fmt === 'story' ? 'Scarica immagine' : 'Immagine per WhatsApp';
-		$('hint').textContent = o.fmt === 'story' ? 'Date e orari vengono presi dalle righe del programma: per cambiarli passa al formato A4 e modifica lì.' : 'Clicca su un testo per modificarlo: le dimensioni si adattano da sole. Le righe vuote non vengono stampate.';
+		$('hint').textContent = o.fmt === 'story' ? 'Date e orari vengono presi dalle righe del programma: per cambiarli passa al formato A4 e modifica lì.' : 'Clicca su un testo per modificarlo: le dimensioni si adattano da sole. Le righe vuote non vengono stampate. "PDF da stampare" crea il file alla misura giusta: si stampa al 100%, senza adattare.';
 		rows();
 		events();
 		fit();
 		scale();
 	}
 
-	// Immagine PNG: a tutta pagina, senza bordo bianco, a buona risoluzione.
-	function toImage() {
-		if (!window.htmlToImage) { alert('Immagine non disponibile in questo browser.'); return; }
-		var btn = $('img'); btn.disabled = true; var lab = btn.textContent; btn.textContent = 'Preparo…';
+	// Esportazione: immagine PNG (a tutta pagina) o PDF per la stampa (con il bordo bianco, misura esatta del foglio).
+	var jspdfReady = null;
+	function loadPdf() {
+		if (window.jspdf) return Promise.resolve(window.jspdf);
+		if (!jspdfReady) jspdfReady = new Promise(function (ok, ko) {
+			var sc = document.createElement('script'); sc.src = C.base + 'assets/vendor/jspdf.umd.min.js?v=2.5.2';
+			sc.onload = function () { ok(window.jspdf); }; sc.onerror = ko; document.head.appendChild(sc);
+		});
+		return jspdfReady;
+	}
+	function deliver(blob, name, type) {
+		var file = new File([blob], name, { type: type });
+		var touch = window.matchMedia && window.matchMedia('(pointer:coarse)').matches;
+		if (touch && navigator.canShare && navigator.canShare({ files: [file] })) {
+			return navigator.share({ files: [file] }).catch(function () {});
+		}
+		var a = document.createElement('a');
+		a.href = URL.createObjectURL(blob); a.download = name;
+		document.body.appendChild(a); a.click();
+		setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+	}
+	function exportAs(kind) {
+		if (!window.htmlToImage) { alert('Funzione non disponibile in questo browser.'); return; }
+		var btn = $(kind === 'pdf' ? 'print' : 'img'); btn.disabled = true; var lab = btn.textContent; btn.textContent = 'Preparo…';
 		if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+		// L'immagine per WhatsApp è sempre verticale: si legge meglio sul telefono.
+		var keepFmt = o.fmt, fo = C.formats[o.fmt] || C.formats.a4o;
+		if (kind === 'img' && o.fmt !== 'story' && fo[1] > fo[2]) { o.fmt = 'a4'; render(); }
+		var f = C.formats[o.fmt] || C.formats.a4o;
 		var hadMrg = sheet.classList.contains('mrg');
-		sheet.classList.remove('mrg');
+		if (kind === 'img') sheet.classList.remove('mrg');
 		document.body.classList.add('exp');
 		var prevT = stage.style.transform; stage.style.transform = 'none';
-		fit();
-		var target = o.fmt === 'story' ? 1080 : (sheet.offsetWidth > sheet.offsetHeight ? 2000 : 1414);
-		var ratio = target / sheet.offsetWidth;
+		fit(); frame();
+		var ratio;
+		if (kind === 'img') {
+			ratio = (o.fmt === 'story' ? 1080 : (sheet.offsetWidth > sheet.offsetHeight ? 2000 : 1414)) / sheet.offsetWidth;
+		} else {
+			// 250 dpi per A4 e A3, meno per i manifesti grandi (i telefoni non reggono immagini enormi)
+			var win = f[1] / 25.4, hin = f[2] / 25.4, dpi = Math.min(250, Math.sqrt(16e6 / (win * hin)));
+			ratio = (win * dpi) / sheet.offsetWidth;
+		}
 		var done = function () {
 			if (hadMrg) sheet.classList.add('mrg');
 			document.body.classList.remove('exp');
 			stage.style.transform = prevT;
-			fit(); scale();
+			if (o.fmt !== keepFmt) { o.fmt = keepFmt; render(); }
+			fit(); frame(); scale();
 			btn.disabled = false; btn.textContent = lab;
 		};
-		var opts = { pixelRatio: ratio, cacheBust: false, backgroundColor: '#ffffff', style: { boxShadow: 'none' } };
-		// Safari (iPhone) a volte disegna la prima volta senza foto e senza caratteri: si fa un giro a vuoto prima.
+		var opts = { pixelRatio: ratio, cacheBust: false, backgroundColor: '#ffffff', quality: 0.92, style: { boxShadow: 'none' } };
 		var safari = /^((?!chrome|crios|android).)*safari/i.test(navigator.userAgent);
-		(safari ? htmlToImage.toBlob(sheet, opts).then(function () { return htmlToImage.toBlob(sheet, opts); }) : htmlToImage.toBlob(sheet, opts))
-			.then(function (blob) {
-				done();
-				var name = 'necrologio-' + (C.file || C.id) + (o.fmt === 'story' ? '-storia' : '') + '.png';
-				var file = new File([blob], name, { type: 'image/png' });
-				var touch = window.matchMedia && window.matchMedia('(pointer:coarse)').matches;
-				if (touch && navigator.canShare && navigator.canShare({ files: [file] })) {
-					return navigator.share({ files: [file] }).catch(function () {});
-				}
-				var a = document.createElement('a');
-				a.href = URL.createObjectURL(blob); a.download = name;
-				document.body.appendChild(a); a.click();
-				setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+		var shot = kind === 'img' ? htmlToImage.toBlob : htmlToImage.toJpeg;
+		// Safari a volte disegna la prima volta senza foto e senza caratteri: si fa un giro a vuoto prima.
+		(safari ? shot(sheet, opts).then(function () { return shot(sheet, opts); }) : shot(sheet, opts))
+			.then(function (res) {
+				var base = 'necrologio-' + (C.file || C.id) + (o.fmt === 'story' ? '-storia' : '');
+				if (kind === 'img') base = base.replace(/-storia$/, '') + (o.fmt === 'story' ? '-storia' : '-whatsapp');
+				if (kind === 'img') { done(); return deliver(res, base + '.png', 'image/png'); }
+				return loadPdf().then(function (lib) {
+					var land = f[1] > f[2];
+					var doc = new lib.jsPDF({ orientation: land ? 'landscape' : 'portrait', unit: 'mm', format: [Math.min(f[1], f[2]), Math.max(f[1], f[2])], compress: true });
+					doc.addImage(res, 'JPEG', 0, 0, f[1], f[2], undefined, 'FAST');
+					var blob = doc.output('blob');
+					done();
+					return deliver(blob, base + '-' + o.fmt + '.pdf', 'application/pdf');
+				});
 			})
-			.catch(function (e) { done(); console.error(e); alert('Non sono riuscito a creare l\'immagine. Riprova.'); });
+			.catch(function (e) { done(); console.error(e); alert('Non sono riuscito a preparare il file. Riprova.'); });
 	}
 
 	// Comandi
@@ -261,12 +293,8 @@
 		render(); markDirty();
 	});
 	$('save').addEventListener('click', save);
-	$('img').addEventListener('click', function () { var go = toImage; dirty ? save().then(go) : go(); });
-	$('print').addEventListener('click', function () {
-		if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-		var go = function () { window.print(); };
-		dirty ? save().then(go) : go();
-	});
+	$('img').addEventListener('click', function () { var go = function () { exportAs('img'); }; dirty ? save().then(go) : go(); });
+	$('print').addEventListener('click', function () { var go = function () { exportAs('pdf'); }; dirty ? save().then(go) : go(); });
 	window.addEventListener('resize', scale);
 	window.addEventListener('beforeprint', function () { stage.style.transform = 'none'; stage.style.marginLeft = '0'; });
 	window.addEventListener('afterprint', scale);

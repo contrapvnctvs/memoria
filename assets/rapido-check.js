@@ -7,7 +7,7 @@
 	var isEdit = (form.querySelector('[name="memoria_edit"]') || {}).value > 0;
 	var MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
 	var GIORNI = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'];
-	var LABEL = { nome: 'Nome', luogo: 'Comune', f_luogo: 'Luogo del funerale', camera: 'Camera ardente', rosario: 'Rosario o veglia', dopo_luogo: 'Dove (dopo il funerale)', testo: 'Testo' };
+	var LABEL = { nome: 'Nome', luogo: 'Comune', f_luogo: 'Luogo del funerale', cam_luogo: 'Camera ardente: luogo', cam_orari: 'Camera ardente: orari', ros_luogo: 'Rosario: luogo', dopo_luogo: 'Dove (dopo il funerale)', testo: 'Testo' };
 	var MINUSCOLE = /^(di|de|del|della|dei|degli|delle|da|dal|dalla|e|ed|in|a|al|alla|ai|agli|alle|con|per|su|tra|fra|ved\.?|vedova|nata|nato)$/i;
 
 	function f(n) { return form.querySelector('[name="' + n + '"]'); }
@@ -94,8 +94,8 @@
 		}
 		propose('nome', nome);
 		propose('luogo', function (s) { return spazi(s).split(' ').map(function (w, i) { return i && MINUSCOLE.test(w) ? w.toLowerCase() : capWord(w); }).join(' '); });
-		['f_luogo', 'dopo_luogo'].forEach(function (n) { propose(n, function (s) { return luogo(accenti(spazi(s))); }); });
-		['camera', 'rosario'].forEach(function (n) { propose(n, function (s) { return orari(accenti(ripetute(spazi(s)))); }); });
+		['f_luogo', 'dopo_luogo', 'cam_luogo', 'ros_luogo'].forEach(function (n) { propose(n, function (s) { return luogo(accenti(spazi(s))); }); });
+		propose('cam_orari', function (s) { return orari(spazi(s)).replace(/\s*-\s*/g, '-'); });
 		propose('testo', function (s) { return frasi(orari(accenti(ripetute(s.split('\n').map(spazi).join('\n'))))); });
 
 		var oggi = new Date(); oggi.setHours(0, 0, 0, 0);
@@ -112,11 +112,21 @@
 		if (ora) { var h = +ora.split(':')[0]; if (h < 7 || h > 20) warns.push('Orario del funerale insolito: ore ' + ora + '.'); }
 		if ((fd || ora) && !v('f_luogo').trim()) warns.push('Manca il luogo del funerale.');
 		if (fd && !ora) warns.push('Manca l\'ora del funerale.');
+		var cd = parseYmd(v('cam_data')), rd = parseYmd(v('ros_data'));
+		if (fd && cd && cd > fd) warns.push('La camera ardente risulta dopo il funerale.');
+		if (fd && rd && rd > fd) warns.push('Il rosario risulta dopo il funerale.');
+		if (m && cd && cd < m) warns.push('La camera ardente risulta prima della morte.');
+		if (m && rd && rd < m) warns.push('Il rosario risulta prima della morte.');
+		if ((cd || v('cam_orari').trim()) && !v('cam_luogo').trim()) warns.push('Camera ardente: manca il luogo.');
+		if (v('cam_luogo').trim() && !cd) warns.push('Camera ardente: manca il giorno.');
+		if ((rd || v('ros_ora')) && !v('ros_luogo').trim() && !(f('ros_stesso') || {}).checked) warns.push('Rosario: manca il luogo.');
+		if (rd && !v('ros_ora')) warns.push('Rosario: manca l\'ora.');
+		if ((f('ros_stesso') || {}).checked && !v('f_luogo').trim()) warns.push('Rosario "nello stesso luogo del funerale", ma il luogo del funerale è vuoto.');
 		if (v('dopo') && !v('dopo_luogo').trim()) warns.push('Hai scelto "' + f('dopo').selectedOptions[0].text.toLowerCase() + '" ma manca il luogo.');
 
 		// giorno della settimana scritto a mano: "giovedì 17 dicembre" deve essere davvero giovedì
 		var base = fd || m || oggi;
-		['camera', 'rosario', 'testo'].forEach(function (k) {
+		['testo'].forEach(function (k) {
 			var re = /(domenica|luned[iì]|marted[iì]|mercoled[iì]|gioved[iì]|venerd[iì]|sabato)\s+(\d{1,2})\s+(gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre)/gi, x;
 			var s = v(k);
 			while ((x = re.exec(s))) {
@@ -139,8 +149,9 @@
 		var n = parseYmd(v('nascita')), m = parseYmd(v('morte')), fd = parseYmd(v('f_data'));
 		r.push('<b>' + esc(v('nome')) + '</b>' + (n && m ? ', di anni ' + (m.getFullYear() - n.getFullYear() - ((m.getMonth() < n.getMonth() || (m.getMonth() === n.getMonth() && m.getDate() < n.getDate())) ? 1 : 0)) : ''));
 		if (m) r.push('Mancato/a ' + fmt(m) + (v('luogo') ? ', ' + esc(v('luogo')) : ''));
-		if (v('camera')) r.push('Camera ardente: ' + esc(v('camera')));
-		if (v('rosario')) r.push('Rosario: ' + esc(v('rosario')));
+		var cd = parseYmd(v('cam_data')), rd = parseYmd(v('ros_data'));
+		if (v('cam_luogo') || cd) r.push('Camera ardente: ' + (cd ? fmt(cd) : '') + (v('cam_orari') ? ', ' + esc(v('cam_orari')) : '') + (v('cam_luogo') ? ', ' + esc(v('cam_luogo')) : ''));
+		if (v('ros_luogo') || rd) r.push('Rosario: ' + (rd ? fmt(rd) : '') + (v('ros_ora') ? ', ore ' + v('ros_ora') : '') + ', ' + ((f('ros_stesso') || {}).checked ? 'nello stesso luogo del funerale' : esc(v('ros_luogo'))));
 		if (fd || v('f_luogo')) r.push('Funerale: ' + (fd ? fmt(fd) : '') + (v('f_ora') ? ', ore ' + v('f_ora') : '') + (v('f_luogo') ? ', ' + esc(v('f_luogo')) : ''));
 		if (v('dopo')) r.push(f('dopo').selectedOptions[0].text + (v('dopo_luogo') ? ': ' + esc(v('dopo_luogo')) : ''));
 		var ph = f('foto');
@@ -210,5 +221,5 @@
 		});
 	});
 	// il correttore del telefono aiuta sui testi
-	['testo', 'camera', 'rosario', 'f_luogo', 'dopo_luogo', 'luogo', 'nome'].forEach(function (n) { var e = f(n); if (e) { e.setAttribute('spellcheck', 'true'); e.setAttribute('lang', 'it'); } });
+	['testo', 'cam_luogo', 'ros_luogo', 'f_luogo', 'dopo_luogo', 'luogo', 'nome'].forEach(function (n) { var e = f(n); if (e) { e.setAttribute('spellcheck', 'true'); e.setAttribute('lang', 'it'); } });
 })();

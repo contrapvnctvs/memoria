@@ -128,8 +128,22 @@ add_action( 'init', function () {
 	$f_ora   = preg_match( '/^\d{1,2}:\d{2}$/', $f_ora ) ? $f_ora : '';
 	$f_luogo = sanitize_text_field( wp_unslash( $_POST['f_luogo'] ?? '' ) );
 	$luogo   = sanitize_text_field( wp_unslash( $_POST['luogo'] ?? '' ) );
-	$camera  = sanitize_text_field( wp_unslash( $_POST['camera'] ?? '' ) );
-	$rosario = sanitize_text_field( wp_unslash( $_POST['rosario'] ?? '' ) );
+	$pd = function ( $k ) {
+		$v = sanitize_text_field( wp_unslash( $_POST[ $k ] ?? '' ) );
+		return preg_match( '/^\d{4}-\d{2}-\d{2}$/', $v ) ? $v : '';
+	};
+	$cam = array(
+		'luogo' => sanitize_text_field( wp_unslash( $_POST['cam_luogo'] ?? '' ) ),
+		'data'  => $pd( 'cam_data' ),
+		'orari' => memoria_orari( sanitize_text_field( wp_unslash( $_POST['cam_orari'] ?? '' ) ) ),
+	);
+	$r_ora = sanitize_text_field( wp_unslash( $_POST['ros_ora'] ?? '' ) );
+	$ros   = array(
+		'data'   => $pd( 'ros_data' ),
+		'ora'    => preg_match( '/^\d{1,2}:\d{2}$/', $r_ora ) ? $r_ora : '',
+		'luogo'  => sanitize_text_field( wp_unslash( $_POST['ros_luogo'] ?? '' ) ),
+		'stesso' => ! empty( $_POST['ros_stesso'] ) ? 1 : 0,
+	);
 	$dopo    = sanitize_key( wp_unslash( $_POST['dopo'] ?? '' ) );
 	$dopo    = isset( memoria_after_types()[ $dopo ] ) ? $dopo : '';
 	$dopo_l  = sanitize_text_field( wp_unslash( $_POST['dopo_luogo'] ?? '' ) );
@@ -173,8 +187,11 @@ add_action( 'init', function () {
 	update_post_meta( $id, MEMORIA_META . 'raw_fora', $f_ora );
 	update_post_meta( $id, MEMORIA_META . 'raw_fluogo', $f_luogo );
 	update_post_meta( $id, MEMORIA_META . 'famiglia', $fam );
-	update_post_meta( $id, MEMORIA_META . 'camera', $camera );
-	update_post_meta( $id, MEMORIA_META . 'rosario', $rosario );
+	foreach ( array( 'cluogo' => $cam['luogo'], 'cdata' => $cam['data'], 'corari' => $cam['orari'], 'rdata' => $ros['data'], 'rora' => $ros['ora'], 'rluogo' => $ros['luogo'], 'rstesso' => $ros['stesso'] ) as $k => $val ) {
+		update_post_meta( $id, MEMORIA_META . 'raw_' . $k, $val );
+	}
+	update_post_meta( $id, MEMORIA_META . 'camera', str_replace( "\n", ', ', memoria_cam_text( $cam ) ) );
+	update_post_meta( $id, MEMORIA_META . 'rosario', str_replace( "\n", ', ', memoria_ros_text( $ros, $f_luogo ) ) );
 	update_post_meta( $id, MEMORIA_META . 'raw_dopo', $dopo );
 	update_post_meta( $id, MEMORIA_META . 'raw_dopol', $dopo_l );
 	update_post_meta( $id, MEMORIA_META . 'dopo', memoria_after_text( $dopo, $dopo_l ) );
@@ -219,6 +236,55 @@ add_action( 'init', function () {
 	exit;
 } );
 
+/** "9,30-12.30 e 14-18" → "9:30–12:30 e 14–18". */
+function memoria_orari( $s ) {
+	$s = preg_replace( '/\b(\d{1,2})[.,](\d{2})\b/', '$1:$2', trim( $s ) );
+	$s = preg_replace( '/\s*-\s*/', '–', $s );
+	return preg_replace( '/\s{2,}/', ' ', $s );
+}
+
+/** Camera ardente su due righe: "venerdì 18 dicembre, 9–12:30 e 14:30–18" / "Casa funeraria Memoria". */
+function memoria_cam_text( $c ) {
+	$a = trim( ( $c['data'] ? memoria_it_date( $c['data'], 'l j F' ) : '' ) . ( $c['orari'] ? ( $c['data'] ? ', ' : '' ) . $c['orari'] : '' ) );
+	return trim( $a . ( $a && $c['luogo'] ? "\n" : '' ) . $c['luogo'] );
+}
+
+/** "Nella medesima parrocchia" quando il rosario è nello stesso luogo del funerale. */
+function memoria_same_place( $f_luogo ) {
+	if ( preg_match( '/^\s*(chiesa|parrocchia|basilica|cappella|cattedrale|sala)\b/iu', $f_luogo, $m ) ) {
+		return 'Nella medesima ' . mb_strtolower( $m[1] );
+	}
+	if ( preg_match( '/^\s*(santuario|duomo|tempio)\b/iu', $f_luogo, $m ) ) {
+		return 'Nel medesimo ' . mb_strtolower( $m[1] );
+	}
+	return 'Nel luogo del funerale';
+}
+
+function memoria_ros_text( $r, $f_luogo ) {
+	$a = trim( ( $r['data'] ? memoria_it_date( $r['data'], 'l j F' ) : '' ) . ( $r['ora'] ? ( $r['data'] ? ', ' : '' ) . 'ore ' . $r['ora'] : '' ) );
+	$l = $r['stesso'] ? memoria_same_place( $f_luogo ) : $r['luogo'];
+	return trim( $a . ( $a && $l ? "\n" : '' ) . $l );
+}
+
+/** Luoghi da suggerire: quelli già usati (i più frequenti prima) e quelli verificati delle impostazioni. */
+function memoria_places() {
+	global $wpdb;
+	$keys = array( 'raw_fluogo', 'raw_cluogo', 'raw_rluogo', 'raw_dopol' );
+	$in   = implode( ',', array_map( function ( $k ) {
+		return "'" . esc_sql( MEMORIA_META . $k ) . "'";
+	}, $keys ) );
+	$used = $wpdb->get_col( "SELECT meta_value FROM {$wpdb->postmeta} WHERE meta_key IN ($in) AND meta_value <> '' GROUP BY meta_value ORDER BY COUNT(*) DESC, MAX(meta_id) DESC LIMIT 120" ); // phpcs:ignore
+	$seed = array_filter( array_map( 'trim', explode( "\n", (string) memoria_opt( 'q_places' ) ) ) );
+	$all  = array();
+	foreach ( array_merge( $used, $seed ) as $p ) {
+		$k = mb_strtolower( $p );
+		if ( ! isset( $all[ $k ] ) && mb_strlen( $p ) > 3 ) {
+			$all[ $k ] = $p;
+		}
+	}
+	return array_values( $all );
+}
+
 function memoria_after_types() {
 	return array(
 		'cremazione'  => 'Cremazione',
@@ -258,8 +324,13 @@ function memoria_q_values( $id ) {
 		'f_luogo'  => $raw ? $g( 'raw_fluogo' ) : memoria_meta( $id, 'funerale' ),
 		'testo'    => preg_replace( "/\n{3,}/", "\n\n", $txt ),
 		'famiglia' => $g( 'famiglia' ),
-		'camera'   => $g( 'camera' ),
-		'rosario'  => $g( 'rosario' ),
+		'cam_luogo'  => $g( 'raw_cluogo' ) ?: $g( 'camera' ),
+		'cam_data'   => $g( 'raw_cdata' ),
+		'cam_orari'  => $g( 'raw_corari' ),
+		'ros_data'   => $g( 'raw_rdata' ),
+		'ros_ora'    => $g( 'raw_rora' ),
+		'ros_luogo'  => $g( 'raw_rluogo' ) ?: $g( 'rosario' ),
+		'ros_stesso' => $g( 'raw_rstesso' ),
 		'dopo'     => $g( 'raw_dopo' ),
 		'dopo_l'   => $g( 'raw_dopol' ),
 		'foto'     => has_post_thumbnail( $id ),
@@ -285,6 +356,7 @@ function memoria_q_css() {
 .memoria-q .vprev[hidden]{display:none}
 .memoria-q .vbox{position:relative;width:96px;height:120px;overflow:hidden;border-radius:6px;background:oklch(92% 0.01 290);flex:none;box-shadow:0 2px 8px oklch(30% 0.05 290 / .2)}
 .memoria-q .vmsg{font-size:15px;text-align:left;color:oklch(35% 0.03 290)}
+.memoria-q fieldset.sub{margin-top:12px;padding:4px 12px 14px}
 .memoria-q details.more summary{cursor:pointer;font-weight:600;color:var(--qa);padding:6px 0}
 .memoria-q .foto{padding:14px;border:2px dashed oklch(80% 0.02 60);border-radius:12px;text-align:center;background:oklch(97% 0.008 60)}
 .memoria-q .foto input{max-width:100%}
@@ -357,7 +429,7 @@ add_shortcode( 'necrologio_rapido', function () {
 	if ( $edit && MEMORIA_CPT !== get_post_type( $edit ) ) {
 		$edit = 0;
 	}
-	$v = $edit ? memoria_q_values( $edit ) : array( 'nome' => '', 'nascita' => '', 'morte' => current_time( 'Y-m-d' ), 'luogo' => memoria_opt( 'q_place' ), 'f_data' => '', 'f_ora' => '', 'f_luogo' => '', 'testo' => '', 'famiglia' => '', 'camera' => '', 'rosario' => '', 'dopo' => '', 'dopo_l' => '', 'foto' => false );
+	$v = $edit ? memoria_q_values( $edit ) : array( 'nome' => '', 'nascita' => '', 'morte' => current_time( 'Y-m-d' ), 'luogo' => memoria_opt( 'q_place' ), 'f_data' => '', 'f_ora' => '', 'f_luogo' => '', 'testo' => '', 'famiglia' => '', 'cam_luogo' => '', 'cam_data' => '', 'cam_orari' => '', 'ros_data' => '', 'ros_ora' => '', 'ros_luogo' => '', 'ros_stesso' => '', 'dopo' => '', 'dopo_l' => '', 'foto' => false );
 	$e = function ( $k ) use ( $v ) {
 		return esc_attr( $v[ $k ] );
 	};
@@ -372,12 +444,27 @@ add_shortcode( 'necrologio_rapido', function () {
 <label for="nq_luogo">Comune</label><input type="text" id="nq_luogo" name="luogo" value="' . $e( 'luogo' ) . '">
 <fieldset><legend>Funerale</legend>
 <div class="row"><div><label for="nq_fdata">Giorno</label><input type="date" id="nq_fdata" name="f_data" value="' . $e( 'f_data' ) . '"></div><div><label for="nq_fora">Ora</label><input type="time" id="nq_fora" name="f_ora" value="' . $e( 'f_ora' ) . '"></div></div>
-<label for="nq_fluogo">Luogo<small>Es. Chiesa di Santa Teresa, via Santa Teresa 5</small></label><input type="text" id="nq_fluogo" name="f_luogo" value="' . $e( 'f_luogo' ) . '">
-<details class="more"' . ( $v['camera'] || $v['rosario'] || $v['dopo'] ? ' open' : '' ) . '><summary>Camera ardente, rosario, cremazione (facoltativi)</summary>
-<label for="nq_cam">Camera ardente<small>Dove e orari. Es. Casa funeraria Memoria, giovedì 9-12:30 e 14:30-18</small></label><input type="text" id="nq_cam" name="camera" value="' . $e( 'camera' ) . '">
-<label for="nq_ros">Rosario o veglia<small>Giorno, ora e luogo. Es. giovedì 17 dicembre ore 18, Parrocchia Santa Giulia</small></label><input type="text" id="nq_ros" name="rosario" value="' . $e( 'rosario' ) . '">
-<div class="row"><div><label for="nq_dopo">Dopo il funerale</label><select id="nq_dopo" name="dopo">' . memoria_after_options( $v['dopo'] ) . '</select></div><div><label for="nq_dopol">Dove</label><input type="text" id="nq_dopol" name="dopo_luogo" value="' . $e( 'dopo_l' ) . '" placeholder="Es. Socrem di Torino"></div></div>
-</details>
+<label for="nq_fluogo">Luogo<small>Es. Chiesa di Santa Teresa, via Santa Teresa 5</small></label><input type="text" id="nq_fluogo" name="f_luogo" list="memoria-luoghi" autocomplete="off" value="' . $e( 'f_luogo' ) . '">
+<details class="more"' . ( $v['cam_luogo'] || $v['cam_data'] || $v['ros_data'] || $v['ros_luogo'] || $v['dopo'] ? ' open' : '' ) . '><summary>Camera ardente, rosario, cremazione (facoltativi)</summary>
+<fieldset class="sub"><legend>Camera ardente</legend>
+<label for="nq_cluogo">Luogo</label><input type="text" id="nq_cluogo" name="cam_luogo" list="memoria-luoghi" autocomplete="off" value="' . $e( 'cam_luogo' ) . '">
+<div class="row"><div><label for="nq_cdata">Giorno</label><input type="date" id="nq_cdata" name="cam_data" value="' . $e( 'cam_data' ) . '"></div><div><label for="nq_corari">Orari<small>Es. 9-12:30 e 14:30-18</small></label><input type="text" id="nq_corari" name="cam_orari" inputmode="text" value="' . $e( 'cam_orari' ) . '"></div></div>
+</fieldset>
+<fieldset class="sub"><legend>Rosario o veglia</legend>
+<div class="row"><div><label for="nq_rdata">Giorno</label><input type="date" id="nq_rdata" name="ros_data" value="' . $e( 'ros_data' ) . '"></div><div><label for="nq_rora">Ora</label><input type="time" id="nq_rora" name="ros_ora" value="' . $e( 'ros_ora' ) . '"></div></div>
+<label class="cons"><input type="checkbox" name="ros_stesso" id="nq_rstesso" value="1"' . checked( (bool) $v['ros_stesso'], true, false ) . '><span>Nello stesso luogo del funerale</span></label>
+<label for="nq_rluogo">Luogo</label><input type="text" id="nq_rluogo" name="ros_luogo" list="memoria-luoghi" autocomplete="off" value="' . $e( 'ros_luogo' ) . '">
+</fieldset>
+<fieldset class="sub"><legend>Dopo il funerale</legend>
+<div class="row"><div><label for="nq_dopo">Cosa</label><select id="nq_dopo" name="dopo">' . memoria_after_options( $v['dopo'] ) . '</select></div><div><label for="nq_dopol">Dove</label><input type="text" id="nq_dopol" name="dopo_luogo" list="memoria-luoghi" autocomplete="off" value="' . $e( 'dopo_l' ) . '"></div></div>
+</fieldset>
+</details>' . ( function () {
+	$h = '<datalist id="memoria-luoghi">';
+	foreach ( memoria_places() as $p ) {
+		$h .= '<option value="' . esc_attr( $p ) . '">';
+	}
+	return $h . '</datalist>';
+} )() . '
 </fieldset>
 <label for="nq_testo">Testo<small>Facoltativo. Se lo lasci vuoto viene usato un testo standard.</small></label><textarea id="nq_testo" name="testo" rows="5">' . esc_textarea( $v['testo'] ) . '</textarea>
 <label for="nq_fam">Email della famiglia<small>Facoltativa. Serve se è la famiglia ad approvare i messaggi di condoglianze.</small></label><input type="email" id="nq_fam" name="famiglia" value="' . $e( 'famiglia' ) . '" autocomplete="off">';
