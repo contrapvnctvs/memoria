@@ -146,6 +146,7 @@ add_action( 'init', function () {
 		'luogo'  => sanitize_text_field( wp_unslash( $_POST['ros_luogo'] ?? '' ) ),
 		'stesso' => ! empty( $_POST['ros_stesso'] ) ? 1 : 0,
 	);
+	$r_tipo = sanitize_key( wp_unslash( $_POST['ros_tipo'] ?? 'rosario' ) );
 	$dopo    = sanitize_key( wp_unslash( $_POST['dopo'] ?? '' ) );
 	$dopo    = isset( memoria_after_types()[ $dopo ] ) ? $dopo : '';
 	$dopo_l  = sanitize_text_field( wp_unslash( $_POST['dopo_luogo'] ?? '' ) );
@@ -191,7 +192,7 @@ add_action( 'init', function () {
 	update_post_meta( $id, MEMORIA_META . 'famiglia', $fam );
 	update_post_meta( $id, MEMORIA_META . 'raw_nomep', $nomep );
 	update_post_meta( $id, MEMORIA_META . 'raw_cognome', $cognome );
-	foreach ( array( 'cluogo' => $cam['luogo'], 'cdata' => $cam['data'], 'corari' => $cam['orari'], 'rdata' => $ros['data'], 'rora' => $ros['ora'], 'rluogo' => $ros['luogo'], 'rstesso' => $ros['stesso'] ) as $k => $val ) {
+	foreach ( array( 'cluogo' => $cam['luogo'], 'cdata' => $cam['data'], 'corari' => $cam['orari'], 'rdata' => $ros['data'], 'rora' => $ros['ora'], 'rluogo' => $ros['luogo'], 'rstesso' => $ros['stesso'], 'rtipo' => 'veglia' === $r_tipo ? 'veglia' : 'rosario' ) as $k => $val ) {
 		update_post_meta( $id, MEMORIA_META . 'raw_' . $k, $val );
 	}
 	update_post_meta( $id, MEMORIA_META . 'camera', str_replace( "\n", ', ', memoria_cam_text( $cam ) ) );
@@ -289,6 +290,16 @@ function memoria_places() {
 	return array_values( $all );
 }
 
+/** Rosario (cattolico) o veglia di preghiera: cambia solo l'etichetta della riga. */
+function memoria_ros_types() {
+	return array( 'rosario' => memoria_t( 't_rosary' ), 'veglia' => 'Veglia di preghiera' );
+}
+
+function memoria_ros_label( $id ) {
+	$t = memoria_ros_types();
+	return $t[ (string) get_post_meta( $id, MEMORIA_META . 'raw_rtipo', true ) ] ?? $t['rosario'];
+}
+
 function memoria_after_types() {
 	return array(
 		'cremazione'  => 'Cremazione',
@@ -336,6 +347,7 @@ function memoria_q_values( $id ) {
 		'ros_ora'    => $g( 'raw_rora' ),
 		'ros_luogo'  => $g( 'raw_rluogo' ) ?: $g( 'rosario' ),
 		'ros_stesso' => $g( 'raw_rstesso' ),
+		'ros_tipo'   => $g( 'raw_rtipo' ) ?: 'rosario',
 		'dopo'     => $g( 'raw_dopo' ),
 		'dopo_l'   => $g( 'raw_dopol' ),
 		'foto'     => has_post_thumbnail( $id ),
@@ -434,7 +446,7 @@ add_shortcode( 'necrologio_rapido', function () {
 	if ( $edit && MEMORIA_CPT !== get_post_type( $edit ) ) {
 		$edit = 0;
 	}
-	$v = $edit ? memoria_q_values( $edit ) : array( 'nome' => '', 'cognome' => '', 'nascita' => '', 'morte' => current_time( 'Y-m-d' ), 'luogo' => memoria_opt( 'q_place' ), 'f_data' => '', 'f_ora' => '', 'f_luogo' => '', 'testo' => '', 'famiglia' => '', 'cam_luogo' => '', 'cam_data' => '', 'cam_orari' => '', 'ros_data' => '', 'ros_ora' => '', 'ros_luogo' => '', 'ros_stesso' => '', 'dopo' => '', 'dopo_l' => '', 'foto' => false );
+	$v = $edit ? memoria_q_values( $edit ) : array( 'nome' => '', 'cognome' => '', 'nascita' => '', 'morte' => current_time( 'Y-m-d' ), 'luogo' => memoria_opt( 'q_place' ), 'f_data' => '', 'f_ora' => '', 'f_luogo' => '', 'testo' => '', 'famiglia' => '', 'cam_luogo' => '', 'cam_data' => '', 'cam_orari' => '', 'ros_data' => '', 'ros_ora' => '', 'ros_luogo' => '', 'ros_stesso' => '', 'ros_tipo' => 'rosario', 'dopo' => '', 'dopo_l' => '', 'foto' => false );
 	$e = function ( $k ) use ( $v ) {
 		return esc_attr( $v[ $k ] );
 	};
@@ -456,6 +468,13 @@ add_shortcode( 'necrologio_rapido', function () {
 <div class="row"><div><label for="nq_cdata">Giorno</label><input type="date" id="nq_cdata" name="cam_data" value="' . $e( 'cam_data' ) . '"></div><div><label for="nq_corari">Orari<small>Es. 9-12:30 e 14:30-18</small></label><input type="text" id="nq_corari" name="cam_orari" inputmode="text" value="' . $e( 'cam_orari' ) . '"></div></div>
 </fieldset>
 <fieldset class="sub"><legend>Rosario o veglia</legend>
+<label for="nq_rtipo">Cosa si scrive</label><select id="nq_rtipo" name="ros_tipo">' . ( function ( $cur ) {
+	$h = '';
+	foreach ( memoria_ros_types() as $k => $l ) {
+		$h .= '<option value="' . esc_attr( $k ) . '"' . selected( $cur, $k, false ) . '>' . esc_html( $l ) . '</option>';
+	}
+	return $h;
+} )( $v['ros_tipo'] ) . '</select>
 <div class="row"><div><label for="nq_rdata">Giorno</label><input type="date" id="nq_rdata" name="ros_data" value="' . $e( 'ros_data' ) . '"></div><div><label for="nq_rora">Ora</label><input type="time" id="nq_rora" name="ros_ora" value="' . $e( 'ros_ora' ) . '"></div></div>
 <label class="cons"><input type="checkbox" name="ros_stesso" id="nq_rstesso" value="1"' . checked( (bool) $v['ros_stesso'], true, false ) . '><span>Nello stesso luogo del funerale</span></label>
 <label for="nq_rluogo">Luogo</label><input type="text" id="nq_rluogo" name="ros_luogo" list="memoria-luoghi" autocomplete="off" value="' . $e( 'ros_luogo' ) . '">

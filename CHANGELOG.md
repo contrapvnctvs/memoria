@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.8.2
+- Rosario o veglia: menu "Cosa si scrive" (Santo Rosario / Veglia di preghiera) che cambia l'etichetta su pagina e manifesto.
+
 ## 1.8.1
 - Modulo rapido: Nome e Cognome in due campi. Il manifesto mette il cognome prima senza indovinare (De Luca, Dell'Acqua, secondi nomi). I necrologi già pubblicati vengono divisi in automatico quando si riaprono per modificarli.
 

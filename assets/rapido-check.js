@@ -151,7 +151,7 @@
 		if (m) r.push('Mancato/a ' + fmt(m) + (v('luogo') ? ', ' + esc(v('luogo')) : ''));
 		var cd = parseYmd(v('cam_data')), rd = parseYmd(v('ros_data'));
 		if (v('cam_luogo') || cd) r.push('Camera ardente: ' + (cd ? fmt(cd) : '') + (v('cam_orari') ? ', ' + esc(v('cam_orari')) : '') + (v('cam_luogo') ? ', ' + esc(v('cam_luogo')) : ''));
-		if (v('ros_luogo') || rd) r.push('Rosario: ' + (rd ? fmt(rd) : '') + (v('ros_ora') ? ', ore ' + v('ros_ora') : '') + ', ' + ((f('ros_stesso') || {}).checked ? 'nello stesso luogo del funerale' : esc(v('ros_luogo'))));
+		if (v('ros_luogo') || rd) r.push(((f('ros_tipo') || {}).value === 'veglia' ? 'Veglia di preghiera: ' : 'Rosario: ') + (rd ? fmt(rd) : '') + (v('ros_ora') ? ', ore ' + v('ros_ora') : '') + ', ' + ((f('ros_stesso') || {}).checked ? 'nello stesso luogo del funerale' : esc(v('ros_luogo'))));
 		if (fd || v('f_luogo')) r.push('Funerale: ' + (fd ? fmt(fd) : '') + (v('f_ora') ? ', ore ' + v('f_ora') : '') + (v('f_luogo') ? ', ' + esc(v('f_luogo')) : ''));
 		if (v('dopo')) r.push(f('dopo').selectedOptions[0].text + (v('dopo_luogo') ? ': ' + esc(v('dopo_luogo')) : ''));
 		var ph = f('foto');

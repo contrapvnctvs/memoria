@@ -18,7 +18,7 @@ function memoria_render_single( $id, $content, $data = null ) {
 		foreach ( array( 't_birth' => 'nascita', 't_death' => 'morte', 't_place' => 'luogo', 't_wake' => 'camera', 't_rosary' => 'rosario', 't_funeral' => 'funerale', 't_after' => 'dopo' ) as $lab => $k ) {
 			$v = $get( $k );
 			if ( '' !== $v ) {
-				$rows .= '<div class="nb-row"><dt>' . esc_html( memoria_t( $lab ) ) . '</dt><dd>' . esc_html( $v ) . '</dd></div>';
+				$rows .= '<div class="nb-row"><dt>' . esc_html( 't_rosary' === $lab && $id ? memoria_ros_label( $id ) : memoria_t( $lab ) ) . '</dt><dd>' . esc_html( $v ) . '</dd></div>';
 			}
 		}
 	}

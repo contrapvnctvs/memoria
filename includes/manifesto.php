@@ -174,12 +174,12 @@ function memoria_manifesto_defaults( $id ) {
 	$rows  = array(
 		'l_cam' => memoria_t( 't_wake' ),
 		'cam'   => memoria_manifesto_cam_row( $id ),
-		'l_ros' => memoria_t( 't_rosary' ),
+		'l_ros' => memoria_ros_label( $id ),
 		'ros'   => memoria_manifesto_ros_row( $id ),
 		'l_fun' => memoria_t( 't_funeral' ),
 		'fun'   => memoria_manifesto_fun_row( $id ),
 	);
-	$none  = array( 'l_cam' => memoria_t( 't_wake' ), 'cam' => '', 'l_ros' => memoria_t( 't_rosary' ), 'ros' => '', 'l_fun' => memoria_t( 't_funeral' ), 'fun' => '' );
+	$none  = array( 'l_cam' => memoria_t( 't_wake' ), 'cam' => '', 'l_ros' => memoria_ros_label( $id ), 'ros' => '', 'l_fun' => memoria_t( 't_funeral' ), 'fun' => '' );
 	$out   = array();
 	foreach ( array( 'm', 'f', 'n' ) as $g ) {
 		$o   = 'f' === $g ? 'a' : 'o';
