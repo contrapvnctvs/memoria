@@ -130,14 +130,22 @@
 		var story = o.stile === 'lilla' && o.fmt === 'story';
 		var name = el('name'), wrap = story ? $('head') : boxOf();
 		var avail = story ? wrap.clientWidth : wrap.clientWidth - (parseFloat(getComputedStyle(wrap).paddingLeft) || 0) - (parseFloat(getComputedStyle(wrap).paddingRight) || 0);
-		var lo = 0.4, hi = 1.3, ns = hi;
 		sheet.style.setProperty('--fs', 1);
-		for (var i = 0; i < 10; i++) {
-			sheet.style.setProperty('--ns', ns.toFixed(3));
-			if (name.scrollWidth > avail + 1) hi = ns; else lo = ns;
-			ns = (lo + hi) / 2;
-		}
-		sheet.style.setProperty('--ns', lo.toFixed(3));
+		// Nomi lunghi: prima si prova su una riga; se così diventerebbe troppo piccolo, va su due righe bilanciate.
+		var lines = function () { var lh = parseFloat(getComputedStyle(name).lineHeight) || parseFloat(getComputedStyle(name).fontSize); return Math.round(name.offsetHeight / lh); };
+		var search = function (maxLines) {
+			var lo = 0.4, hi = 1.3, ns = hi;
+			for (var i = 0; i < 11; i++) {
+				sheet.style.setProperty('--ns', ns.toFixed(3));
+				if (name.scrollWidth > avail + 1 || lines() > maxLines) hi = ns; else lo = ns;
+				ns = (lo + hi) / 2;
+			}
+			sheet.style.setProperty('--ns', lo.toFixed(3));
+			return lo;
+		};
+		sheet.classList.remove('n2');
+		if (story) search(3);
+		else if (search(1) < 0.85 && /\s/.test(name.textContent.trim())) { sheet.classList.add('n2'); search(2); }
 		var box = boxOf(), target = story ? 0.97 : 0.93;
 		lo = 0.5; hi = o.stile === 'lilla' ? 1.7 : 1.6;
 		for (var j = 0; j < 12; j++) {

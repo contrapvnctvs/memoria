@@ -513,6 +513,7 @@ body.exp .phc{cursor:default}
 .s-lilla.L-v .wm{right:calc(-150 * var(--u));top:calc(-140 * var(--u))}
 /* storia 9:16: niente QR (si guarda sullo stesso telefono), c\'è l\'indirizzo della pagina */
 .head{display:contents}
+.sheet.n2 .b-name{white-space:normal!important;text-wrap:balance;line-height:1.02}
 .s-lilla .evs{display:none}
 /* ===== Storia 9:16: date e orari in grande ===== */
 .s-lilla.f-story .paper{grid-template-rows:1fr calc(104 * var(--u))}

@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.7.6
+- Nomi lunghi: se su una riga il nome scenderebbe sotto l'85% della dimensione normale, va su due righe bilanciate invece di rimpicciolirsi (storia: fino a tre righe).
+
 ## 1.7.5
 - Storia 9:16: orari e giorno un po' più piccoli (lo spazio va ai testi).
 
