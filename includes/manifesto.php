@@ -150,7 +150,7 @@ function memoria_manifesto_after( $id, $g ) {
 
 /** Blocchi di testo del manifesto, nell'ordine in cui compaiono. */
 function memoria_manifesto_blocks() {
-	return array( 'kick', 'name', 'sub', 'age', 'body', 'l_cam', 'cam', 'l_ros', 'ros', 'l_fun', 'fun', 'dest', 'close' );
+	return array( 'kick', 'name', 'sub', 'age', 'body', 'l_cam', 'cam', 'l_ros', 'ros', 'l_fun', 'fun', 'l_onl', 'onl', 'dest', 'close' );
 }
 
 /** Testi predefiniti per ogni tipo e genere (m, f, n). */
@@ -179,8 +179,10 @@ function memoria_manifesto_defaults( $id ) {
 		'ros'   => memoria_manifesto_ros_row( $id ),
 		'l_fun' => memoria_t( 't_funeral' ),
 		'fun'   => memoria_manifesto_fun_row( $id ),
+		'l_onl' => 'Collegamento online',
+		'onl'   => memoria_online_line( $id ),
 	);
-	$none  = array( 'l_cam' => memoria_t( 't_wake' ), 'cam' => '', 'l_ros' => memoria_ros_label( $id ), 'ros' => '', 'l_fun' => memoria_t( 't_funeral' ), 'fun' => '' );
+	$none  = array( 'l_cam' => memoria_t( 't_wake' ), 'cam' => '', 'l_ros' => memoria_ros_label( $id ), 'ros' => '', 'l_fun' => memoria_t( 't_funeral' ), 'fun' => '', 'l_onl' => 'Collegamento online', 'onl' => '' );
 	$out   = array();
 	foreach ( array( 'm', 'f', 'n' ) as $g ) {
 		$o   = 'f' === $g ? 'a' : 'o';
@@ -408,6 +410,7 @@ echo $ce( 'age', 'Età o anni' ); // phpcs:ignore
 echo $row( 'cam', 'Dove e orari' ); // phpcs:ignore
 echo $row( 'ros', 'Giorno, ora e luogo' ); // phpcs:ignore
 echo $row( 'fun', 'Giorno, ora e luogo' ); // phpcs:ignore
+echo $row( 'onl', 'Zoom · ID riunione · passcode' ); // phpcs:ignore
 ?>
 </div>
 <?php
@@ -534,6 +537,7 @@ body.exp .s-lilla .brand img{box-shadow:none}
 .s-lilla.f-story .cola,.s-lilla.f-story .colb{display:contents}
 .s-lilla.f-story .brand{grid-column:1/-1;grid-row:1;justify-self:center;margin:0 0 calc(18 * var(--u) * var(--fs));gap:calc(10 * var(--u))}
 .s-lilla.f-story .brand img{width:calc(34 * var(--u));height:calc(34 * var(--u));border-radius:calc(8 * var(--u))}
+.s-lilla.f-story .ev .p{white-space:pre-line}
 .s-lilla.f-story .brand.logo{width:calc(250 * var(--u))}
 .s-lilla.f-story .brand b{font-size:calc(18 * var(--u))}
 .s-lilla.f-story .brand small{font-size:calc(8.5 * var(--u));margin-top:calc(4 * var(--u))}

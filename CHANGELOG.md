@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.13.0
+- Collegamento online (Zoom, YouTube, Meet, Teams…): nel modulo rapido link, ID riunione, passcode e nota. Sulla pagina un riquadro "Partecipa online" con il pulsante "Apri Zoom" e ID/passcode grandi con "Copia"; sul manifesto e nella storia una riga leggibile (Zoom · ID 812 3456 7890 · passcode 4321). L'ID di Zoom si ricava dal link se manca. Il riquadro sparisce il giorno dopo il funerale. Clic misurati (evento memoria_online).
+- Controllo prima di pubblicare: link non valido, Zoom senza passcode.
+
 ## 1.12.0
 - Necrologi → Importa: necrologi passati in massa da CSV (Excel) o righe incollate, con modello da scaricare, controllo riga per riga (date, doppioni, foto) prima di creare qualsiasi cosa, bozze o pubblicati, data del necrologio = data della scomparsa, foto prese da Media per nome del file o da un indirizzo https. Nessuna email.
 - Widget "Necrologi" in bacheca: messaggi da approvare, necrologi e fiori del mese, funerali dei prossimi 7 giorni con link al manifesto, ultimi necrologi, pulsanti rapidi.

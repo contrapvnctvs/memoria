@@ -7,7 +7,7 @@
 	var isEdit = (form.querySelector('[name="memoria_edit"]') || {}).value > 0;
 	var MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
 	var GIORNI = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'];
-	var LABEL = { nome: 'Nome', cognome: 'Cognome', coniuge: 'Cognome del marito', luogo: 'Comune', f_luogo: 'Luogo del funerale', cam_luogo: 'Camera ardente: luogo', cam_orari: 'Camera ardente: orari', ros_luogo: 'Rosario: luogo', dopo_luogo: 'Dove (dopo il funerale)', testo: 'Testo' };
+	var LABEL = { nome: 'Nome', cognome: 'Cognome', coniuge: 'Cognome del marito', luogo: 'Comune', f_luogo: 'Luogo del funerale', cam_luogo: 'Camera ardente: luogo', cam_orari: 'Camera ardente: orari', ros_luogo: 'Rosario: luogo', dopo_luogo: 'Dove (dopo il funerale)', on_note: 'Nota del collegamento online', testo: 'Testo' };
 	var MINUSCOLE = /^(di|de|del|della|dei|degli|delle|da|dal|dalla|e|ed|in|a|al|alla|ai|agli|alle|con|per|su|tra|fra|ved\.?|vedova|nata|nato)$/i;
 
 	function f(n) { return form.querySelector('[name="' + n + '"]'); }
@@ -122,6 +122,9 @@
 		if ((rd || v('ros_ora')) && !v('ros_luogo').trim() && !(f('ros_stesso') || {}).checked) warns.push('Rosario: manca il luogo.');
 		if (rd && !v('ros_ora')) warns.push('Rosario: manca l\'ora.');
 		if ((f('ros_stesso') || {}).checked && !v('f_luogo').trim()) warns.push('Rosario "nello stesso luogo del funerale", ma il luogo del funerale è vuoto.');
+		var ou = v('on_url').trim();
+		if (ou && !/^https?:\/\/[^\s.]+\.[^\s]+$/i.test(ou)) warns.push('Il link del collegamento online non sembra un indirizzo valido (deve iniziare con https://).');
+		if (/zoom\./i.test(ou) && !v('on_pass').trim() && !/pwd=/.test(ou)) warns.push('Zoom senza passcode: il link sarà pubblico sulla pagina, chiunque lo trovi può entrare. Meglio attivare passcode o sala d\'attesa.');
 		if (v('coniuge_tipo') && !v('coniuge').trim()) warns.push('Hai scelto coniugata o vedova, ma manca il cognome del marito.');
 		if (v('dopo') && !v('dopo_luogo').trim()) warns.push('Hai scelto "' + f('dopo').selectedOptions[0].text.toLowerCase() + '" ma manca il luogo.');
 
@@ -154,6 +157,7 @@
 		if (v('cam_luogo') || cd) r.push('Camera ardente: ' + (cd ? fmt(cd) : '') + (v('cam_orari') ? ', ' + esc(v('cam_orari')) : '') + (v('cam_luogo') ? ', ' + esc(v('cam_luogo')) : ''));
 		if (v('ros_luogo') || rd) r.push(((f('ros_tipo') && f('ros_tipo').selectedIndex >= 0) ? f('ros_tipo').options[f('ros_tipo').selectedIndex].text : 'Rosario') + ': ' + (rd ? fmt(rd) : '') + (v('ros_ora') ? ', ore ' + v('ros_ora') : '') + ', ' + ((f('ros_stesso') || {}).checked ? 'nello stesso luogo del funerale' : esc(v('ros_luogo'))));
 		if (fd || v('f_luogo')) r.push('Funerale: ' + (fd ? fmt(fd) : '') + (v('f_ora') ? ', ore ' + v('f_ora') : '') + (v('f_luogo') ? ', ' + esc(v('f_luogo')) : ''));
+		if (v('on_url') || v('on_id')) r.push('Online: ' + esc(v('on_url') ? v('on_url').replace(/^https?:\/\//, '').split('/')[0] : '') + (v('on_id') ? ' · ID ' + esc(v('on_id')) : '') + (v('on_pass') ? ' · passcode ' + esc(v('on_pass')) : ''));
 		if (v('dopo')) r.push(f('dopo').selectedOptions[0].text + (v('dopo_luogo') ? ': ' + esc(v('dopo_luogo')) : ''));
 		var ph = f('foto');
 		r.push(ph && ph.files && ph.files.length ? 'Con foto' : (isEdit ? '' : '<span class="w">Senza foto</span>'));

@@ -91,7 +91,8 @@
 		document.querySelectorAll('.row').forEach(function (r) {
 			var txt = r.querySelector('.txt').textContent.trim(); if (!txt) return;
 			var lab = r.querySelector('.lab').textContent.trim();
-			var e = parseEv(txt, base, r.getAttribute('data-row') === 'fun');
+			// Collegamento online: niente date e orari da estrarre, il testo resta com'è (ID e passcode leggibili).
+			var e = r.getAttribute('data-row') === 'onl' ? { date: null, wd: null, times: [], place: txt } : parseEv(txt, base, r.getAttribute('data-row') === 'fun');
 			var ev = document.createElement('div'); ev.className = 'ev';
 			var h = '';
 			if (e.date || e.wd !== null) {

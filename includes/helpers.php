@@ -363,3 +363,92 @@ function memoria_brand_svg() {
 	}, $svg );
 	return $svg;
 }
+
+/* ===== Collegamento online (Zoom, YouTube, Meet, Teams…) ===== */
+
+function memoria_online_platform( $url ) {
+	$h = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
+	$map = array( 'zoom.' => 'Zoom', 'meet.google' => 'Google Meet', 'teams.' => 'Microsoft Teams', 'youtube.' => 'YouTube', 'youtu.be' => 'YouTube', 'facebook.' => 'Facebook', 'fb.watch' => 'Facebook', 'jit.si' => 'Jitsi', 'whereby.' => 'Whereby', 'webex.' => 'Webex' );
+	foreach ( $map as $k => $v ) {
+		if ( false !== strpos( $h, $k ) ) {
+			return $v;
+		}
+	}
+	return '';
+}
+
+/** "81234567890" → "812 3456 7890" (come lo mostra Zoom). */
+function memoria_online_fmt_id( $s ) {
+	$d = preg_replace( '/\D/', '', (string) $s );
+	if ( strlen( $d ) === 11 ) {
+		return substr( $d, 0, 3 ) . ' ' . substr( $d, 3, 4 ) . ' ' . substr( $d, 7 );
+	}
+	if ( strlen( $d ) === 10 || strlen( $d ) === 9 ) {
+		return substr( $d, 0, 3 ) . ' ' . substr( $d, 3, 3 ) . ' ' . substr( $d, 6 );
+	}
+	return trim( (string) $s );
+}
+
+function memoria_online( $id ) {
+	$g   = function ( $k ) use ( $id ) {
+		return (string) get_post_meta( $id, MEMORIA_META . $k, true );
+	};
+	$url = $g( 'raw_ourl' );
+	$mid = $g( 'raw_oid' );
+	if ( ! $url && ! $mid ) {
+		return array();
+	}
+	// ID di Zoom ricavato dal link, se non è stato scritto a parte.
+	if ( ! $mid && preg_match( '#zoom\.[a-z.]+/(?:j|w|s)/(\d{9,11})#i', $url, $m ) ) {
+		$mid = $m[1];
+	}
+	return array(
+		'url'      => $url,
+		'id'       => $mid ? memoria_online_fmt_id( $mid ) : '',
+		'pass'     => $g( 'raw_opass' ),
+		'note'     => $g( 'raw_onote' ),
+		'platform' => memoria_online_platform( $url ),
+	);
+}
+
+/** Il collegamento resta visibile fino al giorno dopo il funerale (poi non serve e invita intrusi). */
+function memoria_online_active( $id ) {
+	$f = (string) get_post_meta( $id, MEMORIA_META . 'raw_fdata', true );
+	return ! $f || current_time( 'Y-m-d' ) <= gmdate( 'Y-m-d', strtotime( $f . ' +1 day' ) );
+}
+
+/** Riga breve per manifesto e storia: "Zoom · ID 812 3456 7890 · passcode 4321". */
+function memoria_online_line( $id ) {
+	$o = memoria_online( $id );
+	if ( ! $o ) {
+		return '';
+	}
+	$a = array_filter( array( $o['platform'] ? $o['platform'] : 'Online', $o['id'] ? 'ID ' . $o['id'] : '', $o['pass'] ? 'passcode ' . $o['pass'] : '' ) );
+	return trim( implode( ' · ', $a ) . ( $o['note'] ? "\n" . $o['note'] : '' ) );
+}
+
+/** Riquadro "Partecipa online" sulla pagina del necrologio. */
+function memoria_online_box( $id ) {
+	$o = memoria_online( $id );
+	if ( ! $o || ! memoria_online_active( $id ) ) {
+		return '';
+	}
+	$p   = $o['platform'] ? $o['platform'] : 'il collegamento';
+	$h   = '<div class="nb-online"><h3>' . esc_html( memoria_t( 't_online' ) ) . '</h3>';
+	if ( $o['note'] ) {
+		$h .= '<p class="nb-on-note">' . esc_html( $o['note'] ) . '</p>';
+	}
+	if ( $o['url'] ) {
+		$h .= '<a class="memoria-btn nb-on-go" href="' . esc_url( $o['url'] ) . '" target="_blank" rel="noopener nofollow">Apri ' . esc_html( $p ) . '</a>';
+	}
+	if ( $o['id'] || $o['pass'] ) {
+		$h .= '<dl class="nb-on-data">';
+		foreach ( array( 'ID riunione' => $o['id'], 'Passcode' => $o['pass'] ) as $l => $v ) {
+			if ( $v ) {
+				$h .= '<div><dt>' . esc_html( $l ) . '</dt><dd><span>' . esc_html( $v ) . '</span><button type="button" class="nb-copy" data-copy="' . esc_attr( preg_replace( '/\s+/', '', $v ) ) . '">Copia</button></dd></div>';
+			}
+		}
+		$h .= '</dl>';
+	}
+	return $h . '</div>';
+}

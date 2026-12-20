@@ -64,6 +64,15 @@
 .nb-row dt{color:var(--m-muted);font-size:13px;padding-top:2px}
 .nb-row dd{margin:0;color:var(--m-ink)}
 .nb-text p{font-family:var(--m-fh)!important;font-size:var(--m-s-text)!important;line-height:1.75!important;color:var(--m-ink)!important;margin:0 0 16px!important;padding:0!important}
+.nb-online{margin-top:30px;padding:20px 24px;border:1px solid var(--m-acc);border-radius:var(--m-radius);background:var(--m-card)}
+.nb-online h3{font-family:var(--m-fh)!important;font-weight:500!important;font-size:21px!important;color:var(--m-ink)!important;margin:0 0 6px!important;padding:0!important}
+.nb-on-note{font-family:var(--m-fb)!important;font-size:var(--m-s-body)!important;color:var(--m-ink)!important;margin:0 0 4px!important}
+.nb-online .nb-on-go{background:var(--m-acc)!important;border-color:var(--m-acc)!important;color:var(--m-btn-text)!important;font-size:17px!important;min-height:52px;text-decoration:none!important}
+.nb-on-data{margin:14px 0 0;display:grid;gap:6px}
+.nb-on-data div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center}
+.nb-on-data dt{color:var(--m-muted);font-family:var(--m-fb);font-size:13px}
+.nb-on-data dd{margin:0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-family:var(--m-fb);font-size:20px;letter-spacing:.04em;color:var(--m-ink);font-variant-numeric:tabular-nums}
+.nb-copy{font:500 13px var(--m-fb)!important;padding:4px 10px!important;border:1px solid var(--m-rule)!important;border-radius:999px!important;background:transparent!important;color:var(--m-muted)!important;cursor:pointer;letter-spacing:0}
 .nb-note{margin-top:36px;padding:22px 24px;background:var(--m-card);border:1px solid var(--m-rule);border-radius:var(--m-radius)}
 .nb-note h3{font-family:var(--m-fh)!important;font-weight:500!important;font-size:21px!important;color:var(--m-ink)!important;margin:0 0 6px!important;padding:0!important}
 .nb-note p{font-family:var(--m-fb)!important;font-size:calc(var(--m-s-body) - 1px)!important;line-height:1.65!important;color:var(--m-muted)!important;margin:0 0 6px!important;padding:0!important}

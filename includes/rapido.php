@@ -151,6 +151,13 @@ add_action( 'init', function () {
 		'stesso' => ! empty( $_POST['ros_stesso'] ) ? 1 : 0,
 	);
 	$r_tipo = sanitize_key( wp_unslash( $_POST['ros_tipo'] ?? 'rosario' ) );
+	$o_url  = esc_url_raw( trim( (string) wp_unslash( $_POST['on_url'] ?? '' ) ), array( 'https', 'http' ) );
+	$onl    = array(
+		'ourl'  => $o_url,
+		'oid'   => sanitize_text_field( wp_unslash( $_POST['on_id'] ?? '' ) ),
+		'opass' => sanitize_text_field( wp_unslash( $_POST['on_pass'] ?? '' ) ),
+		'onote' => sanitize_text_field( wp_unslash( $_POST['on_note'] ?? '' ) ),
+	);
 	$dopo    = sanitize_key( wp_unslash( $_POST['dopo'] ?? '' ) );
 	$dopo    = isset( memoria_after_types()[ $dopo ] ) ? $dopo : '';
 	$dopo_l  = sanitize_text_field( wp_unslash( $_POST['dopo_luogo'] ?? '' ) );
@@ -203,6 +210,9 @@ add_action( 'init', function () {
 	}
 	update_post_meta( $id, MEMORIA_META . 'camera', str_replace( "\n", ', ', memoria_cam_text( $cam ) ) );
 	update_post_meta( $id, MEMORIA_META . 'rosario', str_replace( "\n", ', ', memoria_ros_text( $ros, $f_luogo ) ) );
+	foreach ( $onl as $k => $val ) {
+		update_post_meta( $id, MEMORIA_META . 'raw_' . $k, $val );
+	}
 	update_post_meta( $id, MEMORIA_META . 'raw_dopo', $dopo );
 	update_post_meta( $id, MEMORIA_META . 'raw_dopol', $dopo_l );
 	update_post_meta( $id, MEMORIA_META . 'dopo', memoria_after_text( $dopo, $dopo_l ) );
@@ -367,6 +377,10 @@ function memoria_q_values( $id ) {
 		'ros_luogo'  => $g( 'raw_rluogo' ) ?: $g( 'rosario' ),
 		'ros_stesso' => $g( 'raw_rstesso' ),
 		'ros_tipo'   => $g( 'raw_rtipo' ) ?: 'rosario',
+		'on_url'     => $g( 'raw_ourl' ),
+		'on_id'      => $g( 'raw_oid' ),
+		'on_pass'    => $g( 'raw_opass' ),
+		'on_note'    => $g( 'raw_onote' ),
 		'dopo'     => $g( 'raw_dopo' ),
 		'dopo_l'   => $g( 'raw_dopol' ),
 		'foto'     => has_post_thumbnail( $id ),
@@ -465,7 +479,7 @@ add_shortcode( 'necrologio_rapido', function () {
 	if ( $edit && MEMORIA_CPT !== get_post_type( $edit ) ) {
 		$edit = 0;
 	}
-	$v = $edit ? memoria_q_values( $edit ) : array( 'nome' => '', 'cognome' => '', 'coniuge_tipo' => '', 'coniuge' => '', 'nascita' => '', 'morte' => current_time( 'Y-m-d' ), 'luogo' => memoria_opt( 'q_place' ), 'f_data' => '', 'f_ora' => '', 'f_luogo' => '', 'testo' => '', 'famiglia' => '', 'cam_luogo' => '', 'cam_data' => '', 'cam_orari' => '', 'ros_data' => '', 'ros_ora' => '', 'ros_luogo' => '', 'ros_stesso' => '', 'ros_tipo' => 'rosario', 'dopo' => '', 'dopo_l' => '', 'foto' => false );
+	$v = $edit ? memoria_q_values( $edit ) : array( 'nome' => '', 'cognome' => '', 'coniuge_tipo' => '', 'coniuge' => '', 'nascita' => '', 'morte' => current_time( 'Y-m-d' ), 'luogo' => memoria_opt( 'q_place' ), 'f_data' => '', 'f_ora' => '', 'f_luogo' => '', 'testo' => '', 'famiglia' => '', 'cam_luogo' => '', 'cam_data' => '', 'cam_orari' => '', 'ros_data' => '', 'ros_ora' => '', 'ros_luogo' => '', 'ros_stesso' => '', 'ros_tipo' => 'rosario', 'on_url' => '', 'on_id' => '', 'on_pass' => '', 'on_note' => '', 'dopo' => '', 'dopo_l' => '', 'foto' => false );
 	$e = function ( $k ) use ( $v ) {
 		return esc_attr( $v[ $k ] );
 	};
@@ -488,7 +502,7 @@ add_shortcode( 'necrologio_rapido', function () {
 <fieldset><legend>Funerale</legend>
 <div class="row"><div><label for="nq_fdata">Giorno</label><input type="date" id="nq_fdata" name="f_data" value="' . $e( 'f_data' ) . '"></div><div><label for="nq_fora">Ora</label><input type="time" id="nq_fora" name="f_ora" value="' . $e( 'f_ora' ) . '"></div></div>
 <label for="nq_fluogo">Luogo<small>Es. Chiesa di Santa Teresa, via Santa Teresa 5</small></label><input type="text" id="nq_fluogo" name="f_luogo" list="memoria-luoghi" autocomplete="off" value="' . $e( 'f_luogo' ) . '">
-<details class="more"' . ( $v['cam_luogo'] || $v['cam_data'] || $v['ros_data'] || $v['ros_luogo'] || $v['dopo'] ? ' open' : '' ) . '><summary>Camera ardente, rosario o saluto, cremazione (facoltativi)</summary>
+<details class="more"' . ( $v['cam_luogo'] || $v['cam_data'] || $v['ros_data'] || $v['ros_luogo'] || $v['dopo'] || $v['on_url'] || $v['on_id'] ? ' open' : '' ) . '><summary>Camera ardente, rosario o saluto, collegamento online, cremazione (facoltativi)</summary>
 <fieldset class="sub"><legend>Camera ardente</legend>
 <label for="nq_cluogo">Luogo</label><input type="text" id="nq_cluogo" name="cam_luogo" list="memoria-luoghi" autocomplete="off" value="' . $e( 'cam_luogo' ) . '">
 <div class="row"><div><label for="nq_cdata">Giorno</label><input type="date" id="nq_cdata" name="cam_data" value="' . $e( 'cam_data' ) . '"></div><div><label for="nq_corari">Orari<small>Es. 9-12:30 e 14:30-18</small></label><input type="text" id="nq_corari" name="cam_orari" inputmode="text" value="' . $e( 'cam_orari' ) . '"></div></div>
@@ -504,6 +518,11 @@ add_shortcode( 'necrologio_rapido', function () {
 <div class="row"><div><label for="nq_rdata">Giorno</label><input type="date" id="nq_rdata" name="ros_data" value="' . $e( 'ros_data' ) . '"></div><div><label for="nq_rora">Ora</label><input type="time" id="nq_rora" name="ros_ora" value="' . $e( 'ros_ora' ) . '"></div></div>
 <label class="cons"><input type="checkbox" name="ros_stesso" id="nq_rstesso" value="1"' . checked( (bool) $v['ros_stesso'], true, false ) . '><span>Nello stesso luogo del funerale</span></label>
 <label for="nq_rluogo">Luogo</label><input type="text" id="nq_rluogo" name="ros_luogo" list="memoria-luoghi" autocomplete="off" value="' . $e( 'ros_luogo' ) . '">
+</fieldset>
+<fieldset class="sub"><legend>Collegamento online</legend>
+<label for="nq_ourl">Link della riunione o della diretta<small>Zoom, YouTube, Google Meet, Teams…</small></label><input type="url" id="nq_ourl" name="on_url" inputmode="url" autocomplete="off" placeholder="https://" value="' . $e( 'on_url' ) . '">
+<div class="row"><div><label for="nq_oid">ID riunione</label><input type="text" id="nq_oid" name="on_id" inputmode="numeric" autocomplete="off" value="' . $e( 'on_id' ) . '"></div><div><label for="nq_opass">Passcode</label><input type="text" id="nq_opass" name="on_pass" autocomplete="off" value="' . $e( 'on_pass' ) . '"></div></div>
+<label for="nq_onote">Nota<small>Es. Il discorso funebre inizia alle 15:00</small></label><input type="text" id="nq_onote" name="on_note" autocomplete="off" value="' . $e( 'on_note' ) . '">
 </fieldset>
 <fieldset class="sub"><legend>Dopo il funerale</legend>
 <div class="row"><div><label for="nq_dopo">Cosa</label><select id="nq_dopo" name="dopo">' . memoria_after_options( $v['dopo'] ) . '</select></div><div><label for="nq_dopol">Dove</label><input type="text" id="nq_dopol" name="dopo_luogo" list="memoria-luoghi" autocomplete="off" value="' . $e( 'dopo_l' ) . '"></div></div>

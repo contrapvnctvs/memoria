@@ -46,6 +46,9 @@ function memoria_render_single( $id, $content, $data = null ) {
 		$out .= '<dl class="nb-rows">' . $rows . '</dl>';
 	}
 	$out .= '<div class="nb-text">' . $content . '</div>';
+	if ( null === $data ) {
+		$out .= memoria_online_box( $id );
+	}
 	if ( $o['on_note'] ) {
 		$note = trim( memoria_t( 't_note_text' ) );
 		$out .= '<div class="nb-note"><h3>' . esc_html( memoria_t( 't_note_title' ) ) . '</h3>' . ( $note ? memoria_paras( $note ) : '' ) . memoria_tel_html( 'memoria-btn nb-call' ) . '</div>';

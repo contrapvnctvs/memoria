@@ -113,6 +113,16 @@
 		document.querySelectorAll('.nb-plate[data-necro]').forEach(initFlower);
 		document.querySelectorAll('.nb-qr-toggle').forEach(initQr);
 		document.querySelectorAll('.nb-share').forEach(initShare);
+		// Collegamento online: copia ID e passcode, misura i clic sul pulsante.
+		document.addEventListener('click', function (e) {
+			var c = e.target.closest && e.target.closest('.nb-copy');
+			if (c) {
+				var v = c.getAttribute('data-copy'), ok = function () { var t = c.textContent; c.textContent = 'Copiato'; setTimeout(function () { c.textContent = t; }, 1500); };
+				if (navigator.clipboard) navigator.clipboard.writeText(v).then(ok, function () {}); else { var i = document.createElement('textarea'); i.value = v; document.body.appendChild(i); i.select(); try { document.execCommand('copy'); ok(); } catch (x) {} i.remove(); }
+			}
+			var g = e.target.closest && e.target.closest('.nb-on-go');
+			if (g) track('memoria_online', { piattaforma: g.textContent.replace(/^Apri\s+/, '') });
+		});
 		// Chiamata dal necrologio o dall'elenco
 		document.addEventListener('click', function (e) {
 			var a = e.target.closest && e.target.closest('a[href^="tel:"]');
