@@ -1,7 +1,7 @@
 <?php
 /**
- * Indicizzazione: pagina elenco fuori da Google finché è vuota,
- * modulo rapido sempre fuori da Google e dalle sitemap.
+ * Indicizzazione: la pagina elenco e i necrologi restano indicizzabili;
+ * solo il modulo rapido sta sempre fuori da Google e dalle sitemap.
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -13,9 +13,6 @@ function memoria_is_list_page() {
 function memoria_robots_block() {
 	if ( memoria_is_q_page() ) {
 		return 'nofollow';
-	}
-	if ( memoria_opt( 'noindex_empty' ) && memoria_is_list_page() && ! memoria_has_necrologi() ) {
-		return 'follow';
 	}
 	return '';
 }

@@ -183,7 +183,6 @@ function memoria_schema() {
 				'Regole'                     => array(
 					'fl_hour'      => array( 'type' => 'select', 'label' => 'Fiori massimi all\'ora dallo stesso indirizzo', 'default' => '30', 'options' => array( '10' => '10', '30' => '30 (consigliato)', '60' => '60', '120' => '120 (eventi con molte persone dalla stessa rete)' ), 'help' => 'Ogni persona può lasciare un fiore al giorno per necrologio.' ),
 					'msg_max'      => array( 'type' => 'select', 'label' => 'Lunghezza massima di un messaggio', 'default' => '2000', 'options' => array( '500' => 'Breve (500 caratteri)', '1000' => 'Media (1.000 caratteri)', '2000' => 'Lunga (2.000 caratteri)', '4000' => 'Molto lunga (4.000 caratteri)' ) ),
-					'noindex_empty'=> $on + array( 'label' => 'Pagina elenco fuori da Google finché non ci sono necrologi' ),
 					'theme_compat' => array( 'type' => 'select', 'label' => 'Adattamento al tema', 'default' => 'auto', 'options' => array( 'auto' => 'Automatico', 'divi' => 'Divi', 'nessuno' => 'Nessuno' ), 'help' => 'Nasconde barra laterale e meta del tema sulle schede.' ),
 				),
 			),

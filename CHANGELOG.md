@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.19.3
+- Tolta la regola "pagina elenco fuori da Google finché non ci sono necrologi" e la sua impostazione: la pagina Necrologi è sempre indicizzabile.
+
 ## 1.19.2
 - Testo standard del necrologio con l'età accanto alla data: "Il 18 dicembre 2026, all'età di 86 anni, ci ha lasciati Maria Rossi." Nuovo segnaposto {eta}; nei testi standard salvati prima l'età si aggiunge da sola dopo {data}. Senza data di nascita (o con un'età impossibile) la frase resta come prima. Vale anche per l'importazione in massa.
 
