@@ -70,3 +70,16 @@
 .mf-palsel{max-width:340px}
 .mf-numrow input[type=number]{width:72px}
 .mf-ticks{display:flex;justify-content:space-between;font-size:10px;color:var(--mut);margin:2px 96px 0 0}
+
+/* Ricerca nelle impostazioni */
+.mt-search{position:relative;max-width:560px;margin:14px 0 0}
+.mt-search .dashicons{position:absolute;left:10px;top:9px;color:var(--mut)}
+.mt-search input{width:100%;padding:7px 90px 7px 36px;font-size:15px;border-radius:8px}
+.mt-search .mt-qn{position:absolute;right:12px;top:9px;color:var(--mut);font-size:13px}
+.mt-searching .mt-tabs{opacity:.4;pointer-events:none}
+.mt-searching .mt-panel{display:block}
+.mt-searching .mt-panel::before{content:attr(data-label);display:block;margin:18px 0 6px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.mt-searching .mt-panel.mt-miss,.mt-searching .mt-sec.mt-miss,.mt-searching .mf.mt-miss{display:none}
+.mt-searching .mf.mt-hit{box-shadow:0 0 0 2px var(--a),0 0 0 6px #fff;border-radius:4px;outline:6px solid transparent}
+.mt-searching .mt-none{display:block}
+.mt-none{display:none;margin:18px 0;color:var(--mut)}

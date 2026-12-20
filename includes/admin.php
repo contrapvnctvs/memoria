@@ -206,6 +206,7 @@ function memoria_settings_page() {
 		echo '<div class="notice notice-error"><p>Turnstile non è configurato: ' . ( 'auto' === memoria_opt( 'ts_mode' ) ? 'i messaggi sono protetti solo dal campo trappola' : 'i messaggi vengono tutti rifiutati' ) . '. Inserisci le chiavi in <a href="#antispam" class="mt-go">Anti-spam</a>.</p></div>';
 	}
 	$tabs = memoria_schema();
+	echo '<div class="mt-search"><span class="dashicons dashicons-search" aria-hidden="true"></span><input type="search" id="mt-q" placeholder="Cerca nelle impostazioni: QR, colore, telefono, Facebook…" aria-label="Cerca nelle impostazioni" autocomplete="off"><span class="mt-qn" id="mt-qn" aria-live="polite"></span></div>';
 	echo '<nav class="mt-tabs">';
 	foreach ( $tabs as $tk => $tab ) {
 		echo '<a href="#' . esc_attr( $tk ) . '" data-tab="' . esc_attr( $tk ) . '">' . esc_html( $tab['label'] ) . '</a>';
@@ -216,7 +217,7 @@ function memoria_settings_page() {
 	wp_nonce_field( 'memoria_save' );
 	echo '<input type="hidden" name="action" value="memoria_save"><input type="hidden" name="memoria_tab" value="aspetto">';
 	foreach ( $tabs as $tk => $tab ) {
-		echo '<div class="mt-panel" data-panel="' . esc_attr( $tk ) . '">';
+		echo '<div class="mt-panel" data-panel="' . esc_attr( $tk ) . '" data-label="' . esc_attr( $tab['label'] ) . '">';
 		foreach ( $tab['sections'] as $sec => $fields ) {
 			echo '<details class="mt-sec"><summary>' . esc_html( $sec ) . '<button type="button" class="mt-reset" title="Rimetti i valori predefiniti di questa sezione">Valori predefiniti</button></summary><div class="mt-grid">';
 			foreach ( $fields as $k => $def ) {
@@ -226,7 +227,7 @@ function memoria_settings_page() {
 		}
 		echo '</div>';
 	}
-	echo '<div class="mt-panel" data-panel="strumenti">';
+	echo '<div class="mt-panel" data-panel="strumenti" data-label="Esporta e importa">';
 	$export = $vals;
 	unset( $export['q_key'], $export['ts_secret'], $export['list_page'], $export['q_page'] );
 	echo '<details class="mt-sec"><summary>Esporta</summary><p class="mf-help">Copia queste impostazioni per usarle su un altro sito. Chiave del modulo rapido, secret di Turnstile e pagine non sono incluse.</p><textarea class="mf-code" rows="10" readonly onclick="this.select()">' . esc_textarea( wp_json_encode( $export, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) ) . '</textarea></details>';

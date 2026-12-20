@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.17.0
+- Impostazioni: campo di ricerca in alto. Cerca in tutte le schede (etichette, spiegazioni, opzioni dei menu, nomi delle sezioni), apre le sezioni con risultati, nasconde il resto e conta i risultati. Tasto / per andare alla ricerca, Esc per chiuderla.
+
 ## 1.16.1
 - Collegamento online: il passcode non è più pubblico. Sulla pagina restano il pulsante (con il link ripulito dal passcode incorporato ?pwd=) e l'ID, più la frase "Il passcode lo comunica la famiglia, oppure chiama il …". Mai nella storia, nell'immagine Facebook o nel testo del post.
 - Manifesto: casella "Passcode" (spenta di default) per stamparlo sul manifesto o nell'immagine per WhatsApp, che vanno a persone scelte.

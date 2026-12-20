@@ -20,6 +20,54 @@
 	document.querySelectorAll('.mt-go').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); show(a.getAttribute('href').slice(1)); }); });
 	show((location.hash || '#aspetto').slice(1));
 
+	// Ricerca nelle impostazioni: cerca in etichette, aiuti, opzioni, nomi delle sezioni e delle schede.
+	var q = document.getElementById('mt-q'), qn = document.getElementById('mt-qn'), wrap = form.closest('.memoria-admin') || document.body, opened = [], qt;
+	var norm = function (t) { return (t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };
+	var none = document.createElement('p'); none.className = 'mt-none'; none.textContent = 'Nessuna impostazione trovata.'; form.insertBefore(none, form.firstChild);
+	function search() {
+		var words = norm(q.value).trim().split(/\s+/).filter(Boolean), hits = 0;
+		opened.forEach(function (d) { d.open = false; }); opened = [];
+		document.querySelectorAll('.mt-miss,.mt-hit').forEach(function (e) { e.classList.remove('mt-miss', 'mt-hit'); });
+		wrap.classList.toggle('mt-searching', words.length > 0);
+		none.style.display = 'none';
+		if (!words.length) { qn.textContent = ''; show(tabInput.value || 'aspetto'); return; }
+		panels.forEach(function (p) {
+			var pHits = 0;
+			p.querySelectorAll('.mt-sec').forEach(function (sec) {
+				var secTxt = norm(p.getAttribute('data-label') + ' ' + (sec.querySelector('summary') || {}).textContent);
+				var fields = sec.querySelectorAll('.mf'), sHits = 0;
+				if (!fields.length) {
+					var t = secTxt + ' ' + norm(sec.textContent);
+					if (words.every(function (w) { return t.indexOf(w) >= 0; })) sHits++;
+				}
+				fields.forEach(function (f) {
+					var opts = Array.prototype.map.call(f.querySelectorAll('option'), function (o) { return o.text; }).join(' ');
+					var t = secTxt + ' ' + norm(f.textContent + ' ' + opts + ' ' + (f.getAttribute('data-key') || '').replace(/_/g, ' '));
+					var ok = words.every(function (w) { return t.indexOf(w) >= 0; });
+					f.classList.toggle('mt-miss', !ok); f.classList.toggle('mt-hit', ok);
+					if (ok) sHits++;
+				});
+				sec.classList.toggle('mt-miss', !sHits);
+				if (sHits && !sec.open) { sec.open = true; opened.push(sec); }
+				pHits += sHits;
+			});
+			p.classList.toggle('mt-miss', !pHits);
+			hits += pHits;
+		});
+		qn.textContent = hits ? hits + (hits === 1 ? ' risultato' : ' risultati') : '';
+		none.style.display = hits ? 'none' : 'block';
+	}
+	if (q) {
+		q.addEventListener('input', function () { clearTimeout(qt); qt = setTimeout(search, 120); });
+		q.addEventListener('keydown', function (e) { if (e.key === 'Escape') { q.value = ''; search(); } });
+		document.addEventListener('keydown', function (e) {
+			var tag = (document.activeElement || {}).tagName;
+			if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(tag) && !(document.activeElement || {}).isContentEditable) { e.preventDefault(); q.focus(); }
+		});
+		// Un clic su una scheda chiude la ricerca.
+		tabs.forEach(function (a) { a.addEventListener('click', function () { if (q.value) { q.value = ''; search(); } }); });
+	}
+
 	// Colori: hex <-> oklch
 	function hexToOklch(hex) {
 		var c = [1, 3, 5].map(function (i) {
