@@ -62,6 +62,7 @@ add_filter( 'wp_sitemaps_posts_query_args', function ( $args, $post_type ) {
 /*
  * Variabili per Rank Math (Titoli e meta). L'anteprima in bacheca mostra l'esempio;
  * sul sito il valore vero. Senza comune non resta una virgola appesa.
+ *   %necrologio_titolo%      "Mario Rossi (1946–2026) · Necrologio, Torino", entro 60 caratteri
  *   %necrologio%             "Necrologio, Torino" oppure "Necrologio"
  *   %necrologio_descrizione% anni, funerale (giorno, ora, luogo) e invito a lasciare un fiore
  */
@@ -106,6 +107,30 @@ function memoria_seo_descrizione( $id = 0 ) {
 	return $out;
 }
 
+/** Titolo completo: "Mario Rossi (1946–2026) · Necrologio, Torino", accorciato se supera 60 caratteri. */
+function memoria_seo_titolo_completo( $id = 0, $sep = '·' ) {
+	$id = $id ? $id : memoria_seo_id();
+	if ( ! $id ) {
+		return '';
+	}
+	$nome  = html_entity_decode( get_the_title( $id ), ENT_QUOTES, 'UTF-8' );
+	$y1    = memoria_year( memoria_meta( $id, 'nascita' ) );
+	$y2    = memoria_year( memoria_meta( $id, 'morte' ) );
+	$anni  = ( $y1 && $y2 ) ? ' (' . $y1 . '–' . $y2 . ')' : ( $y2 ? ' (' . $y2 . ')' : '' );
+	$luogo = memoria_meta( $id, 'luogo' );
+	$prove = array(
+		$nome . $anni . ' ' . $sep . ' Necrologio' . ( $luogo ? ', ' . $luogo : '' ),
+		$nome . $anni . ' ' . $sep . ' Necrologio',
+		$nome . ' ' . $sep . ' Necrologio',
+	);
+	foreach ( $prove as $t ) {
+		if ( mb_strlen( $t ) <= 60 ) {
+			return $t;
+		}
+	}
+	return $nome;
+}
+
 add_action( 'rank_math/vars/register_extra_replacements', function () {
 	if ( ! function_exists( 'rank_math_register_var_replacement' ) ) {
 		return;
@@ -117,6 +142,15 @@ add_action( 'rank_math/vars/register_extra_replacements', function () {
 		'example'     => 'Necrologio, Torino',
 	), function () {
 		return memoria_seo_titolo();
+	} );
+	rank_math_register_var_replacement( 'necrologio_titolo', array(
+		'name'        => 'Necrologio: titolo completo',
+		'description' => 'Memoria: "Mario Rossi (1946–2026) · Necrologio, Torino". Sopra i 60 caratteri toglie prima il comune, poi gli anni.',
+		'variable'    => 'necrologio_titolo',
+		'example'     => 'Mario Rossi (1946–2026) · Necrologio, Torino',
+	), function () {
+		$sep = function_exists( 'rank_math_get_settings' ) ? html_entity_decode( (string) rank_math_get_settings( 'titles.title_separator', '·' ), ENT_QUOTES, 'UTF-8' ) : '·';
+		return memoria_seo_titolo_completo( 0, $sep ? $sep : '·' );
 	} );
 	rank_math_register_var_replacement( 'necrologio_descrizione', array(
 		'name'        => 'Necrologio: descrizione',

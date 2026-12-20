@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.21.1
+- Variabile Rank Math %necrologio_titolo%: "Mario Rossi (1946–2026) · Necrologio, Torino". Se supera 60 caratteri toglie prima il comune, poi gli anni.
+
 ## 1.21.0
 - Variabili per Rank Math: %necrologio% ("Necrologio, Torino", senza virgola appesa se manca il comune) e %necrologio_descrizione% (nome, anni, giorno, ora e luogo del funerale, entro 160 caratteri).
 
