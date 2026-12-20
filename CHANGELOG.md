@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.12.0
+- Necrologi → Importa: necrologi passati in massa da CSV (Excel) o righe incollate, con modello da scaricare, controllo riga per riga (date, doppioni, foto) prima di creare qualsiasi cosa, bozze o pubblicati, data del necrologio = data della scomparsa, foto prese da Media per nome del file o da un indirizzo https. Nessuna email.
+- Widget "Necrologi" in bacheca: messaggi da approvare, necrologi e fiori del mese, funerali dei prossimi 7 giorni con link al manifesto, ultimi necrologi, pulsanti rapidi.
+
 ## 1.11.0
 - QR code: 5 disegni pronti al posto di puntini/occhi separati (fluido, linee verticali, linee orizzontali, fluido con occhi tondi, quadratini morbidi con occhi a foglia), scelti anche cliccando sulle miniature dell'anteprima.
 - QR in negativo (chiaro su scuro): sul piede viola del manifesto niente riquadro bianco.
