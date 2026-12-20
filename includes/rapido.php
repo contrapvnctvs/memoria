@@ -155,7 +155,7 @@ add_action( 'init', function () {
 	$onl    = array(
 		'ourl'  => $o_url,
 		'oid'   => sanitize_text_field( wp_unslash( $_POST['on_id'] ?? '' ) ),
-		'opass' => sanitize_text_field( wp_unslash( $_POST['on_pass'] ?? '' ) ),
+		'opass' => '', // il passcode non si raccoglie più: non deve finire sul sito
 		'onote' => sanitize_text_field( wp_unslash( $_POST['on_note'] ?? '' ) ),
 	);
 	$dopo    = sanitize_key( wp_unslash( $_POST['dopo'] ?? '' ) );
@@ -377,7 +377,6 @@ function memoria_q_values( $id ) {
 		'social_ok'  => $g( 'raw_social' ),
 		'on_url'     => $g( 'raw_ourl' ),
 		'on_id'      => $g( 'raw_oid' ),
-		'on_pass'    => $g( 'raw_opass' ),
 		'on_note'    => $g( 'raw_onote' ),
 		'dopo'     => $g( 'raw_dopo' ),
 		'dopo_l'   => $g( 'raw_dopol' ),
@@ -471,6 +470,7 @@ function memoria_q_css() {
 .memoria-q details.more .sub h4+select{margin-top:8px}
 .memoria-q .cons{margin:0;font-size:16px;line-height:1.4}
 .memoria-q .cons.sm{margin-top:12px;font-size:15px}
+.memoria-q p.hint{margin:10px 0 0;font-size:13.5px;line-height:1.45;color:oklch(48% 0.02 290)}
 .memoria-q .cbox{display:flex;flex-direction:column;gap:14px;background:oklch(98% 0.006 290)}
 .memoria-q form[enctype]>button[type=submit]{margin-top:2px}
 /* Tema: niente colonna laterale, titolo doppio e chat di WhatsApp su questa pagina di servizio */
@@ -534,7 +534,7 @@ add_shortcode( 'necrologio_rapido', function () {
 	if ( $edit && MEMORIA_CPT !== get_post_type( $edit ) ) {
 		$edit = 0;
 	}
-	$v = $edit ? memoria_q_values( $edit ) : array( 'nome' => '', 'cognome' => '', 'coniuge_tipo' => '', 'coniuge' => '', 'nascita' => '', 'morte' => current_time( 'Y-m-d' ), 'luogo' => memoria_opt( 'q_place' ), 'f_data' => '', 'f_ora' => '', 'f_luogo' => '', 'testo' => '', 'famiglia' => '', 'cam_luogo' => '', 'cam_data' => '', 'cam_orari' => '', 'ros_data' => '', 'ros_ora' => '', 'ros_luogo' => '', 'ros_stesso' => '', 'ros_tipo' => 'rosario', 'social_ok' => '', 'on_url' => '', 'on_id' => '', 'on_pass' => '', 'on_note' => '', 'dopo' => '', 'dopo_l' => '', 'foto' => false );
+	$v = $edit ? memoria_q_values( $edit ) : array( 'nome' => '', 'cognome' => '', 'coniuge_tipo' => '', 'coniuge' => '', 'nascita' => '', 'morte' => current_time( 'Y-m-d' ), 'luogo' => memoria_opt( 'q_place' ), 'f_data' => '', 'f_ora' => '', 'f_luogo' => '', 'testo' => '', 'famiglia' => '', 'cam_luogo' => '', 'cam_data' => '', 'cam_orari' => '', 'ros_data' => '', 'ros_ora' => '', 'ros_luogo' => '', 'ros_stesso' => '', 'ros_tipo' => 'rosario', 'social_ok' => '', 'on_url' => '', 'on_id' => '', 'on_note' => '', 'dopo' => '', 'dopo_l' => '', 'foto' => false );
 	$e = function ( $k ) use ( $v ) {
 		return esc_attr( $v[ $k ] );
 	};
@@ -579,8 +579,8 @@ add_shortcode( 'necrologio_rapido', function () {
 </div>
 <div class="sub"><h4>Collegamento online</h4>
 <label for="nq_ourl">Link</label><input type="url" id="nq_ourl" name="on_url" inputmode="url" autocomplete="off" placeholder="https:// Zoom, YouTube, Meet…" value="' . $e( 'on_url' ) . '">
-<div class="row"><div><label for="nq_oid">ID riunione</label><input type="text" id="nq_oid" name="on_id" inputmode="numeric" autocomplete="off" value="' . $e( 'on_id' ) . '"></div><div><label for="nq_opass">Passcode</label><input type="text" id="nq_opass" name="on_pass" autocomplete="off" value="' . $e( 'on_pass' ) . '"></div></div>
-<label for="nq_onote">Nota</label><input type="text" id="nq_onote" name="on_note" autocomplete="off" placeholder="Es. Il discorso inizia alle 15:00" value="' . $e( 'on_note' ) . '">
+<div class="row"><div><label for="nq_oid">ID riunione</label><input type="text" id="nq_oid" name="on_id" inputmode="numeric" autocomplete="off" value="' . $e( 'on_id' ) . '"></div><div><label for="nq_onote">Nota</label><input type="text" id="nq_onote" name="on_note" autocomplete="off" placeholder="Inizia alle 15:00" value="' . $e( 'on_note' ) . '"></div></div>
+<p class="hint">Il passcode non va scritto qui: lo comunica la famiglia a chi partecipa. Su Zoom attiva la sala d\'attesa.</p>
 </div>
 <div class="sub"><h4>Dopo il funerale</h4>
 <div class="row"><div><select id="nq_dopo" name="dopo" aria-label="Dopo il funerale">' . memoria_after_options( $v['dopo'] ) . '</select></div><div><input type="text" id="nq_dopol" name="dopo_luogo" list="memoria-luoghi" autocomplete="off" placeholder="Dove" aria-label="Dove" value="' . $e( 'dopo_l' ) . '"></div></div>

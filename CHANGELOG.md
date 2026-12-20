@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.19.1
+- Modulo rapido: tolto il campo Passcode. ID riunione e Nota sulla stessa riga, con l'avviso che il passcode lo comunica la famiglia e di attivare la sala d'attesa. Il controllo prima di pubblicare lo ricorda per i link di Zoom. I passcode salvati prima si cancellano alla prima modifica del necrologio.
+
 ## 1.19.0
 - Modulo rapido più compatto e più arioso: quattro schede (Defunto, Funerale, Altro facoltativo, Annuncio) più i consensi, con spazio uniforme fra le schede e campi più stretti dentro. Suggerimenti come testo di esempio nei campi invece che su righe in più. "Cognome del marito" compare solo se si sceglie coniugata o vedova; il luogo del rosario sparisce con "nello stesso luogo del funerale". Foto con un unico pulsante grande. Niente più riquadri annidati nei facoltativi.
 

@@ -124,8 +124,7 @@
 		if ((f('ros_stesso') || {}).checked && !v('f_luogo').trim()) warns.push('Rosario "nello stesso luogo del funerale", ma il luogo del funerale è vuoto.');
 		var ou = v('on_url').trim();
 		if (ou && !/^https?:\/\/[^\s.]+\.[^\s]+$/i.test(ou)) warns.push('Il link del collegamento online non sembra un indirizzo valido (deve iniziare con https://).');
-		if (/zoom\./i.test(ou) && !v('on_pass').trim() && !/pwd=/.test(ou)) warns.push('Zoom senza passcode: il link sarà sulla pagina pubblica e chiunque lo trovi può entrare. Meglio attivare passcode e sala d\'attesa.');
-		if (/pwd=/.test(ou) && !v('on_pass').trim()) warns.push('Il link contiene il passcode: sulla pagina lo tolgo, ma allora scrivi il passcode nel suo campo, così la famiglia lo può dare a chi partecipa.');
+		if (/zoom\./i.test(ou)) warns.push('Zoom: il link sarà sulla pagina pubblica. Assicurati che la riunione abbia passcode e sala d\'attesa; il passcode lo dà la famiglia.');
 		if (v('coniuge_tipo') && !v('coniuge').trim()) warns.push('Hai scelto coniugata o vedova, ma manca il cognome del marito.');
 		if (v('dopo') && !v('dopo_luogo').trim()) warns.push('Hai scelto "' + f('dopo').selectedOptions[0].text.toLowerCase() + '" ma manca il luogo.');
 
@@ -158,7 +157,7 @@
 		if (v('cam_luogo') || cd) r.push('Camera ardente: ' + (cd ? fmt(cd) : '') + (v('cam_orari') ? ', ' + esc(v('cam_orari')) : '') + (v('cam_luogo') ? ', ' + esc(v('cam_luogo')) : ''));
 		if (v('ros_luogo') || rd) r.push(((f('ros_tipo') && f('ros_tipo').selectedIndex >= 0) ? f('ros_tipo').options[f('ros_tipo').selectedIndex].text : 'Rosario') + ': ' + (rd ? fmt(rd) : '') + (v('ros_ora') ? ', ore ' + v('ros_ora') : '') + ', ' + ((f('ros_stesso') || {}).checked ? 'nello stesso luogo del funerale' : esc(v('ros_luogo'))));
 		if (fd || v('f_luogo')) r.push('Funerale: ' + (fd ? fmt(fd) : '') + (v('f_ora') ? ', ore ' + v('f_ora') : '') + (v('f_luogo') ? ', ' + esc(v('f_luogo')) : ''));
-		if (v('on_url') || v('on_id')) r.push('Online: ' + esc(v('on_url') ? v('on_url').replace(/^https?:\/\//, '').split('/')[0] : '') + (v('on_id') ? ' · ID ' + esc(v('on_id')) : '') + (v('on_pass') ? ' · passcode ' + esc(v('on_pass')) : ''));
+		if (v('on_url') || v('on_id')) r.push('Online: ' + esc(v('on_url') ? v('on_url').replace(/^https?:\/\//, '').split('/')[0] : '') + (v('on_id') ? ' · ID ' + esc(v('on_id')) : ''));
 		if (v('dopo')) r.push(f('dopo').selectedOptions[0].text + (v('dopo_luogo') ? ': ' + esc(v('dopo_luogo')) : ''));
 		var ph = f('foto');
 		r.push('Facebook: ' + ((f('social_ok') || {}).checked ? 'sì, con il consenso della famiglia' : 'no'));
