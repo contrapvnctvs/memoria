@@ -72,6 +72,7 @@
 .nb-on-data div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center}
 .nb-on-data dt{color:var(--m-muted);font-family:var(--m-fb);font-size:13px}
 .nb-on-data dd{margin:0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-family:var(--m-fb);font-size:20px;letter-spacing:.04em;color:var(--m-ink);font-variant-numeric:tabular-nums}
+.nb-on-pass{font-family:var(--m-fb)!important;font-size:14px!important;color:var(--m-muted)!important;margin:12px 0 0!important}
 .nb-copy{font:500 13px var(--m-fb)!important;padding:4px 10px!important;border:1px solid var(--m-rule)!important;border-radius:999px!important;background:transparent!important;color:var(--m-muted)!important;cursor:pointer;letter-spacing:0}
 .nb-note{margin-top:36px;padding:22px 24px;background:var(--m-card);border:1px solid var(--m-rule);border-radius:var(--m-radius)}
 .nb-note h3{font-family:var(--m-fh)!important;font-weight:500!important;font-size:21px!important;color:var(--m-ink)!important;margin:0 0 6px!important;padding:0!important}

@@ -417,13 +417,21 @@ function memoria_online_active( $id ) {
 	return ! $f || current_time( 'Y-m-d' ) <= gmdate( 'Y-m-d', strtotime( $f . ' +1 day' ) );
 }
 
-/** Riga breve per manifesto e storia: "Zoom · ID 812 3456 7890 · passcode 4321". */
-function memoria_online_line( $id ) {
+/** Link pubblico: senza il passcode incorporato (?pwd=), altrimenti chiunque trovi la pagina entra con un clic. */
+function memoria_online_public_url( $url ) {
+	return $url ? remove_query_arg( array( 'pwd', 'passcode', 'password' ), $url ) : '';
+}
+
+/**
+ * Riga breve per manifesto e storia: "Zoom · ID 812 3456 7890".
+ * Il passcode non va mai sulle cose pubbliche (pagina, storia, Facebook): solo su richiesta, per il manifesto stampato e l'email allo staff.
+ */
+function memoria_online_line( $id, $with_pass = false ) {
 	$o = memoria_online( $id );
 	if ( ! $o ) {
 		return '';
 	}
-	$a = array_filter( array( $o['platform'] ? $o['platform'] : 'Online', $o['id'] ? 'ID ' . $o['id'] : '', $o['pass'] ? 'passcode ' . $o['pass'] : '' ) );
+	$a = array_filter( array( $o['platform'] ? $o['platform'] : 'Online', $o['id'] ? 'ID ' . $o['id'] : '', $with_pass && $o['pass'] ? 'passcode ' . $o['pass'] : '' ) );
 	return trim( implode( ' · ', $a ) . ( $o['note'] ? "\n" . $o['note'] : '' ) );
 }
 
@@ -439,16 +447,20 @@ function memoria_online_box( $id ) {
 		$h .= '<p class="nb-on-note">' . esc_html( $o['note'] ) . '</p>';
 	}
 	if ( $o['url'] ) {
-		$h .= '<a class="memoria-btn nb-on-go" href="' . esc_url( $o['url'] ) . '" target="_blank" rel="noopener nofollow">Apri ' . esc_html( $p ) . '</a>';
+		$h .= '<a class="memoria-btn nb-on-go" href="' . esc_url( memoria_online_public_url( $o['url'] ) ) . '" target="_blank" rel="noopener nofollow">Apri ' . esc_html( $p ) . '</a>';
 	}
-	if ( $o['id'] || $o['pass'] ) {
+	if ( $o['id'] ) {
 		$h .= '<dl class="nb-on-data">';
-		foreach ( array( 'ID riunione' => $o['id'], 'Passcode' => $o['pass'] ) as $l => $v ) {
+		foreach ( array( 'ID riunione' => $o['id'] ) as $l => $v ) {
 			if ( $v ) {
 				$h .= '<div><dt>' . esc_html( $l ) . '</dt><dd><span>' . esc_html( $v ) . '</span><button type="button" class="nb-copy" data-copy="' . esc_attr( preg_replace( '/\s+/', '', $v ) ) . '">Copia</button></dd></div>';
 			}
 		}
 		$h .= '</dl>';
+	}
+	if ( $o['pass'] || ( $o['url'] && false !== strpos( $o['url'], 'pwd=' ) ) ) {
+		$tel = trim( (string) memoria_opt( 'tel' ) );
+		$h  .= '<p class="nb-on-pass">Il passcode per entrare lo comunica la famiglia' . ( $tel ? ', oppure chiama il <a href="tel:' . esc_attr( preg_replace( '/[^\d+]/', '', $tel ) ) . '">' . esc_html( $tel ) . '</a>' : '' ) . '.</p>';
 	}
 	return $h . '</div>';
 }

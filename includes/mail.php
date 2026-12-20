@@ -75,9 +75,10 @@ function memoria_mail_published( $id, $edit = false ) {
 			$rows[ 't_rosary' === $lab ? memoria_ros_label( $id ) : memoria_t( $lab ) ] = $v;
 		}
 	}
-	$onl = memoria_online_line( $id );
+	$onl = memoria_online_line( $id, true );
 	if ( $onl ) {
-		$rows['Online'] = str_replace( "\n", ' · ', $onl );
+		$o_full         = memoria_online( $id );
+		$rows['Online'] = str_replace( "\n", ' · ', $onl ) . ( $o_full['url'] ? ' · ' . $o_full['url'] : '' );
 	}
 	$photo = get_the_post_thumbnail_url( $id, 'medium' );
 	$body  = wp_kses( (string) get_post_field( 'post_content', $id ), array( 'p' => array(), 'br' => array(), 'strong' => array(), 'em' => array() ) );

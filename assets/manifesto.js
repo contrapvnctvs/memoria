@@ -185,6 +185,9 @@
 		frame();
 		$('qrbox').classList.toggle('hide', !o.qr && !social);
 		$('qru').textContent = o.fmt === 'f45' ? C.url.split('/')[0] : C.url;
+		// Passcode: solo se scelto, e mai nei formati social (storia, Facebook) che finiscono in pubblico.
+		var pwl = $('pwl');
+		if (pwl) { pwl.textContent = C.pass ? 'Passcode: ' + C.pass : ''; pwl.classList.toggle('hide', !(o.pw && C.pass && !social)); }
 		blocks.forEach(function (k) { var e = el(k); if (e) e.textContent = val(k); });
 		$('print').classList.toggle('hide', social);
 		$('img').textContent = social ? 'Scarica immagine' : 'Immagine per WhatsApp';
@@ -271,8 +274,8 @@
 		var s = $('o-' + k); s.value = o[k];
 		s.addEventListener('change', function () { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); o[k] = s.value; render(); markDirty(); });
 	});
-	['foto', 'bw', 'qr'].forEach(function (k) {
-		var c = $('o-' + k); c.checked = !!o[k];
+	['foto', 'bw', 'qr', 'pw'].forEach(function (k) {
+		var c = $('o-' + k); if (!c) return; c.checked = !!o[k];
 		if (k === 'foto' && !C.photo) { c.disabled = true; c.parentNode.title = 'Nessuna foto nel necrologio'; }
 		c.addEventListener('change', function () { o[k] = c.checked ? 1 : 0; render(); markDirty(); });
 	});

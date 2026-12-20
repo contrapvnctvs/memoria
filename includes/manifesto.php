@@ -269,6 +269,7 @@ function memoria_ajax_manifesto_save() {
 		'foto' => ! empty( $o['foto'] ) ? 1 : 0,
 		'bw'   => ! empty( $o['bw'] ) ? 1 : 0,
 		'qr'   => ! empty( $o['qr'] ) ? 1 : 0,
+		'pw'   => ! empty( $o['pw'] ) ? 1 : 0,
 	);
 	$texts = array();
 	foreach ( (array) ( $in['texts'] ?? array() ) as $t => $blocks ) {
@@ -328,6 +329,7 @@ function memoria_manifesto_page( $id ) {
 		'qr'       => memoria_qr_target( $id, 'manifesto' ),
 		'url'      => preg_replace( '#^https?://(www\.)?#', '', untrailingslashit( get_permalink( $id ) ) ),
 		'qrtxt'    => memoria_t( 't_man_qr' ),
+		'pass'     => (string) ( memoria_online( $id )['pass'] ?? '' ),
 		'fb'       => memoria_fb_ok( $id ) ? array( 'caption' => memoria_fb_caption( $id ), 'comment' => memoria_fb_comment( $id ) ) : null,
 		'agency'   => memoria_agency(),
 		'info'     => $info,
@@ -380,6 +382,7 @@ echo $sel( 'o-g', 'Per', array( 'f' => 'lei', 'm' => 'lui', 'n' => 'neutro' ) );
 <label><input type="checkbox" id="o-foto"> Foto</label>
 <label><input type="checkbox" id="o-bw"> B/N</label>
 <label><input type="checkbox" id="o-qr"> QR</label>
+<?php if ( ( memoria_online( $id )['pass'] ?? '' ) ) : ?><label title="Solo sul manifesto stampato e nell'immagine per WhatsApp: mai sulla pagina, nella storia o su Facebook"><input type="checkbox" id="o-pw"> Passcode</label><?php endif; ?>
 <button type="button" id="reset" title="Rimette i testi proposti per questo tipo">Testi originali</button>
 <button type="button" id="save">Salva</button>
 <button type="button" class="pri" id="img">Immagine per WhatsApp</button>
@@ -414,7 +417,8 @@ echo $ce( 'age', 'Età o anni' ); // phpcs:ignore
 echo $row( 'cam', 'Dove e orari' ); // phpcs:ignore
 echo $row( 'ros', 'Giorno, ora e luogo' ); // phpcs:ignore
 echo $row( 'fun', 'Giorno, ora e luogo' ); // phpcs:ignore
-echo $row( 'onl', 'Zoom · ID riunione · passcode' ); // phpcs:ignore
+echo $row( 'onl', 'Zoom · ID riunione' ); // phpcs:ignore
+?><div class="pwline hide" id="pwl"></div><?php
 ?>
 </div>
 <?php
@@ -545,6 +549,7 @@ body.exp .s-lilla .brand img{box-shadow:none}
 .s-lilla.f-story .brand{grid-column:1/-1;grid-row:1;justify-self:center;margin:0 0 calc(18 * var(--u) * var(--fs));gap:calc(10 * var(--u))}
 .s-lilla.f-story .brand img{width:calc(34 * var(--u));height:calc(34 * var(--u));border-radius:calc(8 * var(--u))}
 .s-lilla.f-story .ev .p{white-space:pre-line}
+.s-lilla .pwline{grid-column:2;margin-top:calc(-8 * var(--u) * var(--fs));font-size:calc(18 * var(--u) * var(--fs));line-height:1.32;color:var(--m-ink)}
 .s-lilla.f-story .brand.logo{width:calc(250 * var(--u))}
 .s-lilla.f-story .brand b{font-size:calc(18 * var(--u))}
 .s-lilla.f-story .brand small{font-size:calc(8.5 * var(--u));margin-top:calc(4 * var(--u))}

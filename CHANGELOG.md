@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.16.1
+- Collegamento online: il passcode non è più pubblico. Sulla pagina restano il pulsante (con il link ripulito dal passcode incorporato ?pwd=) e l'ID, più la frase "Il passcode lo comunica la famiglia, oppure chiama il …". Mai nella storia, nell'immagine Facebook o nel testo del post.
+- Manifesto: casella "Passcode" (spenta di default) per stamparlo sul manifesto o nell'immagine per WhatsApp, che vanno a persone scelte.
+- L'email allo staff riporta passcode e link completo.
+
 ## 1.16.0
 - Email di notifica in HTML (con versione solo testo): necrologio completo (foto, date, camera ardente, rosario, funerale, collegamento online, testo intero) e pulsanti chiari: Apri il necrologio, Invia su WhatsApp, Manifesto immagine e PDF, Prepara il post Facebook (se c'è il consenso), Correggi o togli dal sito. I link di stampa funzionano anche senza essere collegati.
 - Stessa cornice per l'email delle condoglianze da approvare.

@@ -124,7 +124,8 @@
 		if ((f('ros_stesso') || {}).checked && !v('f_luogo').trim()) warns.push('Rosario "nello stesso luogo del funerale", ma il luogo del funerale è vuoto.');
 		var ou = v('on_url').trim();
 		if (ou && !/^https?:\/\/[^\s.]+\.[^\s]+$/i.test(ou)) warns.push('Il link del collegamento online non sembra un indirizzo valido (deve iniziare con https://).');
-		if (/zoom\./i.test(ou) && !v('on_pass').trim() && !/pwd=/.test(ou)) warns.push('Zoom senza passcode: il link sarà pubblico sulla pagina, chiunque lo trovi può entrare. Meglio attivare passcode o sala d\'attesa.');
+		if (/zoom\./i.test(ou) && !v('on_pass').trim() && !/pwd=/.test(ou)) warns.push('Zoom senza passcode: il link sarà sulla pagina pubblica e chiunque lo trovi può entrare. Meglio attivare passcode e sala d\'attesa.');
+		if (/pwd=/.test(ou) && !v('on_pass').trim()) warns.push('Il link contiene il passcode: sulla pagina lo tolgo, ma allora scrivi il passcode nel suo campo, così la famiglia lo può dare a chi partecipa.');
 		if (v('coniuge_tipo') && !v('coniuge').trim()) warns.push('Hai scelto coniugata o vedova, ma manca il cognome del marito.');
 		if (v('dopo') && !v('dopo_luogo').trim()) warns.push('Hai scelto "' + f('dopo').selectedOptions[0].text.toLowerCase() + '" ma manca il luogo.');
 
