@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.20.1
+- Riquadro "Dati del necrologio" in bacheca rifatto con i campi separati del modulo rapido: date con calendario, giorno, ora e luogo distinti per funerale, camera ardente e rosario, collegamento online, dopo il funerale. Le righe della scheda si ricompongono da questi campi.
+- Salvataggio unico per bacheca e modulo rapido (memoria_details_parse/save): stessi testi da entrambe le parti.
+- Necrologi scritti a mano in passato: i testi vecchi restano visibili e non si perdono salvando.
+- Corretto: con "nello stesso luogo del funerale" il campo luogo del rosario non si riempie più con il testo composto.
+
 ## 1.20.0
 - Dati strutturati schema.org Person su ogni necrologio: nome, nome e cognome separati, data di nascita, data di scomparsa, foto e parenti collegati (spouse, parent, children, sibling). Si spengono da Impostazioni › Cosa mostrare.
 - Necrologi collegati della stessa famiglia: riquadro "Famiglia" in bacheca e sezione "Famiglia" nel modulo rapido. Il collegamento è reciproco (padre ↔ figlio), l'etichetta segue il genere ("Madre", "Padre"); "coniugata/vedova" vale come donna.

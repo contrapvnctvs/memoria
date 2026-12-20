@@ -34,41 +34,77 @@ add_action( 'init', function () {
 }, 99 );
 
 add_action( 'add_meta_boxes', function () {
-	add_meta_box( 'memoria_dati', 'Dati del necrologio', function ( $post ) {
-		wp_nonce_field( 'memoria_dati', 'memoria_dati_nonce' );
-		foreach ( memoria_fields_meta() as $k => $l ) {
-			printf(
-				'<p><label for="memoria_%1$s"><strong>%2$s</strong></label><br><input type="text" class="widefat" id="memoria_%1$s" name="memoria_%1$s" value="%3$s"></p>',
-				esc_attr( $k ), esc_html( $l ), esc_attr( memoria_meta( $post->ID, $k ) )
-			);
-		}
-		echo '<p>Nome e cognome: titolo. Foto: "Immagine in evidenza". Testo del necrologio: editor qui sopra. Pubblicare solo con il consenso della famiglia.</p>';
-		echo '<p><label for="memoria_famiglia"><strong>Email della famiglia</strong> (facoltativa)</label><br><input type="email" class="widefat" id="memoria_famiglia" name="memoria_famiglia" value="' . esc_attr( get_post_meta( $post->ID, MEMORIA_META . 'famiglia', true ) ) . '"><br><span class="description">Riceve le email di approvazione dei messaggi se in Impostazioni › Anti-spam è previsto.</span></p>';
-		echo '<p><label for="memoria_fiori_n"><strong>Fiori lasciati</strong></label><br><input type="number" min="0" id="memoria_fiori_n" name="memoria_fiori_n" value="' . (int) memoria_fiori( $post->ID ) . '" style="width:110px"></p>';
-		if ( 'publish' === $post->post_status ) {
-			echo '<p><strong>Da stampare:</strong> ' . memoria_print_links( $post->ID ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput
-		}
-	}, MEMORIA_CPT, 'normal', 'high' );
+	add_meta_box( 'memoria_dati', 'Dati del necrologio', 'memoria_dati_box', MEMORIA_CPT, 'normal', 'high' );
 } );
+
+/** Riquadro in bacheca: stessi campi separati del modulo rapido (giorno, ora e luogo distinti). */
+function memoria_dati_box( $post ) {
+	wp_nonce_field( 'memoria_dati', 'memoria_dati_nonce' );
+	$v   = memoria_q_values( $post->ID );
+	$e   = function ( $k ) use ( $v ) {
+		return esc_attr( (string) ( $v[ $k ] ?? '' ) );
+	};
+	$in  = function ( $k, $label, $type = 'text', $extra = '' ) use ( $e ) {
+		return '<p class="mdx-f"><label for="mq_' . $k . '">' . esc_html( $label ) . '</label><input type="' . $type . '" id="mq_' . $k . '" name="mq[' . $k . ']" value="' . $e( $k ) . '"' . $extra . '></p>';
+	};
+	$pl  = ' list="memoria-luoghi-adm" autocomplete="off"';
+	$old = function ( $k, $raw ) use ( $post, $v ) {
+		$t = memoria_meta( $post->ID, $k );
+		return ( $t && ! $v[ $raw ] ) ? '<p class="description mdx-old">Scritto prima: ' . esc_html( $t ) . '</p>' : '';
+	};
+	$ros = '<select id="mq_ros_tipo" name="mq[ros_tipo]">';
+	foreach ( memoria_ros_types() as $k => $l ) {
+		$ros .= '<option value="' . esc_attr( $k ) . '"' . selected( $v['ros_tipo'], $k, false ) . '>' . esc_html( $l ) . '</option>';
+	}
+	$ros .= '</select>';
+	echo '<style>
+#memoria_dati .mdx{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:4px 28px}
+#memoria_dati fieldset{margin:0 0 14px;padding:0;min-width:0}
+#memoria_dati legend{font-weight:600;font-size:14px;padding:0;margin:10px 0 2px}
+#memoria_dati .mdx-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#memoria_dati .mdx-f{margin:6px 0}
+#memoria_dati .mdx-f label{display:block;color:#50575e;margin-bottom:2px}
+#memoria_dati .mdx-f input:not([type=checkbox]),#memoria_dati .mdx-f select{width:100%;max-width:none;box-sizing:border-box}
+#memoria_dati .mdx-f label:has(input[type=checkbox]){color:inherit}
+#memoria_dati .mdx-old{margin:-2px 0 6px;font-style:italic}
+</style><div class="mdx">'; // phpcs:ignore WordPress.Security.EscapeOutput
+	echo '<fieldset><legend>Defunto</legend><div class="mdx-row">' . $in( 'nascita', 'Nato/a il', 'date' ) . $in( 'morte', 'Mancato/a il', 'date' ) . '</div>' . $old( 'nascita', 'nascita' ) . $old( 'morte', 'morte' ) . $in( 'luogo', 'Comune' ) . '</fieldset>'; // phpcs:ignore WordPress.Security.EscapeOutput
+	echo '<fieldset><legend>Funerale</legend><div class="mdx-row">' . $in( 'f_data', 'Giorno', 'date' ) . $in( 'f_ora', 'Ora', 'time' ) . '</div>' . $in( 'f_luogo', 'Luogo', 'text', $pl ) . '</fieldset>'; // phpcs:ignore WordPress.Security.EscapeOutput
+	echo '<fieldset><legend>Camera ardente</legend><div class="mdx-row">' . $in( 'cam_data', 'Giorno', 'date' ) . $in( 'cam_orari', 'Orari', 'text', ' placeholder="9-12 e 15-18"' ) . '</div>' . $in( 'cam_luogo', 'Luogo', 'text', $pl ) . '</fieldset>'; // phpcs:ignore WordPress.Security.EscapeOutput
+	echo '<fieldset><legend>Rosario, veglia o saluto</legend><p class="mdx-f"><label for="mq_ros_tipo">Cosa si scrive</label>' . $ros . '</p><div class="mdx-row">' . $in( 'ros_data', 'Giorno', 'date' ) . $in( 'ros_ora', 'Ora', 'time' ) . '</div><p class="mdx-f"><label><input type="checkbox" name="mq[ros_stesso]" value="1"' . checked( (bool) $v['ros_stesso'], true, false ) . '> Nello stesso luogo del funerale</label></p>' . $in( 'ros_luogo', 'Luogo (se diverso)', 'text', $pl ) . '</fieldset>'; // phpcs:ignore WordPress.Security.EscapeOutput
+	echo '<fieldset><legend>Collegamento online</legend>' . $in( 'on_url', 'Link', 'url', ' placeholder="https:// Zoom, YouTube, Meet…"' ) . '<div class="mdx-row">' . $in( 'on_id', 'ID riunione' ) . $in( 'on_note', 'Nota' ) . '</div><p class="description">Il passcode non va scritto: lo comunica la famiglia.</p></fieldset>'; // phpcs:ignore WordPress.Security.EscapeOutput
+	echo '<fieldset><legend>Dopo il funerale</legend><div class="mdx-row"><p class="mdx-f"><label for="mq_dopo">Cosa</label><select id="mq_dopo" name="mq[dopo]">' . memoria_after_options( $v['dopo'] ) . '</select></p>' . $in( 'dopo_l', 'Dove', 'text', $pl ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput
+	echo '<p class="mdx-f"><label for="memoria_famiglia">Email della famiglia (facoltativa)</label><input type="email" id="memoria_famiglia" name="memoria_famiglia" value="' . esc_attr( get_post_meta( $post->ID, MEMORIA_META . 'famiglia', true ) ) . '"></p>';
+	echo '<p class="mdx-f"><label for="memoria_fiori_n">Fiori lasciati</label><input type="number" min="0" id="memoria_fiori_n" name="memoria_fiori_n" value="' . (int) memoria_fiori( $post->ID ) . '" style="width:110px"></p></fieldset></div>';
+	echo '<script>(function(){var c=document.querySelector(\'[name="mq[ros_stesso]"]\'),l=document.getElementById("mq_ros_luogo");if(!c||!l)return;var w=l.closest("p");function t(){w.hidden=c.checked;}c.addEventListener("change",t);t();})();</script>';
+	echo '<datalist id="memoria-luoghi-adm">';
+	foreach ( memoria_places() as $p ) {
+		echo '<option value="' . esc_attr( $p ) . '">';
+	}
+	echo '</datalist><p class="description">Nome e cognome: titolo. Foto: "Immagine in evidenza". Testo: editor qui sopra. Le righe della scheda e il manifesto si compongono da questi campi. Pubblicare solo con il consenso della famiglia.</p>';
+	if ( 'publish' === $post->post_status ) {
+		echo '<p><strong>Da stampare:</strong> ' . memoria_print_links( $post->ID ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput
+	}
+}
 
 add_action( 'save_post_' . MEMORIA_CPT, function ( $id ) {
 	if ( ! isset( $_POST['memoria_dati_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['memoria_dati_nonce'] ) ), 'memoria_dati' ) ) {
 		return;
 	}
-	if ( ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) || ! current_user_can( 'edit_post', $id ) ) {
+	if ( ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) || wp_is_post_revision( $id ) || ! current_user_can( 'edit_post', $id ) ) {
 		return;
 	}
-	foreach ( array_keys( memoria_fields_meta() ) as $k ) {
-		if ( isset( $_POST[ 'memoria_' . $k ] ) ) {
-			$v = sanitize_text_field( wp_unslash( $_POST[ 'memoria_' . $k ] ) );
-			if ( $v !== memoria_meta( $id, $k ) ) {
-				// Cambiato a mano: i valori grezzi del modulo rapido non valgono più.
-				$raw = array( 'nascita' => array( 'raw_nascita' ), 'morte' => array( 'raw_morte' ), 'funerale' => array( 'raw_fdata', 'raw_fora', 'raw_fluogo' ), 'dopo' => array( 'raw_dopo', 'raw_dopol' ) );
-				foreach ( $raw[ $k ] ?? array() as $r ) {
-					delete_post_meta( $id, MEMORIA_META . $r );
-				}
+	if ( isset( $_POST['mq'] ) && is_array( $_POST['mq'] ) ) {
+		$src = wp_unslash( $_POST['mq'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		$src['dopo_luogo'] = $src['dopo_l'] ?? '';
+		$x = memoria_details_parse( $src );
+		// Date scritte a mano in passato e non leggibili: restano finché non si sceglie una data.
+		$prev = array( 'nascita' => memoria_meta( $id, 'nascita' ), 'morte' => memoria_meta( $id, 'morte' ) );
+		memoria_details_save( $id, $x );
+		foreach ( $prev as $k => $t ) {
+			if ( ! $x[ $k ] && $t && ! memoria_parse_it_date( $t ) ) {
+				update_post_meta( $id, MEMORIA_META . $k, $t );
 			}
-			update_post_meta( $id, MEMORIA_META . $k, $v );
 		}
 	}
 	if ( isset( $_POST['memoria_famiglia'] ) ) {

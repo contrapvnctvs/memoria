@@ -125,42 +125,8 @@ add_action( 'init', function () {
 		wp_safe_redirect( add_query_arg( array_filter( array( 'err' => 'dati', 'edit' => $edit ?: null ) ), $back ) );
 		exit;
 	}
-	$raw = array();
-	foreach ( array( 'nascita', 'morte', 'f_data' ) as $k ) {
-		$v         = sanitize_text_field( wp_unslash( $_POST[ $k ] ?? '' ) );
-		$raw[ $k ] = preg_match( '/^\d{4}-\d{2}-\d{2}$/', $v ) ? $v : '';
-	}
-	$f_ora   = sanitize_text_field( wp_unslash( $_POST['f_ora'] ?? '' ) );
-	$f_ora   = preg_match( '/^\d{1,2}:\d{2}$/', $f_ora ) ? $f_ora : '';
-	$f_luogo = sanitize_text_field( wp_unslash( $_POST['f_luogo'] ?? '' ) );
-	$luogo   = sanitize_text_field( wp_unslash( $_POST['luogo'] ?? '' ) );
-	$pd = function ( $k ) {
-		$v = sanitize_text_field( wp_unslash( $_POST[ $k ] ?? '' ) );
-		return preg_match( '/^\d{4}-\d{2}-\d{2}$/', $v ) ? $v : '';
-	};
-	$cam = array(
-		'luogo' => sanitize_text_field( wp_unslash( $_POST['cam_luogo'] ?? '' ) ),
-		'data'  => $pd( 'cam_data' ),
-		'orari' => memoria_orari( sanitize_text_field( wp_unslash( $_POST['cam_orari'] ?? '' ) ) ),
-	);
-	$r_ora = sanitize_text_field( wp_unslash( $_POST['ros_ora'] ?? '' ) );
-	$ros   = array(
-		'data'   => $pd( 'ros_data' ),
-		'ora'    => preg_match( '/^\d{1,2}:\d{2}$/', $r_ora ) ? $r_ora : '',
-		'luogo'  => sanitize_text_field( wp_unslash( $_POST['ros_luogo'] ?? '' ) ),
-		'stesso' => ! empty( $_POST['ros_stesso'] ) ? 1 : 0,
-	);
-	$r_tipo = sanitize_key( wp_unslash( $_POST['ros_tipo'] ?? 'rosario' ) );
-	$o_url  = esc_url_raw( trim( (string) wp_unslash( $_POST['on_url'] ?? '' ) ), array( 'https', 'http' ) );
-	$onl    = array(
-		'ourl'  => $o_url,
-		'oid'   => sanitize_text_field( wp_unslash( $_POST['on_id'] ?? '' ) ),
-		'opass' => '', // il passcode non si raccoglie più: non deve finire sul sito
-		'onote' => sanitize_text_field( wp_unslash( $_POST['on_note'] ?? '' ) ),
-	);
-	$dopo    = sanitize_key( wp_unslash( $_POST['dopo'] ?? '' ) );
-	$dopo    = isset( memoria_after_types()[ $dopo ] ) ? $dopo : '';
-	$dopo_l  = sanitize_text_field( wp_unslash( $_POST['dopo_luogo'] ?? '' ) );
+	$x      = memoria_details_parse( wp_unslash( $_POST ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+	$raw    = array( 'nascita' => $x['nascita'], 'morte' => $x['morte'] );
 	$testo   = sanitize_textarea_field( wp_unslash( $_POST['testo'] ?? '' ) );
 	$fam     = sanitize_email( wp_unslash( $_POST['famiglia'] ?? '' ) );
 	$morte   = memoria_it_date( $raw['morte'] );
@@ -191,39 +157,20 @@ add_action( 'init', function () {
 		wp_safe_redirect( add_query_arg( 'err', 'salvataggio', $back ) );
 		exit;
 	}
-	update_post_meta( $id, MEMORIA_META . 'nascita', memoria_it_date( $raw['nascita'] ) );
-	update_post_meta( $id, MEMORIA_META . 'morte', $morte );
-	update_post_meta( $id, MEMORIA_META . 'luogo', $luogo );
-	update_post_meta( $id, MEMORIA_META . 'funerale', memoria_funeral_text( $raw['f_data'], $f_ora, $f_luogo ) );
-	update_post_meta( $id, MEMORIA_META . 'raw_nascita', $raw['nascita'] );
-	update_post_meta( $id, MEMORIA_META . 'raw_morte', $raw['morte'] );
-	update_post_meta( $id, MEMORIA_META . 'raw_fdata', $raw['f_data'] );
-	update_post_meta( $id, MEMORIA_META . 'raw_fora', $f_ora );
-	update_post_meta( $id, MEMORIA_META . 'raw_fluogo', $f_luogo );
+	memoria_details_save( $id, $x );
 	update_post_meta( $id, MEMORIA_META . 'famiglia', $fam );
 	update_post_meta( $id, MEMORIA_META . 'raw_nomep', $nomep );
 	update_post_meta( $id, MEMORIA_META . 'raw_cognome', $cognome );
 	update_post_meta( $id, MEMORIA_META . 'raw_contipo', $con_t );
 	update_post_meta( $id, MEMORIA_META . 'raw_coniuge', $coniuge );
-	foreach ( array( 'cluogo' => $cam['luogo'], 'cdata' => $cam['data'], 'corari' => $cam['orari'], 'rdata' => $ros['data'], 'rora' => $ros['ora'], 'rluogo' => $ros['luogo'], 'rstesso' => $ros['stesso'], 'rtipo' => isset( memoria_ros_types()[ $r_tipo ] ) ? $r_tipo : 'rosario' ) as $k => $val ) {
-		update_post_meta( $id, MEMORIA_META . 'raw_' . $k, $val );
-	}
-	update_post_meta( $id, MEMORIA_META . 'camera', str_replace( "\n", ', ', memoria_cam_text( $cam ) ) );
-	update_post_meta( $id, MEMORIA_META . 'rosario', str_replace( "\n", ', ', memoria_ros_text( $ros, $f_luogo ) ) );
 	$soc = (string) get_post_meta( $id, MEMORIA_META . 'raw_social', true );
 	update_post_meta( $id, MEMORIA_META . 'raw_social', ! empty( $_POST['social_ok'] ) ? ( $soc ? $soc : current_time( 'mysql' ) ) : '' );
-	foreach ( $onl as $k => $val ) {
-		update_post_meta( $id, MEMORIA_META . 'raw_' . $k, $val );
-	}
-	update_post_meta( $id, MEMORIA_META . 'raw_dopo', $dopo );
 	$gen = sanitize_key( wp_unslash( $_POST['genere'] ?? '' ) );
 	update_post_meta( $id, MEMORIA_META . 'genere', in_array( $gen, array( 'u', 'd' ), true ) ? $gen : '' );
 	$lg = absint( $_POST['lg_id'] ?? 0 );
 	if ( $lg && function_exists( 'memoria_legami_add' ) ) {
 		memoria_legami_add( $id, $lg, sanitize_key( wp_unslash( $_POST['lg_rel'] ?? '' ) ) );
 	}
-	update_post_meta( $id, MEMORIA_META . 'raw_dopol', $dopo_l );
-	update_post_meta( $id, MEMORIA_META . 'dopo', memoria_after_text( $dopo, $dopo_l ) );
 	if ( ! $edit ) {
 		update_post_meta( $id, MEMORIA_META . 'consenso', current_time( 'mysql' ) );
 	}
@@ -372,12 +319,12 @@ function memoria_q_values( $id ) {
 		'f_luogo'  => $raw ? $g( 'raw_fluogo' ) : memoria_meta( $id, 'funerale' ),
 		'testo'    => preg_replace( "/\n{3,}/", "\n\n", $txt ),
 		'famiglia' => $g( 'famiglia' ),
-		'cam_luogo'  => $g( 'raw_cluogo' ) ?: $g( 'camera' ),
+		'cam_luogo'  => $g( 'raw_cluogo' ) ?: ( $g( 'raw_cdata' ) || $g( 'raw_corari' ) ? '' : $g( 'camera' ) ),
 		'cam_data'   => $g( 'raw_cdata' ),
 		'cam_orari'  => $g( 'raw_corari' ),
 		'ros_data'   => $g( 'raw_rdata' ),
 		'ros_ora'    => $g( 'raw_rora' ),
-		'ros_luogo'  => $g( 'raw_rluogo' ) ?: $g( 'rosario' ),
+		'ros_luogo'  => $g( 'raw_rluogo' ) ?: ( $g( 'raw_rdata' ) || $g( 'raw_rora' ) || $g( 'raw_rstesso' ) ? '' : $g( 'rosario' ) ),
 		'ros_stesso' => $g( 'raw_rstesso' ),
 		'ros_tipo'   => $g( 'raw_rtipo' ) ?: 'rosario',
 		'social_ok'  => $g( 'raw_social' ),
@@ -663,4 +610,65 @@ function memoria_q_family_sub( $edit, $genere ) {
 		. '<label for="nq_lgrel">Chi è per questa persona</label><select id="nq_lgrel" name="lg_rel">' . memoria_rel_options() . '</select>'
 		. '<label for="nq_gen">Questa persona è</label><select id="nq_gen" name="genere">' . memoria_genere_options( $genere ) . '</select>'
 		. '<p class="hint">Solo se la famiglia è d\'accordo. Il collegamento compare su entrambi i necrologi.</p></div>';
+}
+
+/** Dati del necrologio a campi separati, da un modulo (rapido o bacheca). $src: valori senza slash. */
+function memoria_details_parse( $src ) {
+	$s = function ( $k ) use ( $src ) {
+		return sanitize_text_field( (string) ( $src[ $k ] ?? '' ) );
+	};
+	$d = function ( $k ) use ( $s ) {
+		return preg_match( '/^\d{4}-\d{2}-\d{2}$/', $s( $k ) ) ? $s( $k ) : '';
+	};
+	$t = function ( $k ) use ( $s ) {
+		return preg_match( '/^\d{1,2}:\d{2}$/', $s( $k ) ) ? $s( $k ) : '';
+	};
+	$dopo  = sanitize_key( $s( 'dopo' ) );
+	$rtipo = sanitize_key( $s( 'ros_tipo' ) );
+	return array(
+		'nascita' => $d( 'nascita' ),
+		'morte'   => $d( 'morte' ),
+		'luogo'   => $s( 'luogo' ),
+		'f_data'  => $d( 'f_data' ),
+		'f_ora'   => $t( 'f_ora' ),
+		'f_luogo' => $s( 'f_luogo' ),
+		'cam'     => array( 'luogo' => $s( 'cam_luogo' ), 'data' => $d( 'cam_data' ), 'orari' => memoria_orari( $s( 'cam_orari' ) ) ),
+		'ros'     => array( 'data' => $d( 'ros_data' ), 'ora' => $t( 'ros_ora' ), 'luogo' => $s( 'ros_luogo' ), 'stesso' => empty( $src['ros_stesso'] ) ? 0 : 1 ),
+		'rtipo'   => isset( memoria_ros_types()[ $rtipo ] ) ? $rtipo : 'rosario',
+		'onl'     => array(
+			'ourl'  => esc_url_raw( trim( (string) ( $src['on_url'] ?? '' ) ), array( 'https', 'http' ) ),
+			'oid'   => $s( 'on_id' ),
+			'opass' => '', // il passcode non si raccoglie: non deve finire sul sito
+			'onote' => $s( 'on_note' ),
+		),
+		'dopo'    => isset( memoria_after_types()[ $dopo ] ) ? $dopo : '',
+		'dopo_l'  => $s( 'dopo_luogo' ),
+	);
+}
+
+/** Salva i dati separati e i testi che ne derivano (righe della scheda, manifesto). */
+function memoria_details_save( $id, $x ) {
+	$m = function ( $k, $v ) use ( $id ) {
+		update_post_meta( $id, MEMORIA_META . $k, $v );
+	};
+	$m( 'nascita', memoria_it_date( $x['nascita'] ) );
+	$m( 'morte', memoria_it_date( $x['morte'] ) );
+	$m( 'luogo', $x['luogo'] );
+	$m( 'funerale', memoria_funeral_text( $x['f_data'], $x['f_ora'], $x['f_luogo'] ) );
+	$m( 'raw_nascita', $x['nascita'] );
+	$m( 'raw_morte', $x['morte'] );
+	$m( 'raw_fdata', $x['f_data'] );
+	$m( 'raw_fora', $x['f_ora'] );
+	$m( 'raw_fluogo', $x['f_luogo'] );
+	foreach ( array( 'cluogo' => $x['cam']['luogo'], 'cdata' => $x['cam']['data'], 'corari' => $x['cam']['orari'], 'rdata' => $x['ros']['data'], 'rora' => $x['ros']['ora'], 'rluogo' => $x['ros']['luogo'], 'rstesso' => $x['ros']['stesso'], 'rtipo' => $x['rtipo'] ) as $k => $v ) {
+		$m( 'raw_' . $k, $v );
+	}
+	$m( 'camera', str_replace( "\n", ', ', memoria_cam_text( $x['cam'] ) ) );
+	$m( 'rosario', str_replace( "\n", ', ', memoria_ros_text( $x['ros'], $x['f_luogo'] ) ) );
+	foreach ( $x['onl'] as $k => $v ) {
+		$m( 'raw_' . $k, $v );
+	}
+	$m( 'raw_dopo', $x['dopo'] );
+	$m( 'raw_dopol', $x['dopo_l'] );
+	$m( 'dopo', memoria_after_text( $x['dopo'], $x['dopo_l'] ) );
 }
