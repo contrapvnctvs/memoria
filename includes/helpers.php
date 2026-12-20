@@ -466,7 +466,8 @@ function memoria_fb_caption( $id ) {
 	$fun   = (string) get_post_meta( $id, MEMORIA_META . 'funerale', true );
 	$t     = $morte ? "Ci ha lasciati {$name}, il {$morte}." : "Ci ha lasciati {$name}.";
 	if ( $fun ) {
-		$t .= "\n\nFunerale: {$fun}.";
+		$fun = mb_strtolower( mb_substr( $fun, 0, 1 ) ) . mb_substr( $fun, 1 ); // "martedì 22 dicembre", non "Martedì"
+		$t  .= "\n\nFunerale: {$fun}.";
 	}
 	$onl = memoria_online( $id );
 	if ( $onl && memoria_online_active( $id ) ) {

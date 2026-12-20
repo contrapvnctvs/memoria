@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.14.1
+- Testo del post Facebook: giorno della settimana in minuscolo dopo "Funerale:".
+
 ## 1.14.0
 - Facebook, fase 1 (a mano): nel modulo rapido la casella "La famiglia acconsente anche alla pubblicazione sulla pagina Facebook". Solo con il consenso compaiono "Prepara il post Facebook" (dopo la pubblicazione e nel widget della bacheca) e il pulsante Facebook nel manifesto: immagine 4:5 (1080×1350), testo del post da copiare senza link, link con UTM (utm_source=facebook, utm_content=post) da copiare per il primo commento, collegamento a Meta Business Suite.
 - Nuovo formato del manifesto "Post Facebook 4:5": senza QR (dallo schermo non si inquadra), con il nome del sito.
