@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.18.0
+- Pagina "Pubblica necrologio" ottimizzata per il telefono: pulsante Pubblica sempre visibile in basso; campi con etichette lunghe uno sotto l'altro e campi affiancati allineati; pulsante grande per la foto; sezione dei facoltativi e "Mostra gli altri" come barre facili da toccare; campo del link online con lo stesso stile degli altri; bordo evidente sul campo attivo; margini ridotti.
+- Su questa pagina di servizio il tema non mostra colonna laterale, titolo doppio e chat di WhatsApp.
+- Elenco dei necrologi pubblicati: i primi 6, gli altri con "Mostra gli altri".
+
 ## 1.17.0
 - Impostazioni: campo di ricerca in alto. Cerca in tutte le schede (etichette, spiegazioni, opzioni dei menu, nomi delle sezioni), apre le sezioni con risultati, nasconde il resto e conta i risultati. Tasto / per andare alla ricerca, Esc per chiuderla.
 
