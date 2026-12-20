@@ -218,7 +218,7 @@ function memoria_settings_page() {
 	foreach ( $tabs as $tk => $tab ) {
 		echo '<div class="mt-panel" data-panel="' . esc_attr( $tk ) . '">';
 		foreach ( $tab['sections'] as $sec => $fields ) {
-			echo '<details class="mt-sec" open><summary>' . esc_html( $sec ) . '<button type="button" class="mt-reset" title="Rimetti i valori predefiniti di questa sezione">Valori predefiniti</button></summary><div class="mt-grid">';
+			echo '<details class="mt-sec"><summary>' . esc_html( $sec ) . '<button type="button" class="mt-reset" title="Rimetti i valori predefiniti di questa sezione">Valori predefiniti</button></summary><div class="mt-grid">';
 			foreach ( $fields as $k => $def ) {
 				echo memoria_field_html( $k, $def, $vals[ $k ] ); // phpcs:ignore WordPress.Security.EscapeOutput
 			}
@@ -229,8 +229,8 @@ function memoria_settings_page() {
 	echo '<div class="mt-panel" data-panel="strumenti">';
 	$export = $vals;
 	unset( $export['q_key'], $export['ts_secret'], $export['list_page'], $export['q_page'] );
-	echo '<details class="mt-sec" open><summary>Esporta</summary><p class="mf-help">Copia queste impostazioni per usarle su un altro sito. Chiave del modulo rapido, secret di Turnstile e pagine non sono incluse.</p><textarea class="mf-code" rows="10" readonly onclick="this.select()">' . esc_textarea( wp_json_encode( $export, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) ) . '</textarea></details>';
-	echo '<details class="mt-sec" open><summary>Importa</summary><p class="mf-help">Incolla le impostazioni esportate da un altro sito e premi "Importa".</p><textarea class="mf-code" name="memoria_import" rows="6" placeholder="{ ... }"></textarea><p><button type="submit" class="button" name="memoria_do_import" value="1" onclick="return this.form.memoria_import.value.trim()!==\'\';">Importa</button></p></details>';
+	echo '<details class="mt-sec"><summary>Esporta</summary><p class="mf-help">Copia queste impostazioni per usarle su un altro sito. Chiave del modulo rapido, secret di Turnstile e pagine non sono incluse.</p><textarea class="mf-code" rows="10" readonly onclick="this.select()">' . esc_textarea( wp_json_encode( $export, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) ) . '</textarea></details>';
+	echo '<details class="mt-sec"><summary>Importa</summary><p class="mf-help">Incolla le impostazioni esportate da un altro sito e premi "Importa".</p><textarea class="mf-code" name="memoria_import" rows="6" placeholder="{ ... }"></textarea><p><button type="submit" class="button" name="memoria_do_import" value="1" onclick="return this.form.memoria_import.value.trim()!==\'\';">Importa</button></p></details>';
 	echo '<details class="mt-sec"><summary>Ripristina tutto</summary><p class="mf-help">Rimette aspetto, testi e funzioni come all\'installazione. Contatti, pagine e chiavi restano.</p><p><button type="submit" class="button" name="memoria_reset" value="1" onclick="return confirm(\'Ripristinare tutte le impostazioni predefinite?\');">Ripristina</button></p></details>';
 	echo '</div>';
 	echo '<div class="mt-save"><button type="submit" class="button button-primary button-hero">Salva le impostazioni</button><span class="mt-dirty">Modifiche non salvate</span></div>';

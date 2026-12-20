@@ -309,7 +309,11 @@
 	if (C.telsub) { var sm = document.createElement('small'); sm.textContent = C.telsub; $('tel').appendChild(sm); }
 	$('qrt').textContent = C.qrtxt;
 	$('qru').textContent = C.url;
-	if (window.memoriaQR) $('qrimg').src = memoriaQR.url(C.qr, { margin: 1 });
+	if (window.memoriaQR) {
+		var negQR = !!(window.memoriaQRcfg || {}).neg;
+		$('qrimg').src = memoriaQR.url(C.qr, { margin: negQR ? 2 : 1 });
+		$('qrimg').classList.toggle('neg', negQR);
+	}
 
 	if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
 	var img = $('ph'); if (img && !img.complete) img.addEventListener('load', render);

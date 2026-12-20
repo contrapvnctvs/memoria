@@ -264,8 +264,8 @@ function memoria_qr_logo() {
 /** Configurazione del disegno del QR per assets/qr-style.js (colori in esadecimale: più sicuri dentro l'SVG). */
 function memoria_qr_cfg() {
 	return array(
-		'dots'  => (string) memoria_opt( 'qr_dots' ),
-		'eyes'  => (string) memoria_opt( 'qr_eyes' ),
+		'style' => (string) memoria_opt( 'qr_style' ),
+		'neg'   => (bool) memoria_opt( 'qr_neg' ),
 		'color' => memoria_hex( (string) memoria_opt( 'qr_color' ), '#2e2350' ),
 		'eye'   => memoria_hex( (string) memoria_opt( 'qr_eye_color' ), '#2e2350' ),
 		'logo'  => memoria_qr_logo(),

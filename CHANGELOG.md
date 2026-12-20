@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.11.0
+- QR code: 5 disegni pronti al posto di puntini/occhi separati (fluido, linee verticali, linee orizzontali, fluido con occhi tondi, quadratini morbidi con occhi a foglia), scelti anche cliccando sulle miniature dell'anteprima.
+- QR in negativo (chiaro su scuro): sul piede viola del manifesto niente riquadro bianco.
+- Impostazioni: tutti i pannelli partono chiusi.
+
 ## 1.10.0
 - Manifesto: logo come nell'intestazione del sito (icona + scritta), preso dal logo di Divi o da Impostazioni → Manifesto: logo (SVG); la scritta prende il viola del manifesto, anche nell'immagine e nel PDF.
 - Tolti lo stile classico e la scelta del simbolo (croce/rametto): il manifesto è solo lilla. I manifesti salvati con lo stile classico si riaprono in lilla.

@@ -252,12 +252,27 @@
 		var col = fieldVal('qr_color'), eye = fieldVal('qr_eye_color');
 		var logoUrl = fieldVal('qr_logo') ? (fieldVal('qr_logo_url') || cfg.siteIcon || '') : '';
 		toData(logoUrl).then(function (logo) {
-			qrBox.innerHTML = memoriaQR.svg(cfg.qrDemo || location.origin + '/?nq=1234q', { dots: fieldVal('qr_dots'), eyes: fieldVal('qr_eyes'), color: oklchToHex(col) || col, eye: oklchToHex(eye) || eye, logo: logo, margin: 1 });
+			var neg = !!fieldVal('qr_neg'), base = { color: oklchToHex(col) || col, eye: oklchToHex(eye) || eye, logo: logo, margin: neg ? 2 : 1, neg: neg };
+			qrBox.innerHTML = memoriaQR.svg(cfg.qrDemo || location.origin + '/?nq=1234q', Object.assign({ style: fieldVal('qr_style') }, base));
+			// Miniature dei 5 disegni: un clic sceglie quello.
+			var sel = form.querySelector('[name="m[qr_style]"]'), th = document.getElementById('mf-qrthumbs');
+			if (sel && !th) { th = document.createElement('div'); th.id = 'mf-qrthumbs'; th.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin:10px 0'; qrBox.parentNode.insertBefore(th, qrBox.nextSibling); }
+			if (th && sel) {
+				th.innerHTML = '';
+				[].forEach.call(sel.options, function (op) {
+					var b = document.createElement('button');
+					b.type = 'button'; b.title = op.text;
+					b.style.cssText = 'width:72px;height:72px;padding:3px;border-radius:6px;cursor:pointer;background:#fff;border:2px solid ' + (op.value === sel.value ? '#2271b1' : '#ddd');
+					b.innerHTML = memoriaQR.svg(cfg.qrDemo || location.origin + '/?nq=1234q', Object.assign({ style: op.value }, base, { logo: '' }));
+					b.addEventListener('click', function () { sel.value = op.value; sel.dispatchEvent(new Event('change', { bubbles: true })); });
+					th.appendChild(b);
+				});
+			}
 			var w = document.getElementById('mf-qrwarn');
 			if (w) w.hidden = Math.max(lightness(col), lightness(eye)) <= 55;
 		});
 	}
-	['qr_dots', 'qr_eyes', 'qr_color', 'qr_eye_color', 'qr_logo', 'qr_logo_url'].forEach(function (k) {
+	['qr_style', 'qr_neg', 'qr_color', 'qr_eye_color', 'qr_logo', 'qr_logo_url'].forEach(function (k) {
 		form.querySelectorAll('[name="m[' + k + ']"]').forEach(function (e) { e.addEventListener('input', qrPrev); e.addEventListener('change', qrPrev); });
 	});
 	form.querySelectorAll('.mf-color[data-key^="qr_"] .mf-sw, .mf-color[data-key^="qr_"] input[type=color]').forEach(function (e) { e.addEventListener('click', function () { setTimeout(qrPrev, 0); }); e.addEventListener('input', function () { setTimeout(qrPrev, 0); }); });

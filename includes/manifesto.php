@@ -508,6 +508,7 @@ body.exp .s-lilla .brand img{box-shadow:none}
 .s-lilla.mrg .foot{padding:0 calc(10 * var(--u)) 0 calc(24 * var(--u))}
 .s-lilla.mrg .qrbox p{color:var(--viola2)}
 .s-lilla.mrg .qrbox img{padding:0;background:none}
+.s-lilla .qrbox img.neg{padding:0;background:none;border-radius:calc(4 * var(--u))}
 /* orizzontale */
 .s-lilla.L-o .inner{grid-template-columns:calc(392 * var(--u)) 1fr}
 .s-lilla.L-o .phw{width:calc(312 * var(--u));height:calc(410 * var(--u))}
