@@ -226,4 +226,40 @@
 	if (ph) ph.addEventListener('change', function () { photo = ph.checked; preview(); });
 	fit();
 	preview();
+
+	// --- Codice QR: scelta del logo e anteprima dal vivo
+	document.querySelectorAll('.mf-media-pick').forEach(function (b) {
+		b.addEventListener('click', function () {
+			if (!window.wp || !wp.media) return;
+			var inp = b.parentNode.querySelector('input'), fr = wp.media({ title: 'Logo del QR code', library: { type: 'image' }, multiple: false });
+			fr.on('select', function () { inp.value = fr.state().get('selection').first().get('url'); changed(inp); qrPrev(); });
+			fr.open();
+		});
+	});
+	var qrBox = document.getElementById('mf-qrprev'), logoCache = {};
+	function fieldVal(k) { var e = form.querySelector('[name="m[' + k + ']"]:not([type=hidden])') || form.querySelector('[name="m[' + k + ']"]'); return e ? (e.type === 'checkbox' ? (e.checked ? '1' : '') : e.value) : ''; }
+	function toData(u) {
+		if (!u) return Promise.resolve('');
+		if (logoCache[u] !== undefined) return Promise.resolve(logoCache[u]);
+		return fetch(u, { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.blob() : null; }).then(function (b) {
+			if (!b) return '';
+			return new Promise(function (ok) { var fr = new FileReader(); fr.onload = function () { ok(fr.result); }; fr.readAsDataURL(b); });
+		}).catch(function () { return ''; }).then(function (d) { logoCache[u] = d; return d; });
+	}
+	function lightness(c) { var m = /oklch\(\s*([\d.]+)%/.exec(c || ''); return m ? +m[1] : 0; }
+	function qrPrev() {
+		if (!qrBox || !window.memoriaQR) return;
+		var col = fieldVal('qr_color'), eye = fieldVal('qr_eye_color');
+		var logoUrl = fieldVal('qr_logo') ? (fieldVal('qr_logo_url') || cfg.siteIcon || '') : '';
+		toData(logoUrl).then(function (logo) {
+			qrBox.innerHTML = memoriaQR.svg(cfg.qrDemo || location.origin + '/?nq=1234q', { dots: fieldVal('qr_dots'), eyes: fieldVal('qr_eyes'), color: oklchToHex(col) || col, eye: oklchToHex(eye) || eye, logo: logo, margin: 1 });
+			var w = document.getElementById('mf-qrwarn');
+			if (w) w.hidden = Math.max(lightness(col), lightness(eye)) <= 55;
+		});
+	}
+	['qr_dots', 'qr_eyes', 'qr_color', 'qr_eye_color', 'qr_logo', 'qr_logo_url'].forEach(function (k) {
+		form.querySelectorAll('[name="m[' + k + ']"]').forEach(function (e) { e.addEventListener('input', qrPrev); e.addEventListener('change', qrPrev); });
+	});
+	form.querySelectorAll('.mf-color[data-key^="qr_"] .mf-sw, .mf-color[data-key^="qr_"] input[type=color]').forEach(function (e) { e.addEventListener('click', function () { setTimeout(qrPrev, 0); }); e.addEventListener('input', function () { setTimeout(qrPrev, 0); }); });
+	qrPrev();
 })();

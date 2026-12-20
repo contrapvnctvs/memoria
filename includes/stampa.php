@@ -159,7 +159,7 @@ h1,h2,.serif{font-family:var(--m-fh);font-weight:var(--m-fh-w)}
 		. ( $fonts ? '<link rel="stylesheet" href="' . esc_url( $fonts ) . '">' : '' )
 		. '<link rel="stylesheet" href="' . esc_url( MEMORIA_URL . 'assets/memoria.css?v=' . MEMORIA_VERSION ) . '">'
 		. '<style>' . $css . '</style></head><body class="memoria-scope">' . $bar . $body
-		. '<script src="' . esc_url( MEMORIA_URL . 'assets/qrcode.js?v=2.0.4' ) . '"></script>'
-		. '<script>document.querySelectorAll("[data-qr]").forEach(function(i){var q=qrcode(0,"M");q.addData(i.getAttribute("data-qr"));q.make();i.src=q.createDataURL(10,2);});document.querySelectorAll("[data-sync]").forEach(function(el){el.addEventListener("input",function(){var k=el.getAttribute("data-sync");document.querySelectorAll("[data-sync=\""+k+"\"]").forEach(function(o){if(o!==el)o.textContent=el.innerText;});});});var bw=document.getElementById("bw");if(bw)bw.addEventListener("change",function(){document.body.classList.toggle("bw",bw.checked);});</script>'
+		. memoria_qr_scripts()
+		. '<script>memoriaQR.fill();document.querySelectorAll("[data-sync]").forEach(function(el){el.addEventListener("input",function(){var k=el.getAttribute("data-sync");document.querySelectorAll("[data-sync=\""+k+"\"]").forEach(function(o){if(o!==el)o.textContent=el.innerText;});});});var bw=document.getElementById("bw");if(bw)bw.addEventListener("change",function(){document.body.classList.toggle("bw",bw.checked);});</script>'
 		. '</body></html>';
 }

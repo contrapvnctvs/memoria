@@ -201,9 +201,89 @@ function memoria_share_url( $id, $source, $content = '' ) {
 	return add_query_arg( array_filter( array( 'utm_source' => $source, 'utm_medium' => 'social', 'utm_campaign' => 'necrologi', 'utm_content' => $content ) ), get_permalink( $id ) );
 }
 
-/** Indirizzo della scheda con utm, per misurare le visite da QR stampati. */
-function memoria_qr_target( $id, $source = 'qr' ) {
+/** Indirizzo completo con utm, per misurare le visite da QR stampati. */
+function memoria_qr_long( $id, $source = 'qr' ) {
 	return add_query_arg( array( 'utm_source' => $source, 'utm_medium' => 'qr', 'utm_campaign' => 'necrologi' ), get_permalink( $id ) );
+}
+
+function memoria_qr_sources() {
+	return array( 'q' => 'qr', 'm' => 'manifesto', 's' => 'santino' );
+}
+
+/**
+ * Indirizzo corto dentro il QR (/?nq=123m): meno moduli, quindi puntini più grandi e lettura più facile,
+ * anche con il logo al centro. Rimanda all'indirizzo completo con gli utm.
+ */
+function memoria_qr_target( $id, $source = 'qr' ) {
+	$c = array_search( $source, memoria_qr_sources(), true );
+	return home_url( '/?nq=' . (int) $id . ( $c ? $c : 'q' ) );
+}
+
+add_action( 'template_redirect', function () {
+	if ( empty( $_GET['nq'] ) || ! preg_match( '/^(\d+)([a-z]?)$/', (string) wp_unslash( $_GET['nq'] ), $m ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+		return;
+	}
+	$id = (int) $m[1];
+	if ( MEMORIA_CPT !== get_post_type( $id ) || 'publish' !== get_post_status( $id ) ) {
+		return;
+	}
+	$src = memoria_qr_sources();
+	wp_safe_redirect( memoria_qr_long( $id, $src[ $m[2] ] ?? 'qr' ), 302 );
+	exit;
+}, 1 );
+
+/** Logo del QR come data URL (dentro un SVG in <img> le immagini esterne non si caricano). */
+function memoria_qr_logo() {
+	if ( ! memoria_opt( 'qr_logo' ) ) {
+		return '';
+	}
+	$url  = (string) memoria_opt( 'qr_logo_url' );
+	$aid  = $url ? attachment_url_to_postid( $url ) : (int) get_option( 'site_icon' );
+	$path = $aid ? get_attached_file( $aid ) : '';
+	if ( ! $path && $url ) {
+		$up = wp_get_upload_dir();
+		if ( 0 === strpos( $url, $up['baseurl'] ) ) {
+			$path = $up['basedir'] . substr( $url, strlen( $up['baseurl'] ) );
+		}
+	}
+	if ( ! $path || ! is_readable( $path ) || filesize( $path ) > 400 * 1024 ) {
+		return '';
+	}
+	$key = 'memoria_qrlogo_' . md5( $path . filemtime( $path ) );
+	$d   = get_transient( $key );
+	if ( false === $d ) {
+		$t = wp_check_filetype( $path );
+		$d = in_array( $t['type'], array( 'image/png', 'image/jpeg', 'image/svg+xml', 'image/webp', 'image/gif' ), true )
+			? 'data:' . $t['type'] . ';base64,' . base64_encode( (string) file_get_contents( $path ) ) // phpcs:ignore
+			: '';
+		set_transient( $key, $d, DAY_IN_SECONDS );
+	}
+	return $d;
+}
+
+/** Configurazione del disegno del QR per assets/qr-style.js (colori in esadecimale: più sicuri dentro l'SVG). */
+function memoria_qr_cfg() {
+	return array(
+		'dots'  => (string) memoria_opt( 'qr_dots' ),
+		'eyes'  => (string) memoria_opt( 'qr_eyes' ),
+		'color' => memoria_hex( (string) memoria_opt( 'qr_color' ), '#2e2350' ),
+		'eye'   => memoria_hex( (string) memoria_opt( 'qr_eye_color' ), '#2e2350' ),
+		'logo'  => memoria_qr_logo(),
+	);
+}
+
+/** Tag script per le pagine di stampa (fuori dal tema). */
+function memoria_qr_scripts() {
+	return '<script>window.memoriaQRcfg=' . wp_json_encode( memoria_qr_cfg() ) . ';</script>'
+		. '<script src="' . esc_url( MEMORIA_URL . 'assets/qrcode.js?v=2.0.4' ) . '"></script>'
+		. '<script src="' . esc_url( MEMORIA_URL . 'assets/qr-style.js?v=' . MEMORIA_VERSION ) . '"></script>';
+}
+
+/** Per le pagine del tema. */
+function memoria_qr_enqueue() {
+	wp_enqueue_script( 'memoria-qr', MEMORIA_URL . 'assets/qrcode.js', array(), '2.0.4', true );
+	wp_enqueue_script( 'memoria-qr-style', MEMORIA_URL . 'assets/qr-style.js', array( 'memoria-qr' ), MEMORIA_VERSION, true );
+	wp_add_inline_script( 'memoria-qr-style', 'window.memoriaQRcfg=' . wp_json_encode( memoria_qr_cfg() ) . ';', 'before' );
 }
 
 /** Chi può aprire stampe e libro: lo staff collegato o chi ha il link del modulo rapido. */

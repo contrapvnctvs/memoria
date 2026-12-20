@@ -97,6 +97,15 @@ function memoria_schema() {
 				'CSS aggiuntivo'  => array(
 					'custom_css'   => array( 'type' => 'code', 'label' => 'Regole CSS', 'default' => '', 'help' => 'Caricate dopo gli stili del plugin. La scheda ha classe .nb, l\'elenco .memoria-wrap.' ),
 				),
+				'Codice QR'             => array(
+					'qr_prev'      => array( 'type' => 'qrprev', 'label' => 'Anteprima', 'default' => '' ),
+					'qr_dots'      => array( 'type' => 'select', 'label' => 'Puntini', 'default' => 'round', 'options' => array( 'round' => 'Tondi', 'rounded' => 'Quadrati arrotondati', 'square' => 'Quadrati' ) ),
+					'qr_eyes'      => array( 'type' => 'select', 'label' => 'Occhi (i tre quadrati negli angoli)', 'default' => 'round', 'options' => array( 'round' => 'Tondi', 'rounded' => 'Arrotondati', 'square' => 'Quadrati' ) ),
+					'qr_color'     => array( 'type' => 'color', 'label' => 'Colore dei puntini', 'default' => 'oklch(30% 0.09 292)', 'help' => 'Deve restare scuro: i telefoni leggono il QR solo se c\'è contrasto con il bianco.' ),
+					'qr_eye_color' => array( 'type' => 'color', 'label' => 'Colore degli occhi', 'default' => 'oklch(30% 0.09 292)' ),
+					'qr_logo'      => array( 'type' => 'toggle', 'label' => 'Logo al centro', 'default' => 1 ),
+					'qr_logo_url'  => array( 'type' => 'media', 'label' => 'Immagine del logo', 'default' => '', 'help' => 'Meglio quadrata, SVG o PNG. Vuoto: l\'icona del sito (Aspetto → Personalizza → Identità del sito). Con il logo il QR usa la correzione d\'errore più alta, quindi resta leggibile.' ),
+				),
 			),
 		),
 		'testi'     => array(
@@ -259,6 +268,9 @@ function memoria_palette_labels() {
 
 /** Varianti proposte per un colore: i valori di quel ruolo nelle tavolozze. */
 function memoria_color_choices( $key ) {
+	if ( 0 === strpos( $key, 'qr_' ) ) {
+		return array( 'oklch(30% 0.09 292)' => 'Viola del marchio', 'oklch(20% 0 0)' => 'Nero', 'oklch(28% 0.06 255)' => 'Blu notte', 'oklch(30% 0.05 160)' => 'Verde scuro' );
+	}
 	$c = array();
 	foreach ( memoria_palettes() as $k => $p ) {
 		if ( isset( $p['c'][ $key ] ) ) {
@@ -378,6 +390,12 @@ function memoria_sanitize( $in ) {
 			case 'key':
 				$v         = preg_replace( '/[^A-Za-z0-9]/', '', (string) $v );
 				$out[ $k ] = strlen( $v ) >= 16 ? $v : ( $out[ $k ] ? $out[ $k ] : wp_generate_password( 24, false ) );
+				break;
+			case 'media':
+				$out[ $k ] = esc_url_raw( trim( (string) $v ) );
+				break;
+			case 'qrprev':
+				$out[ $k ] = '';
 				break;
 			default:
 				$out[ $k ] = sanitize_text_field( (string) $v );

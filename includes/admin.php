@@ -18,7 +18,10 @@ add_action( 'admin_enqueue_scripts', function ( $hook ) {
 		return;
 	}
 	wp_enqueue_style( 'memoria-admin', MEMORIA_URL . 'assets/admin.css', array(), MEMORIA_VERSION );
-	wp_enqueue_script( 'memoria-admin', MEMORIA_URL . 'assets/admin.js', array(), MEMORIA_VERSION, true );
+	wp_enqueue_media();
+	wp_enqueue_script( 'memoria-qr', MEMORIA_URL . 'assets/qrcode.js', array(), '2.0.4', true );
+	wp_enqueue_script( 'memoria-qr-style', MEMORIA_URL . 'assets/qr-style.js', array( 'memoria-qr' ), MEMORIA_VERSION, true );
+	wp_enqueue_script( 'memoria-admin', MEMORIA_URL . 'assets/admin.js', array( 'memoria-qr-style' ), MEMORIA_VERSION, true );
 	$pal = array();
 	foreach ( memoria_palettes() as $k => $p ) {
 		$pal[ $k ] = $p['c'];
@@ -27,6 +30,8 @@ add_action( 'admin_enqueue_scripts', function ( $hook ) {
 		'ajax'     => admin_url( 'admin-ajax.php' ),
 		'nonce'    => wp_create_nonce( 'memoria_preview' ),
 		'palettes' => $pal,
+		'siteIcon' => (string) get_site_icon_url( 512 ),
+		'qrDemo'   => home_url( '/?nq=1234q' ),
 	) );
 } );
 
@@ -165,6 +170,12 @@ function memoria_field_html( $k, $def, $val ) {
 			if ( $url ) {
 				$h .= '<p class="mf-help">Link per il telefono: <code class="mf-copy" title="Clic per copiare">' . esc_html( $url ) . '</code></p><p class="mf-help">Con una nuova chiave il vecchio link smette di funzionare: va rimandato a chi lo usa.</p>';
 			}
+			break;
+		case 'qrprev':
+			$h .= '<span class="mf-label">' . esc_html( $def['label'] ) . '</span><div class="mf-qrprev" id="mf-qrprev" style="width:180px;height:180px;background:#fff;border:1px solid #ddd;border-radius:6px;padding:8px"></div><p class="mf-help" id="mf-qrwarn" style="color:#b32d2e" hidden>Colore troppo chiaro: alcuni telefoni potrebbero non leggere il QR.</p><p class="mf-help">Provalo con la fotocamera del telefono prima di stampare.</p>';
+			break;
+		case 'media':
+			$h .= $lab . '<div class="mf-keyrow"><input type="text" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $val ) . '" data-default="' . esc_attr( $dflt ) . '" placeholder="Icona del sito"><button type="button" class="button mf-media-pick">Scegli</button></div>';
 			break;
 		default:
 			$h .= $lab . '<input type="' . ( 'email' === $def['type'] ? 'email' : 'text' ) . '" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $val ) . '" data-default="' . esc_attr( $dflt ) . '">';

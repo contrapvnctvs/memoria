@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.0
+- QR code con design personalizzabile (Impostazioni → Aspetto → Codice QR): puntini tondi, arrotondati o quadrati; occhi tondi, arrotondati o quadrati; colori; logo al centro (icona del sito o immagine scelta dalla Libreria media). Anteprima dal vivo nel pannello.
+- Con il logo il QR usa la correzione d'errore più alta (H).
+- Indirizzo corto dentro il QR (/?nq=123m) che rimanda alla pagina con gli utm: meno moduli, puntini più grandi, lettura più facile anche piccolo sul manifesto. I QR già stampati continuano a funzionare.
+- Stesso disegno ovunque: manifesto, santini, libro, modulo rapido e QR dello staff. "Scarica solo il QR code" ora scarica un PNG 1200×1200.
+
 ## 1.8.3
 - Modulo rapido: "Coniugata o vedova" con il cognome del marito ("in Bianchi" / "ved. Bianchi"). Va nel titolo e, sul manifesto, sotto il nome ("Rossi Maria" / "ved. Bianchi"). L'indirizzo della pagina resta nome-cognome-data.
 - Rosario o veglia: aggiunti "Ultimo saluto" e "Cerimonia di commiato" per le cerimonie non religiose.

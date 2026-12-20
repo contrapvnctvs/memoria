@@ -422,7 +422,7 @@ echo $ce( 'close', 'Frase finale' ); // phpcs:ignore
 </div>
 <div class="foot"><div class="ag" id="ag"></div><div class="tel" id="tel"></div><div class="qrbox" id="qrbox"><p id="qrt"></p><img id="qrimg" alt="QR code"><span class="url" id="qru"></span></div></div>
 </div></div></div>
-<script src="<?php echo esc_url( MEMORIA_URL . 'assets/qrcode.js?v=2.0.4' ); ?>"></script>
+<?php echo memoria_qr_scripts(); // phpcs:ignore ?>
 <script src="<?php echo esc_url( MEMORIA_URL . 'assets/html-to-image.js?v=1.11.13' ); ?>"></script>
 <script src="<?php echo esc_url( MEMORIA_URL . 'assets/volto.js?v=' . MEMORIA_VERSION ); ?>"></script>
 <script>window.memoriaMan=<?php echo wp_json_encode( $cfg, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ); ?>;window.memoriaCross=<?php echo wp_json_encode( $cross ); ?>;window.memoriaSprig=<?php echo wp_json_encode( memoria_sprig( true ) ); ?>;</script>
@@ -484,7 +484,7 @@ html,body{overflow-x:hidden}
 .s-classico .foot{position:absolute;left:calc(20mm * var(--k));right:calc(20mm * var(--k));bottom:calc(15mm * var(--k));display:flex;align-items:flex-end;justify-content:space-between;gap:calc(8mm * var(--k))}
 .s-classico .ag{font-size:calc(10.5pt * var(--k));line-height:1.4;white-space:pre-line}.s-classico .ag b{display:block;font-family:var(--m-fh);font-size:calc(13pt * var(--k));font-weight:500}
 .s-classico .qrbox{display:flex;flex-direction:row-reverse;align-items:center;gap:calc(4mm * var(--k));max-width:calc(95mm * var(--k))}
-.s-classico .qrbox img{width:calc(26mm * var(--k));height:calc(26mm * var(--k));image-rendering:pixelated;flex:none}
+.s-classico .qrbox img{width:calc(26mm * var(--k));height:calc(26mm * var(--k));flex:none}
 .s-classico .qrbox p{margin:0;font-size:calc(9.5pt * var(--k));line-height:1.35;color:var(--m-muted)}
 .s-classico .qrbox .url{display:none}
 .s-classico.bw .ph{filter:grayscale(1)}
@@ -532,7 +532,7 @@ body.exp .phc{cursor:default}
 .s-lilla .tel small{display:block;margin-top:calc(5 * var(--u));font-weight:400;font-size:calc(10.5 * var(--u));letter-spacing:.22em;text-transform:uppercase;opacity:.75}
 .s-lilla .qrbox{display:flex;align-items:center;gap:calc(12 * var(--u));text-align:right}
 .s-lilla .qrbox p{margin:0;max-width:calc(170 * var(--u));font:italic 400 calc(14 * var(--u))/1.25 var(--m-fh);color:oklch(90% 0.05 292)}
-.s-lilla .qrbox img{width:calc(62 * var(--u));height:calc(62 * var(--u));background:oklch(99% 0 0);padding:calc(4 * var(--u));border-radius:calc(4 * var(--u));image-rendering:pixelated;display:block}
+.s-lilla .qrbox img{width:calc(62 * var(--u));height:calc(62 * var(--u));background:oklch(99% 0 0);padding:calc(4 * var(--u));border-radius:calc(4 * var(--u));display:block}
 .s-lilla .qrbox .url{display:none}
 /* esportazione: niente ombre (Safari le disegna come bande scure), solo un filo netto */
 body.exp .s-lilla .phw{box-shadow:none;outline:1px solid oklch(70% 0.05 288 / .7)}

@@ -434,7 +434,7 @@ add_shortcode( 'necrologio_rapido', function () {
 		}
 		$id = absint( $_GET[ $param ] );
 		if ( $id && MEMORIA_CPT === get_post_type( $id ) ) {
-			wp_enqueue_script( 'memoria-qr', MEMORIA_URL . 'assets/qrcode.js', array(), '2.0.4', true );
+			memoria_qr_enqueue();
 			$url  = get_permalink( $id );
 			$name = get_the_title( $id );
 			$wa   = 'https://wa.me/?text=' . rawurlencode( memoria_t( 'q_wa', array( 'nome' => $name, 'link' => memoria_share_url( $id, 'whatsapp', 'agenzia' ) ) ) );
@@ -442,10 +442,10 @@ add_shortcode( 'necrologio_rapido', function () {
 			$out .= '<a class="btn wa" href="' . esc_url( $wa ) . '">Invia su WhatsApp</a>';
 			$out .= '<a class="btn sec" href="' . esc_url( $url ) . '" target="_blank" rel="noopener">Apri il necrologio</a>';
 			$out .= '<h2>Da stampare</h2>' . memoria_q_print_buttons( $id );
-			$out .= '<img class="qr" alt="QR code del necrologio" data-qr="' . esc_url( memoria_qr_target( $id, 'qr' ) ) . '"><a class="btn sec" data-qr-dl="' . esc_attr( sanitize_title( $name ) ) . '" href="#">Scarica solo il QR code</a>';
+			$out .= '<img class="qr" alt="QR code del necrologio" data-qr="' . esc_attr( memoria_qr_target( $id, 'qr' ) ) . '"><a class="btn sec" data-qr-png="' . esc_attr( memoria_qr_target( $id, 'qr' ) ) . '" data-name="' . esc_attr( sanitize_title( $name ) ) . '" href="#">Scarica solo il QR code</a>';
+			$out .= '<script>window.addEventListener("load",function(){if(window.memoriaQR)memoriaQR.fill(document.querySelector(".memoria-q"));});</script>';
 			$out .= '<a class="btn sec" href="' . esc_url( add_query_arg( 'edit', $id, $home ) ) . '">Modifica</a>';
 			$out .= '<a class="btn sec" href="' . esc_url( $home ) . '">Nuovo necrologio</a>';
-			$out .= '<script>window.addEventListener("load",function(){if(!window.qrcode)return;var i=document.querySelector(".memoria-q [data-qr]"),q=qrcode(0,"M");q.addData(i.getAttribute("data-qr"));q.make();i.src=q.createDataURL(8,4);var d=document.querySelector(".memoria-q [data-qr-dl]");d.href=q.createDataURL(24,4);d.download="qr-"+d.getAttribute("data-qr-dl")+".gif";});</script>';
 			return $out . '</div>';
 		}
 	}

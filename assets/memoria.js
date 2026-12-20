@@ -68,19 +68,20 @@
 			var box = t.closest('.nb-staff').querySelector('.nb-qr');
 			if (!box) return;
 			if (!box.hidden) { box.hidden = true; return; }
-			if (!box.firstChild && window.qrcode) {
-				var q = window.qrcode(0, 'M');
-				q.addData(t.getAttribute('data-url'));
-				q.make();
+			if (!box.firstChild && window.memoriaQR) {
+				var u = t.getAttribute('data-url');
 				var img = new Image();
-				img.src = q.createDataURL(8, 4);
+				img.src = window.memoriaQR.url(u);
 				img.alt = 'QR code';
+				img.width = img.height = 220;
 				var a = document.createElement('a');
-				a.href = q.createDataURL(24, 4);
-				a.download = 'qr-' + (t.getAttribute('data-name') || 'necrologio') + '.gif';
+				a.href = '#';
+				a.setAttribute('data-qr-png', u);
+				a.setAttribute('data-name', t.getAttribute('data-name') || 'necrologio');
 				a.textContent = 'Scarica per la stampa';
 				box.appendChild(img);
 				box.appendChild(a);
+				window.memoriaQR.fill(box);
 			}
 			box.hidden = false;
 		});

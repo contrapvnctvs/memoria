@@ -311,7 +311,7 @@
 	if (C.telsub) { var sm = document.createElement('small'); sm.textContent = C.telsub; $('tel').appendChild(sm); }
 	$('qrt').textContent = C.qrtxt;
 	$('qru').textContent = C.url;
-	if (window.qrcode) { var q = qrcode(0, 'M'); q.addData(C.qr); q.make(); $('qrimg').src = q.createDataURL(12, 2); }
+	if (window.memoriaQR) $('qrimg').src = memoriaQR.url(C.qr, { margin: 1 });
 
 	if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
 	var img = $('ph'); if (img && !img.complete) img.addEventListener('load', render);

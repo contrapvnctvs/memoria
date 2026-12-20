@@ -155,7 +155,7 @@ function memoria_enqueue() {
 		),
 	) );
 	if ( is_singular( MEMORIA_CPT ) && memoria_opt( 'on_qr' ) && current_user_can( 'edit_posts' ) ) {
-		wp_enqueue_script( 'memoria-qr', MEMORIA_URL . 'assets/qrcode.js', array(), '2.0.4', true );
+		memoria_qr_enqueue();
 	}
 }
 
