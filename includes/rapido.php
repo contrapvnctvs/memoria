@@ -210,6 +210,8 @@ add_action( 'init', function () {
 	}
 	update_post_meta( $id, MEMORIA_META . 'camera', str_replace( "\n", ', ', memoria_cam_text( $cam ) ) );
 	update_post_meta( $id, MEMORIA_META . 'rosario', str_replace( "\n", ', ', memoria_ros_text( $ros, $f_luogo ) ) );
+	$soc = (string) get_post_meta( $id, MEMORIA_META . 'raw_social', true );
+	update_post_meta( $id, MEMORIA_META . 'raw_social', ! empty( $_POST['social_ok'] ) ? ( $soc ? $soc : current_time( 'mysql' ) ) : '' );
 	foreach ( $onl as $k => $val ) {
 		update_post_meta( $id, MEMORIA_META . 'raw_' . $k, $val );
 	}
@@ -377,6 +379,7 @@ function memoria_q_values( $id ) {
 		'ros_luogo'  => $g( 'raw_rluogo' ) ?: $g( 'rosario' ),
 		'ros_stesso' => $g( 'raw_rstesso' ),
 		'ros_tipo'   => $g( 'raw_rtipo' ) ?: 'rosario',
+		'social_ok'  => $g( 'raw_social' ),
 		'on_url'     => $g( 'raw_ourl' ),
 		'on_id'      => $g( 'raw_oid' ),
 		'on_pass'    => $g( 'raw_opass' ),
@@ -414,6 +417,7 @@ function memoria_q_css() {
 .memoria-q .cons input{width:24px;height:24px;flex:none;margin-top:2px}
 .memoria-q button,.memoria-q .btn{display:flex!important;align-items:center;justify-content:center;width:100%;min-height:56px;margin-top:18px;padding:12px 16px!important;font-size:19px;font-weight:700;border:0;border-radius:12px;background:var(--qa)!important;background-image:none!important;color:oklch(100% 0 0)!important;text-align:center;text-decoration:none!important;cursor:pointer;line-height:1.3!important}
 .memoria-q .btn.wa{background:oklch(52% 0.15 150)!important}
+.memoria-q .btn.fb{background:oklch(52% 0.17 262)!important}
 .memoria-q .btn.sec,.memoria-q button.sec{background:oklch(94% 0.01 60)!important;color:oklch(30% 0.03 60)!important}
 .memoria-q button.danger{background:oklch(95% 0.03 25)!important;color:oklch(42% 0.13 25)!important;min-height:48px;font-size:16px}
 .memoria-q .msg{padding:16px;border-radius:12px;margin:14px 0;background:oklch(95% 0.05 150);color:oklch(30% 0.08 150)}
@@ -455,6 +459,9 @@ add_shortcode( 'necrologio_rapido', function () {
 			$out .= '<h1>' . $h1 . '</h1><div class="msg">Il necrologio di <strong>' . esc_html( $name ) . '</strong> è online' . ( 'mod' === $param ? ' con le modifiche' : '' ) . '.</div>';
 			$out .= '<a class="btn wa" href="' . esc_url( $wa ) . '">Invia su WhatsApp</a>';
 			$out .= '<a class="btn sec" href="' . esc_url( $url ) . '" target="_blank" rel="noopener">Apri il necrologio</a>';
+			if ( memoria_fb_ok( $id ) ) {
+				$out .= '<a class="btn fb" href="' . esc_url( add_query_arg( 'fb', 1, memoria_print_url( $id, 'manifesto' ) ) ) . '">Prepara il post Facebook</a>';
+			}
 			$out .= '<h2>Da stampare</h2>' . memoria_q_print_buttons( $id );
 			$out .= '<img class="qr" alt="QR code del necrologio" data-qr="' . esc_attr( memoria_qr_target( $id, 'qr' ) ) . '"><a class="btn sec" data-qr-png="' . esc_attr( memoria_qr_target( $id, 'qr' ) ) . '" data-name="' . esc_attr( sanitize_title( $name ) ) . '" href="#">Scarica solo il QR code</a>';
 			$out .= '<script>window.addEventListener("load",function(){if(window.memoriaQR)memoriaQR.fill(document.querySelector(".memoria-q"));});</script>';
@@ -479,7 +486,7 @@ add_shortcode( 'necrologio_rapido', function () {
 	if ( $edit && MEMORIA_CPT !== get_post_type( $edit ) ) {
 		$edit = 0;
 	}
-	$v = $edit ? memoria_q_values( $edit ) : array( 'nome' => '', 'cognome' => '', 'coniuge_tipo' => '', 'coniuge' => '', 'nascita' => '', 'morte' => current_time( 'Y-m-d' ), 'luogo' => memoria_opt( 'q_place' ), 'f_data' => '', 'f_ora' => '', 'f_luogo' => '', 'testo' => '', 'famiglia' => '', 'cam_luogo' => '', 'cam_data' => '', 'cam_orari' => '', 'ros_data' => '', 'ros_ora' => '', 'ros_luogo' => '', 'ros_stesso' => '', 'ros_tipo' => 'rosario', 'on_url' => '', 'on_id' => '', 'on_pass' => '', 'on_note' => '', 'dopo' => '', 'dopo_l' => '', 'foto' => false );
+	$v = $edit ? memoria_q_values( $edit ) : array( 'nome' => '', 'cognome' => '', 'coniuge_tipo' => '', 'coniuge' => '', 'nascita' => '', 'morte' => current_time( 'Y-m-d' ), 'luogo' => memoria_opt( 'q_place' ), 'f_data' => '', 'f_ora' => '', 'f_luogo' => '', 'testo' => '', 'famiglia' => '', 'cam_luogo' => '', 'cam_data' => '', 'cam_orari' => '', 'ros_data' => '', 'ros_ora' => '', 'ros_luogo' => '', 'ros_stesso' => '', 'ros_tipo' => 'rosario', 'social_ok' => '', 'on_url' => '', 'on_id' => '', 'on_pass' => '', 'on_note' => '', 'dopo' => '', 'dopo_l' => '', 'foto' => false );
 	$e = function ( $k ) use ( $v ) {
 		return esc_attr( $v[ $k ] );
 	};
@@ -537,6 +544,7 @@ add_shortcode( 'necrologio_rapido', function () {
 </fieldset>
 <label for="nq_testo">Testo<small>Facoltativo. Se lo lasci vuoto viene usato un testo standard.</small></label><textarea id="nq_testo" name="testo" rows="5">' . esc_textarea( $v['testo'] ) . '</textarea>
 <label for="nq_fam">Email della famiglia<small>Facoltativa. Serve se è la famiglia ad approvare i messaggi di condoglianze.</small></label><input type="email" id="nq_fam" name="famiglia" value="' . $e( 'famiglia' ) . '" autocomplete="off">';
+	$out .= '<label class="cons"><input type="checkbox" name="social_ok" value="1"' . checked( (bool) $v['social_ok'], true, false ) . '><span>La famiglia acconsente anche alla pubblicazione sulla pagina Facebook</span></label>';
 	if ( ! $edit ) {
 		$out .= '<label class="cons"><input type="checkbox" name="consenso" value="1" required><span>' . esc_html( memoria_t( 'q_consent' ) ) . '</span></label>';
 	}

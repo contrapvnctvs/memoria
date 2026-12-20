@@ -344,7 +344,7 @@ function memoria_dashboard_widget() {
 		foreach ( $next as $p ) {
 			$d = (string) get_post_meta( $p->ID, MEMORIA_META . 'raw_fdata', true );
 			$o = (string) get_post_meta( $p->ID, MEMORIA_META . 'raw_fora', true );
-			echo '<li><span><a href="' . esc_url( get_edit_post_link( $p->ID ) ) . '">' . esc_html( get_the_title( $p ) ) . '</a> · <a href="' . esc_url( memoria_print_url( $p->ID, 'manifesto' ) ) . '">manifesto</a></span><small>' . esc_html( memoria_it_date( $d, 'D j M' ) . ( $o ? ', ' . $o : '' ) ) . '</small></li>';
+			echo '<li><span><a href="' . esc_url( get_edit_post_link( $p->ID ) ) . '">' . esc_html( get_the_title( $p ) ) . '</a> · <a href="' . esc_url( memoria_print_url( $p->ID, 'manifesto' ) ) . '">manifesto</a>' . ( memoria_fb_ok( $p->ID ) ? ' · <a href="' . esc_url( add_query_arg( 'fb', 1, memoria_print_url( $p->ID, 'manifesto' ) ) ) . '">Facebook</a>' : '' ) . '</span><small>' . esc_html( memoria_it_date( $d, 'D j M' ) . ( $o ? ', ' . $o : '' ) ) . '</small></li>';
 		}
 		echo '</ul>';
 	} else {

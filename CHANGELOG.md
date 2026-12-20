@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.14.0
+- Facebook, fase 1 (a mano): nel modulo rapido la casella "La famiglia acconsente anche alla pubblicazione sulla pagina Facebook". Solo con il consenso compaiono "Prepara il post Facebook" (dopo la pubblicazione e nel widget della bacheca) e il pulsante Facebook nel manifesto: immagine 4:5 (1080×1350), testo del post da copiare senza link, link con UTM (utm_source=facebook, utm_content=post) da copiare per il primo commento, collegamento a Meta Business Suite.
+- Nuovo formato del manifesto "Post Facebook 4:5": senza QR (dallo schermo non si inquadra), con il nome del sito.
+
 ## 1.13.0
 - Collegamento online (Zoom, YouTube, Meet, Teams…): nel modulo rapido link, ID riunione, passcode e nota. Sulla pagina un riquadro "Partecipa online" con il pulsante "Apri Zoom" e ID/passcode grandi con "Copia"; sul manifesto e nella storia una riga leggibile (Zoom · ID 812 3456 7890 · passcode 4321). L'ID di Zoom si ricava dal link se manca. Il riquadro sparisce il giorno dopo il funerale. Clic misurati (evento memoria_online).
 - Controllo prima di pubblicare: link non valido, Zoom senza passcode.

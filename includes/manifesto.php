@@ -13,6 +13,7 @@ function memoria_manifesto_formats() {
 		'a3'  => array( 'A3 (29,7×42)', 297, 420 ),
 		'50'  => array( '50×70', 500, 700 ),
 		'70'  => array( '70×100', 700, 1000 ),
+		'f45'   => array( 'Post Facebook 4:5', 108, 135 ),
 		'story' => array( 'Storia 9:16 (social)', 108, 192 ),
 	);
 }
@@ -327,6 +328,7 @@ function memoria_manifesto_page( $id ) {
 		'qr'       => memoria_qr_target( $id, 'manifesto' ),
 		'url'      => preg_replace( '#^https?://(www\.)?#', '', untrailingslashit( get_permalink( $id ) ) ),
 		'qrtxt'    => memoria_t( 't_man_qr' ),
+		'fb'       => memoria_fb_ok( $id ) ? array( 'caption' => memoria_fb_caption( $id ), 'comment' => memoria_fb_comment( $id ) ) : null,
 		'agency'   => memoria_agency(),
 		'info'     => $info,
 		'addr'     => $addr,
@@ -382,8 +384,10 @@ echo $sel( 'o-g', 'Per', array( 'f' => 'lei', 'm' => 'lui', 'n' => 'neutro' ) );
 <button type="button" id="save">Salva</button>
 <button type="button" class="pri" id="img">Immagine per WhatsApp</button>
 <button type="button" class="pri" id="print">PDF da stampare</button>
+<?php if ( memoria_fb_ok( $id ) ) : ?><button type="button" class="pri fbb" id="fb">Facebook</button><?php endif; ?>
 <span class="st" id="st"></span>
 </div>
+<?php if ( memoria_fb_ok( $id ) ) : ?><div class="fbp hide" id="fbp"><p><b>Pubblica sulla pagina Facebook</b> (la famiglia ha dato il consenso)</p><ol><li><button type="button" id="fb-img">Scarica l'immagine 4:5</button></li><li><button type="button" data-fbcopy="caption">Copia il testo del post</button></li><li><a href="https://business.facebook.com/latest/composer" target="_blank" rel="noopener">Apri Meta Business Suite</a>: incolla il testo e allega l'immagine.</li><li>Dopo la pubblicazione: <button type="button" data-fbcopy="comment">Copia il link</button> e mettilo come primo commento.</li></ol><p class="fbn">Tieni d'occhio i commenti nelle ore successive.</p></div><?php endif; ?>
 <p class="hint" id="hint">Clicca su un testo per modificarlo: le dimensioni si adattano da sole. Le righe vuote non vengono stampate. "PDF da stampare" crea il file alla misura giusta: si stampa al 100%, senza adattare.</p>
 <div class="stage" id="stage"><div class="sheet" id="sheet"><div class="paper" id="paper">
 <div class="frame"></div>
@@ -441,6 +445,9 @@ html,body{margin:0;background:oklch(90% 0.005 60);color:var(--m-ink);font-family
 .bar button{font:600 14px system-ui,sans-serif;padding:9px 14px;border:0;border-radius:8px;cursor:pointer;background:oklch(40% 0.01 60);color:oklch(98% 0 0)}
 .bar button.pri{background:var(--m-acc);color:var(--m-btn-text)}
 .bar button[disabled]{opacity:.6;cursor:wait}
+.bar button.fbb{background:oklch(52% 0.17 262)}
+.fbp{max-width:760px;margin:12px auto 0;padding:14px 18px;background:oklch(98% 0.01 262);border:1px solid oklch(85% 0.04 262);border-radius:10px;font:14px/1.5 system-ui,sans-serif;color:oklch(25% 0.02 262)}
+.fbp p{margin:0 0 6px}.fbp ol{margin:0;padding-left:20px}.fbp li{margin:6px 0}.fbp button{font:600 13px system-ui,sans-serif;padding:6px 12px;border:0;border-radius:7px;background:oklch(52% 0.17 262);color:#fff;cursor:pointer}.fbp a{color:oklch(45% 0.17 262);font-weight:600}.fbp .fbn{margin:8px 0 0;color:oklch(45% 0.02 262);font-size:13px}
 .bar .st{font-size:12px;opacity:.75;min-width:90px}
 .hint{text-align:center;font:13px system-ui,sans-serif;color:oklch(40% 0.01 60);margin:10px 12px 0}
 html,body{overflow-x:hidden}
@@ -570,6 +577,9 @@ body.exp .s-lilla .brand img{box-shadow:none}
 .s-lilla.f-story .ag{display:none}
 .s-lilla.f-story .qrbox img,.s-lilla.f-story .qrbox p{display:none}
 .s-lilla.f-story .qrbox .url{display:block;font:500 calc(12 * var(--u))/1 var(--m-fb);letter-spacing:.04em;opacity:.85}
+/* Post Facebook: dallo schermo del telefono il QR non si inquadra, meglio il link */
+.s-lilla.f-f45 .qrbox img,.s-lilla.f-f45 .qrbox p{display:none}
+.s-lilla.f-f45 .qrbox .url{display:block;font:500 calc(11 * var(--u))/1.3 var(--m-fb);letter-spacing:.03em;opacity:.9;text-align:right}
 .s-lilla.f-story .tel{font-size:calc(21 * var(--u))}
 .s-lilla.f-story .tel small{font-size:calc(9.5 * var(--u))}
 ';

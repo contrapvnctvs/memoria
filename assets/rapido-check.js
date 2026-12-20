@@ -160,6 +160,7 @@
 		if (v('on_url') || v('on_id')) r.push('Online: ' + esc(v('on_url') ? v('on_url').replace(/^https?:\/\//, '').split('/')[0] : '') + (v('on_id') ? ' · ID ' + esc(v('on_id')) : '') + (v('on_pass') ? ' · passcode ' + esc(v('on_pass')) : ''));
 		if (v('dopo')) r.push(f('dopo').selectedOptions[0].text + (v('dopo_luogo') ? ': ' + esc(v('dopo_luogo')) : ''));
 		var ph = f('foto');
+		r.push('Facebook: ' + ((f('social_ok') || {}).checked ? 'sì, con il consenso della famiglia' : 'no'));
 		r.push(ph && ph.files && ph.files.length ? 'Con foto' : (isEdit ? '' : '<span class="w">Senza foto</span>'));
 		return r.filter(Boolean).map(function (x) { return '<li>' + x + '</li>'; }).join('');
 	}

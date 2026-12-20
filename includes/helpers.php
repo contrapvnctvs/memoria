@@ -452,3 +452,31 @@ function memoria_online_box( $id ) {
 	}
 	return $h . '</div>';
 }
+
+/* ===== Facebook (fase 1: pubblicazione a mano, solo con il consenso della famiglia) ===== */
+
+function memoria_fb_ok( $id ) {
+	return (bool) get_post_meta( $id, MEMORIA_META . 'raw_social', true );
+}
+
+/** Testo del post: sobrio, niente link (Facebook penalizza i post con link: il link va nel primo commento). */
+function memoria_fb_caption( $id ) {
+	$name  = get_the_title( $id );
+	$morte = (string) get_post_meta( $id, MEMORIA_META . 'morte', true );
+	$fun   = (string) get_post_meta( $id, MEMORIA_META . 'funerale', true );
+	$t     = $morte ? "Ci ha lasciati {$name}, il {$morte}." : "Ci ha lasciati {$name}.";
+	if ( $fun ) {
+		$t .= "\n\nFunerale: {$fun}.";
+	}
+	$onl = memoria_online( $id );
+	if ( $onl && memoria_online_active( $id ) ) {
+		$t .= "\nSi potrà seguire anche online" . ( $onl['platform'] ? ' su ' . $onl['platform'] : '' ) . ': i dati sono sulla pagina del necrologio.';
+	}
+	$t .= "\n\nSulla pagina del necrologio si può lasciare un messaggio alla famiglia o un fiore: il link è nel primo commento.";
+	$t .= "\n\nCi stringiamo ai familiari.";
+	return $t;
+}
+
+function memoria_fb_comment( $id ) {
+	return 'Pagina del necrologio: ' . memoria_share_url( $id, 'facebook', 'post' );
+}

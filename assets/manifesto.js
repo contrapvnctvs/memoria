@@ -172,7 +172,8 @@
 	function render() {
 		var f = C.formats[o.fmt] || C.formats.a4o;
 		var land = f[1] > f[2];
-		sheet.className = 'sheet s-' + o.stile + ' f-' + o.fmt + (land ? ' L-o' : ' L-v') + (o.bw ? ' bw' : '') + (o.fmt !== 'story' ? ' mrg' : '');
+		var social = o.fmt === 'story' || o.fmt === 'f45';
+		sheet.className = 'sheet s-' + o.stile + ' f-' + o.fmt + (land ? ' L-o' : ' L-v') + (o.bw ? ' bw' : '') + (!social ? ' mrg' : '');
 		sheet.style.width = f[1] + 'mm';
 		sheet.style.height = f[2] + 'mm';
 		sheet.style.setProperty('--k', (Math.min(f[1], f[2]) / 210).toFixed(4));
@@ -182,10 +183,11 @@
 		if (ph) ph.classList.toggle('hide', !o.foto);
 		sheet.classList.toggle('nofoto', !ph || !o.foto);
 		frame();
-		$('qrbox').classList.toggle('hide', !o.qr && o.fmt !== 'story');
+		$('qrbox').classList.toggle('hide', !o.qr && !social);
+		$('qru').textContent = o.fmt === 'f45' ? C.url.split('/')[0] : C.url;
 		blocks.forEach(function (k) { var e = el(k); if (e) e.textContent = val(k); });
-		$('print').classList.toggle('hide', o.fmt === 'story');
-		$('img').textContent = o.fmt === 'story' ? 'Scarica immagine' : 'Immagine per WhatsApp';
+		$('print').classList.toggle('hide', social);
+		$('img').textContent = social ? 'Scarica immagine' : 'Immagine per WhatsApp';
 		$('hint').textContent = o.fmt === 'story' ? 'Date e orari vengono presi dalle righe del programma: per cambiarli passa al formato A4 e modifica lì.' : 'Clicca su un testo per modificarlo: le dimensioni si adattano da sole. Le righe vuote non vengono stampate. "PDF da stampare" crea il file alla misura giusta: si stampa al 100%, senza adattare.';
 		rows();
 		events();
@@ -229,7 +231,7 @@
 		fit(); frame();
 		var ratio;
 		if (kind === 'img') {
-			ratio = (o.fmt === 'story' ? 1080 : (sheet.offsetWidth > sheet.offsetHeight ? 2000 : 1414)) / sheet.offsetWidth;
+			ratio = (o.fmt === 'story' || o.fmt === 'f45' ? 1080 : (sheet.offsetWidth > sheet.offsetHeight ? 2000 : 1414)) / sheet.offsetWidth;
 		} else {
 			// 250 dpi per A4 e A3, meno per i manifesti grandi (i telefoni non reggono immagini enormi)
 			var win = f[1] / 25.4, hin = f[2] / 25.4, dpi = Math.min(250, Math.sqrt(16e6 / (win * hin)));
@@ -250,7 +252,7 @@
 		(safari ? shot(sheet, opts).then(function () { return shot(sheet, opts); }) : shot(sheet, opts))
 			.then(function (res) {
 				var base = 'necrologio-' + (C.file || C.id) + (o.fmt === 'story' ? '-storia' : '');
-				if (kind === 'img') base = base.replace(/-storia$/, '') + (o.fmt === 'story' ? '-storia' : '-whatsapp');
+				if (kind === 'img') base = base.replace(/-storia$/, '') + (o.fmt === 'story' ? '-storia' : (o.fmt === 'f45' ? '-facebook' : '-whatsapp'));
 				if (kind === 'img') { done(); return deliver(res, base + '.png', 'image/png'); }
 				return loadPdf().then(function (lib) {
 					var land = f[1] > f[2];
@@ -294,6 +296,27 @@
 	$('save').addEventListener('click', save);
 	$('img').addEventListener('click', function () { var go = function () { exportAs('img'); }; dirty ? save().then(go) : go(); });
 	$('print').addEventListener('click', function () { var go = function () { exportAs('pdf'); }; dirty ? save().then(go) : go(); });
+
+	// Facebook (fase 1): immagine 4:5, testo e link da copiare. Il pulsante c'è solo con il consenso della famiglia.
+	if (C.fb && $('fb')) {
+		var fbp = $('fbp');
+		var openFb = function () { fbp.classList.remove('hide'); scale(); };
+		$('fb').addEventListener('click', function () { fbp.classList.toggle('hide'); scale(); });
+		$('fb-img').addEventListener('click', function () {
+			var prev = o.fmt; o.fmt = 'f45'; $('o-fmt').value = 'f45'; render();
+			var go = function () { exportAs('img'); };
+			setTimeout(function () { dirty ? save().then(go) : go(); void prev; }, 50);
+		});
+		fbp.querySelectorAll('[data-fbcopy]').forEach(function (b) {
+			b.addEventListener('click', function () {
+				var v = C.fb[b.getAttribute('data-fbcopy')], lab = b.textContent;
+				var ok = function () { b.textContent = 'Copiato'; setTimeout(function () { b.textContent = lab; }, 1600); };
+				if (navigator.clipboard) navigator.clipboard.writeText(v).then(ok, function () { prompt('Copia:', v); });
+				else prompt('Copia:', v);
+			});
+		});
+		if (/[?&]fb=1/.test(location.search)) openFb();
+	}
 	window.addEventListener('resize', scale);
 	window.addEventListener('beforeprint', function () { stage.style.transform = 'none'; stage.style.marginLeft = '0'; });
 	window.addEventListener('afterprint', scale);
