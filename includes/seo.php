@@ -58,3 +58,72 @@ add_filter( 'wp_sitemaps_posts_query_args', function ( $args, $post_type ) {
 	}
 	return $args;
 }, 10, 2 );
+
+/*
+ * Variabili per Rank Math (Titoli e meta). L'anteprima in bacheca mostra l'esempio;
+ * sul sito il valore vero. Senza comune non resta una virgola appesa.
+ *   %necrologio%             "Necrologio, Torino" oppure "Necrologio"
+ *   %necrologio_descrizione% anni, funerale (giorno, ora, luogo) e invito a lasciare un fiore
+ */
+function memoria_seo_id() {
+	$id = get_queried_object_id();
+	if ( ! $id || MEMORIA_CPT !== get_post_type( $id ) ) {
+		$id = get_the_ID();
+	}
+	return ( $id && MEMORIA_CPT === get_post_type( $id ) ) ? (int) $id : 0;
+}
+
+function memoria_seo_titolo( $id = 0 ) {
+	$id    = $id ? $id : memoria_seo_id();
+	$luogo = $id ? memoria_meta( $id, 'luogo' ) : '';
+	return 'Necrologio' . ( $luogo ? ', ' . $luogo : '' );
+}
+
+function memoria_seo_descrizione( $id = 0 ) {
+	$id = $id ? $id : memoria_seo_id();
+	if ( ! $id ) {
+		return '';
+	}
+	$nome  = html_entity_decode( get_the_title( $id ), ENT_QUOTES, 'UTF-8' );
+	$y1    = memoria_year( memoria_meta( $id, 'nascita' ) );
+	$y2    = memoria_year( memoria_meta( $id, 'morte' ) );
+	$anni  = ( $y1 && $y2 ) ? ' (' . $y1 . '–' . $y2 . ')' : '';
+	$fine  = ' Lascia un pensiero o un fiore.';
+	$testa = 'Necrologio di ' . $nome . $anni . '.';
+	$fun   = memoria_meta( $id, 'funerale' );
+	if ( ! $fun ) {
+		return $testa . ' Informazioni sul funerale e sulla camera ardente.' . $fine;
+	}
+	$fun = 'Funerale: ' . mb_strtolower( mb_substr( $fun, 0, 1 ) ) . mb_substr( $fun, 1 ) . '.';
+	$out = $testa . ' ' . $fun . $fine;
+	if ( mb_strlen( $out ) > 160 ) {
+		$out = $testa . ' ' . $fun; // l'indirizzo del funerale conta più dell'invito
+	}
+	if ( mb_strlen( $out ) > 160 ) {
+		$out = mb_substr( $out, 0, 157 );
+		$out = mb_substr( $out, 0, (int) mb_strrpos( $out, ' ' ) ) . '…';
+	}
+	return $out;
+}
+
+add_action( 'rank_math/vars/register_extra_replacements', function () {
+	if ( ! function_exists( 'rank_math_register_var_replacement' ) ) {
+		return;
+	}
+	rank_math_register_var_replacement( 'necrologio', array(
+		'name'        => 'Necrologio e comune',
+		'description' => 'Memoria: "Necrologio, Torino", oppure solo "Necrologio" se il comune manca.',
+		'variable'    => 'necrologio',
+		'example'     => 'Necrologio, Torino',
+	), function () {
+		return memoria_seo_titolo();
+	} );
+	rank_math_register_var_replacement( 'necrologio_descrizione', array(
+		'name'        => 'Necrologio: descrizione',
+		'description' => 'Memoria: nome, anni, giorno, ora e luogo del funerale, entro 160 caratteri.',
+		'variable'    => 'necrologio_descrizione',
+		'example'     => 'Necrologio di Mario Rossi (1946–2026). Funerale: martedì 22 dicembre, ore 10:30, Chiesa di San Secondo. Lascia un pensiero o un fiore.',
+	), function () {
+		return memoria_seo_descrizione();
+	} );
+} );

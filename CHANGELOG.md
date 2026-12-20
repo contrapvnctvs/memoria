@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.21.0
+- Variabili per Rank Math: %necrologio% ("Necrologio, Torino", senza virgola appesa se manca il comune) e %necrologio_descrizione% (nome, anni, giorno, ora e luogo del funerale, entro 160 caratteri).
+
 ## 1.20.1
 - Riquadro "Dati del necrologio" in bacheca rifatto con i campi separati del modulo rapido: date con calendario, giorno, ora e luogo distinti per funerale, camera ardente e rosario, collegamento online, dopo il funerale. Le righe della scheda si ricompongono da questi campi.
 - Salvataggio unico per bacheca e modulo rapido (memoria_details_parse/save): stessi testi da entrambe le parti.
