@@ -147,7 +147,7 @@ function memoria_schema() {
 					't_man_head'     => array( 'type' => 'text', 'label' => 'Manifesto: intestazione', 'default' => 'Ci ha lasciati' ),
 					't_man_qr'       => array( 'type' => 'text', 'label' => 'Manifesto e santino: invito sotto il QR', 'default' => 'Inquadra per lasciare un messaggio alla famiglia' ),
 					't_book_title'   => array( 'type' => 'text', 'label' => 'Libro: titolo', 'default' => 'Libro delle condoglianze' ),
-					'man_style'      => array( 'type' => 'select', 'label' => 'Manifesto: stile proposto', 'default' => 'lilla', 'options' => array( 'lilla' => 'Lilla, foto a sinistra', 'classico' => 'Classico, bianco con cornice' ) ),
+					'man_logo'       => array( 'type' => 'media', 'label' => 'Manifesto: logo (SVG)', 'default' => '', 'help' => 'Vuoto: il logo dell\'intestazione del sito (Divi → Opzioni del tema → Logo). La scritta prende il viola del manifesto.' ),
 					'man_fmt'        => array( 'type' => 'select', 'label' => 'Manifesto: formato proposto', 'default' => 'a4o', 'options' => array( 'a4o' => 'A4 orizzontale', 'a4' => 'A4 verticale', 'a3' => 'A3', '50' => '50×70', '70' => '70×100', 'story' => 'Storia 9:16' ) ),
 					'man_brand'      => array( 'type' => 'text', 'label' => 'Manifesto lilla: nome accanto al logo', 'default' => '', 'help' => 'Vuoto: il nome dell\'agenzia. Il logo è l\'icona del sito.' ),
 					'man_brand_sub'  => array( 'type' => 'text', 'label' => 'Manifesto lilla: riga sotto il nome', 'default' => '' ),

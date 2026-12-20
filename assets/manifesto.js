@@ -3,7 +3,9 @@
 	var C = window.memoriaMan, $ = function (id) { return document.getElementById(id); };
 	var sheet = $('sheet'), inner = $('inner'), colb = $('colb'), stage = $('stage'), st = $('st');
 	var saved = C.saved || {};
-	var o = Object.assign({ tipo: 'necrologio', fmt: C.fmt || 'a4o', stile: C.stile || 'lilla', g: 'n', sym: 'nessuno', foto: C.photo ? 1 : 0, bw: 0, qr: 1 }, saved.opts || {});
+	var o = Object.assign({ tipo: 'necrologio', fmt: C.fmt || 'a4o', g: 'n', foto: C.photo ? 1 : 0, bw: 0, qr: 1 }, saved.opts || {});
+	o.stile = 'lilla'; // lo stile classico non c'è più: anche i manifesti salvati prima passano al lilla
+	delete o.sym;
 	if (!C.formats[o.fmt]) o.fmt = 'a4o';
 	var texts = (saved.texts && !Array.isArray(saved.texts)) ? saved.texts : {};
 	var blocks = C.blocks;
@@ -175,10 +177,6 @@
 		sheet.style.setProperty('--k', (Math.min(f[1], f[2]) / 210).toFixed(4));
 		sheet.style.setProperty('--u', (sheet.offsetWidth / (land ? 1123 : (o.fmt === 'story' ? 460 : 794))).toFixed(5) + 'px');
 		$('pg').textContent = '@page{size:' + f[1] + 'mm ' + f[2] + 'mm;margin:0}';
-		var sym = $('sym');
-		sym.className = 'sym' + (o.sym === 'rametto' ? ' rametto' : '');
-		sym.innerHTML = o.sym === 'croce' ? window.memoriaCross : (o.sym === 'rametto' ? window.memoriaSprig : '');
-		sym.classList.toggle('hide', o.sym === 'nessuno');
 		var ph = $('phw');
 		if (ph) ph.classList.toggle('hide', !o.foto);
 		sheet.classList.toggle('nofoto', !ph || !o.foto);
@@ -266,7 +264,7 @@
 	}
 
 	// Comandi
-	['tipo', 'fmt', 'stile', 'g', 'sym'].forEach(function (k) {
+	['tipo', 'fmt', 'g'].forEach(function (k) {
 		var s = $('o-' + k); s.value = o[k];
 		s.addEventListener('change', function () { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); o[k] = s.value; render(); markDirty(); });
 	});

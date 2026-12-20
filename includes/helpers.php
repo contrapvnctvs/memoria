@@ -311,3 +311,55 @@ function memoria_print_links( $id, $sep = ' · ' ) {
 	}
 	return implode( $sep, $out );
 }
+
+/**
+ * Logo dell'intestazione del sito come SVG in linea, per il manifesto.
+ * Fonte: Impostazioni → Manifesto: logo; se vuoto, il logo di Divi (Theme Options) o il logo del tema.
+ * Gli id vengono prefissati (non si scontrano con gli altri SVG della pagina);
+ * il gruppo "wordmark" prende il colore del manifesto via CSS.
+ */
+function memoria_brand_svg() {
+	$url = trim( (string) memoria_opt( 'man_logo' ) );
+	if ( ! $url && function_exists( 'et_get_option' ) ) {
+		$url = (string) et_get_option( 'divi_logo' );
+	}
+	if ( ! $url && get_theme_mod( 'custom_logo' ) ) {
+		$url = (string) wp_get_attachment_url( (int) get_theme_mod( 'custom_logo' ) );
+	}
+	if ( ! $url || ! preg_match( '/\.svg(\?|$)/i', $url ) ) {
+		return '';
+	}
+	$url  = preg_replace( '/\?.*$/', '', $url );
+	$aid  = attachment_url_to_postid( $url );
+	$path = $aid ? get_attached_file( $aid ) : '';
+	if ( ! $path ) {
+		$rel  = wp_make_link_relative( $url );
+		$home = wp_make_link_relative( home_url( '/' ) );
+		if ( 0 === strpos( $rel, $home ) ) {
+			$path = ABSPATH . substr( $rel, strlen( $home ) );
+		}
+	}
+	if ( ! $path || ! is_readable( $path ) || filesize( $path ) > 600 * 1024 ) {
+		return '';
+	}
+	$svg = (string) file_get_contents( $path ); // phpcs:ignore
+	if ( ! preg_match( '/<svg\b.*<\/svg>/is', $svg, $m ) ) {
+		return '';
+	}
+	$svg = $m[0];
+	// Niente script, eventi o riferimenti esterni.
+	$svg = preg_replace( '/<script\b.*?<\/script>/is', '', $svg );
+	$svg = preg_replace( '/\son\w+\s*=\s*("[^"]*"|\'[^\']*\')/i', '', $svg );
+	$svg = preg_replace( '/<title\b.*?<\/title>/is', '', $svg );
+	$svg = preg_replace_callback( '/<svg\b[^>]*>/', function ( $t ) {
+		return '<svg aria-hidden="true" focusable="false"' . preg_replace( '/^<svg|\s(aria-labelledby|role|width|height)="[^"]*"/', '', $t[0] );
+	}, $svg, 1 );
+	$svg = preg_replace( '/\bid="([^"]+)"/', 'id="mlg-$1"', $svg );
+	$svg = preg_replace( '/url\(#([^)]+)\)/', 'url(#mlg-$1)', $svg );
+	$svg = preg_replace( '/href="#([^"]+)"/', 'href="#mlg-$1"', $svg );
+	// La scritta (bianca nell'intestazione) prende il colore del manifesto: attributi, non solo CSS, perché l'esportazione in immagine li legge così.
+	$svg = preg_replace_callback( '/<g\b[^>]*\bid="mlg-wordmark"[^>]*>/', function ( $t ) {
+		return preg_replace( '/\s(fill|stroke)="(?!none)[^"]*"/', ' $1="currentColor"', $t[0] );
+	}, $svg );
+	return $svg;
+}

@@ -261,9 +261,8 @@ function memoria_ajax_manifesto_save() {
 	$opts  = array(
 		'tipo' => in_array( $o['tipo'] ?? '', $types, true ) ? $o['tipo'] : 'necrologio',
 		'fmt'  => isset( memoria_manifesto_formats()[ $o['fmt'] ?? '' ] ) ? $o['fmt'] : 'a4o',
-		'stile'=> in_array( $o['stile'] ?? '', array( 'lilla', 'classico' ), true ) ? $o['stile'] : 'lilla',
+		'stile'=> 'lilla',
 		'g'    => in_array( $o['g'] ?? '', array( 'm', 'f', 'n' ), true ) ? $o['g'] : 'n',
-		'sym'  => in_array( $o['sym'] ?? '', array( 'nessuno', 'croce', 'rametto' ), true ) ? $o['sym'] : 'nessuno',
 		'foto' => ! empty( $o['foto'] ) ? 1 : 0,
 		'bw'   => ! empty( $o['bw'] ) ? 1 : 0,
 		'qr'   => ! empty( $o['qr'] ) ? 1 : 0,
@@ -320,7 +319,7 @@ function memoria_manifesto_page( $id ) {
 		'blocks'   => memoria_manifesto_blocks(),
 		'saved'    => $saved,
 		'formats'  => memoria_manifesto_formats(),
-		'stile'    => (string) memoria_opt( 'man_style' ),
+		'stile'    => 'lilla',
 		'fmt'      => (string) memoria_opt( 'man_fmt' ),
 		'photo'    => $photo,
 		'qr'       => memoria_qr_target( $id, 'manifesto' ),
@@ -359,7 +358,7 @@ function memoria_manifesto_page( $id ) {
 	$petal = '<ellipse cx="0" cy="-10" rx="6.5" ry="7.5"/>';
 	$flower = '<g>' . $petal . '<g transform="rotate(72)">' . $petal . '</g><g transform="rotate(144)">' . $petal . '</g><g transform="rotate(216)">' . $petal . '</g><g transform="rotate(288)">' . $petal . '</g></g>';
 	$css = memoria_css_vars() . memoria_manifesto_css();
-	$cross = '<svg viewBox="0 0 40 60" aria-hidden="true"><rect x="16.5" y="0" width="7" height="60" fill="currentColor"/><rect x="2" y="14" width="36" height="7" fill="currentColor"/></svg>';
+	$lsvg  = memoria_brand_svg();
 
 	ob_start();
 	?>
@@ -372,9 +371,7 @@ function memoria_manifesto_page( $id ) {
 <?php
 echo $sel( 'o-tipo', 'Tipo', memoria_manifesto_types() ); // phpcs:ignore
 echo $sel( 'o-fmt', 'Formato', memoria_manifesto_formats() ); // phpcs:ignore
-echo $sel( 'o-stile', 'Stile', array( 'lilla' => 'lilla', 'classico' => 'classico' ) ); // phpcs:ignore
 echo $sel( 'o-g', 'Per', array( 'f' => 'lei', 'm' => 'lui', 'n' => 'neutro' ) ); // phpcs:ignore
-echo $sel( 'o-sym', 'Simbolo', array( 'nessuno' => 'nessuno', 'croce' => 'croce', 'rametto' => 'rametto' ) ); // phpcs:ignore
 ?>
 <label><input type="checkbox" id="o-foto"> Foto</label>
 <label><input type="checkbox" id="o-bw"> B/N</label>
@@ -392,11 +389,10 @@ echo $sel( 'o-sym', 'Simbolo', array( 'nessuno' => 'nessuno', 'croce' => 'croce'
 <div class="inner" id="inner">
 <div class="cola">
 <?php if ( $photo ) : ?><div class="phw" id="phw"><div class="phc" id="phc" title="Trascina per spostare la foto"><img class="ph" id="ph" src="<?php echo esc_url( $photo ); ?>" alt="" crossorigin="anonymous"></div></div><?php endif; ?>
-<div class="brand"><?php if ( $logo ) : ?><img src="<?php echo esc_url( $logo ); ?>" alt="" crossorigin="anonymous"><?php endif; ?><div><b><?php echo esc_html( $brand ); ?></b><?php if ( $bsub ) : ?><small><?php echo esc_html( $bsub ); ?></small><?php endif; ?></div></div>
+<?php if ( $lsvg ) : ?><div class="brand logo" role="img" aria-label="<?php echo esc_attr( $brand ); ?>"><?php echo $lsvg; // phpcs:ignore ?><?php if ( $bsub ) : ?><small><?php echo esc_html( $bsub ); ?></small><?php endif; ?></div><?php else : ?><div class="brand"><?php if ( $logo ) : ?><img src="<?php echo esc_url( $logo ); ?>" alt="" crossorigin="anonymous"><?php endif; ?><div><b><?php echo esc_html( $brand ); ?></b><?php if ( $bsub ) : ?><small><?php echo esc_html( $bsub ); ?></small><?php endif; ?></div></div><?php endif; ?>
 </div>
 <div class="colb" id="colb">
 <div class="head" id="head">
-<div class="sym" id="sym"></div>
 <?php
 echo $ce( 'kick', 'Frase in alto' ); // phpcs:ignore
 echo $ce( 'name', 'Nome' ); // phpcs:ignore
@@ -425,7 +421,7 @@ echo $ce( 'close', 'Frase finale' ); // phpcs:ignore
 <?php echo memoria_qr_scripts(); // phpcs:ignore ?>
 <script src="<?php echo esc_url( MEMORIA_URL . 'assets/html-to-image.js?v=1.11.13' ); ?>"></script>
 <script src="<?php echo esc_url( MEMORIA_URL . 'assets/volto.js?v=' . MEMORIA_VERSION ); ?>"></script>
-<script>window.memoriaMan=<?php echo wp_json_encode( $cfg, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ); ?>;window.memoriaCross=<?php echo wp_json_encode( $cross ); ?>;window.memoriaSprig=<?php echo wp_json_encode( memoria_sprig( true ) ); ?>;</script>
+<script>window.memoriaMan=<?php echo wp_json_encode( $cfg, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ); ?>;</script>
 <script src="<?php echo esc_url( MEMORIA_URL . 'assets/manifesto.js?v=' . MEMORIA_VERSION ); ?>"></script>
 </body></html>
 	<?php
@@ -454,40 +450,9 @@ html,body{overflow-x:hidden}
 @media screen{body:not(.exp) [contenteditable]:hover{box-shadow:0 0 0 1px oklch(70% 0.1 250 / .6)}body:not(.exp) [contenteditable]:focus{box-shadow:0 0 0 2px oklch(60% 0.15 250)}}
 .row.off{opacity:.45}
 .exp [contenteditable]:empty,.exp .row.off,.exp .rows.none{display:none!important}
-.s-lilla .agn,.s-lilla .agi,.s-classico .aga{display:none}
-.s-classico .agi{display:block}
+.s-lilla .agn,.s-lilla .agi{display:none}
 @media print{.s-lilla .paper{background:var(--carta)!important}.s-lilla .foot{background:none!important;color:var(--viola)!important}.s-lilla .tile{background:var(--viola)!important}html,body{background:none;overflow:visible}.bar,.hint{display:none}.stage{transform:none!important;margin:0!important;height:auto!important}.sheet{box-shadow:none}[contenteditable]:empty,.row.off,.rows.none{display:none!important}}
 
-/* ===== Stile classico: bianco, doppia cornice ===== */
-.s-classico .wm,.s-classico .orn,.s-classico .brand,.s-classico .tel{display:none}
-.s-classico .frame{position:absolute;inset:calc(9mm * var(--k));border:calc(.6mm * var(--k)) solid var(--m-ink);pointer-events:none}
-.s-classico .frame::after{content:"";position:absolute;inset:calc(1.6mm * var(--k));border:calc(.2mm * var(--k)) solid var(--m-ink)}
-.s-classico .inner{position:absolute;inset:calc(16mm * var(--k)) calc(20mm * var(--k)) calc(44mm * var(--k));display:flex;flex-direction:column;align-items:center;text-align:center}
-.s-classico .cola,.s-classico .colb{display:contents}
-.s-classico .sym{order:1;width:calc(12mm * var(--k));margin:calc(2mm * var(--k)) 0 calc(4mm * var(--k));color:var(--m-ink)}
-.s-classico .sym svg{display:block;width:100%;height:auto}
-.s-classico .sym.rametto{width:calc(16mm * var(--k))}
-.s-classico .b-kick{order:2;font-size:calc(13pt * var(--k) * var(--fs));letter-spacing:.06em;color:var(--m-muted);margin:calc(2mm * var(--k)) 0 calc(5mm * var(--k))}
-.s-classico .phw{order:3;flex:none;margin-bottom:calc(5mm * var(--k))}
-.s-classico .phw{border:calc(.3mm * var(--k)) solid var(--m-rule);padding:calc(2mm * var(--k));background:oklch(100% 0 0)}
-.s-classico .phc{width:calc(44mm * var(--k));height:calc(55mm * var(--k))}
-.s-classico .b-name{order:4;font-family:var(--m-fh);font-weight:var(--m-fh-w);font-size:calc(40pt * var(--k) * var(--ns));line-height:1.05;margin:0 0 calc(1.5mm * var(--k));white-space:nowrap;max-width:100%}
-.s-classico .b-sub{order:5;font-family:var(--m-fh);font-size:calc(17pt * var(--k) * var(--fs));margin:0 0 calc(1.5mm * var(--k))}
-.s-classico .b-age{order:6;font-size:calc(13pt * var(--k));color:var(--m-muted);margin:0 0 calc(7mm * var(--k))}
-.s-classico .b-body{order:7;font-family:var(--m-fh);font-size:calc(14pt * var(--k) * var(--fs));line-height:1.5;max-width:calc(160mm * var(--k));white-space:pre-line}
-.s-classico .rows{order:8;margin-top:calc(6mm * var(--k));padding-top:calc(4mm * var(--k));border-top:calc(.3mm * var(--k)) solid var(--m-ink);max-width:calc(160mm * var(--k));width:100%}
-.s-classico .row{margin-top:calc(2.5mm * var(--k))}
-.s-classico .lab{font-size:calc(9.5pt * var(--k) * var(--fs));letter-spacing:.18em;text-transform:uppercase;color:var(--m-muted)}
-.s-classico .txt{font-family:var(--m-fh);font-size:calc(14pt * var(--k) * var(--fs));line-height:1.4;white-space:pre-line}
-.s-classico .b-dest{order:9;font-family:var(--m-fh);font-size:calc(13pt * var(--k) * var(--fs));margin-top:calc(5mm * var(--k));white-space:pre-line;max-width:calc(160mm * var(--k))}
-.s-classico .b-close{order:10;font-size:calc(11pt * var(--k) * var(--fs));color:var(--m-muted);margin-top:calc(4mm * var(--k));white-space:pre-line}
-.s-classico .foot{position:absolute;left:calc(20mm * var(--k));right:calc(20mm * var(--k));bottom:calc(15mm * var(--k));display:flex;align-items:flex-end;justify-content:space-between;gap:calc(8mm * var(--k))}
-.s-classico .ag{font-size:calc(10.5pt * var(--k));line-height:1.4;white-space:pre-line}.s-classico .ag b{display:block;font-family:var(--m-fh);font-size:calc(13pt * var(--k));font-weight:500}
-.s-classico .qrbox{display:flex;flex-direction:row-reverse;align-items:center;gap:calc(4mm * var(--k));max-width:calc(95mm * var(--k))}
-.s-classico .qrbox img{width:calc(26mm * var(--k));height:calc(26mm * var(--k));flex:none}
-.s-classico .qrbox p{margin:0;font-size:calc(9.5pt * var(--k));line-height:1.35;color:var(--m-muted)}
-.s-classico .qrbox .url{display:none}
-.s-classico.bw .ph{filter:grayscale(1)}
 
 /* ===== Stile lilla ===== */
 .s-lilla{--carta:oklch(96.2% 0.016 292);--carta2:oklch(92.5% 0.032 288);--lav:oklch(74% 0.075 283);--viola:oklch(35% 0.105 288);--viola2:oklch(48% 0.085 288);--testo:oklch(29% 0.045 288);--filo:oklch(70% 0.05 288);--oro:oklch(80% 0.12 85)}
@@ -496,9 +461,6 @@ html,body{overflow-x:hidden}
 .s-lilla.mrg .paper{inset:6mm;box-shadow:0 0 0 .25mm var(--filo)}
 .s-lilla .wm{position:absolute;right:calc(-120 * var(--u));top:calc(-110 * var(--u));width:calc(420 * var(--u));pointer-events:none}
 .s-lilla .inner{position:relative;min-height:0;display:grid}
-.s-lilla .sym{color:var(--viola2);margin-bottom:calc(10 * var(--u))}
-.s-lilla .sym svg{display:block;width:calc(26 * var(--u));height:auto}
-.s-lilla .sym.rametto svg{width:calc(44 * var(--u))}
 .s-lilla .phw{width:calc(296 * var(--u));height:calc(380 * var(--u));padding:calc(11 * var(--u));background:oklch(99% 0.004 292);position:relative;flex:none;box-shadow:0 calc(18 * var(--u)) calc(40 * var(--u)) calc(-18 * var(--u)) oklch(30% 0.08 288 / .55),0 calc(2 * var(--u)) calc(6 * var(--u)) oklch(30% 0.06 288 / .18)}
 .s-lilla .phw::after{content:"";position:absolute;inset:calc(5 * var(--u));border:1px solid var(--filo);pointer-events:none}
 .phc{position:relative;overflow:hidden;width:100%;height:100%;touch-action:none;cursor:grab}
@@ -508,6 +470,10 @@ body.exp .phc{cursor:default}
 .s-lilla .brand{display:flex;align-items:center;gap:calc(14 * var(--u));margin-top:calc(30 * var(--u))}
 .s-lilla .brand img{width:calc(58 * var(--u));height:calc(58 * var(--u));border-radius:calc(12 * var(--u));display:block;box-shadow:0 calc(4 * var(--u)) calc(10 * var(--u)) calc(-4 * var(--u)) oklch(30% 0.08 288 / .45)}
 .s-lilla .brand b{display:block;font-style:italic;font-weight:500;font-size:calc(25 * var(--u));line-height:1;color:var(--viola)}
+.s-lilla .brand.logo{flex-direction:column;align-items:stretch;gap:0;width:calc(300 * var(--u));max-width:100%;color:var(--viola)}
+.s-lilla .brand.logo svg{display:block;width:100%;height:auto}
+.s-lilla .brand.logo [id$="wordmark"]{fill:currentColor;stroke:currentColor}
+.s-lilla .brand.logo small{padding-left:13.7%;margin-top:calc(4 * var(--u))}
 .s-lilla .brand small{display:block;margin-top:calc(6 * var(--u));font:500 calc(10.5 * var(--u))/1 var(--m-fb);letter-spacing:.22em;text-transform:uppercase;color:var(--viola2)}
 .s-lilla .colb{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:0;overflow:hidden}
 .s-lilla .b-kick{font-style:italic;font-size:calc(21 * var(--u) * var(--fs));line-height:1.2;color:var(--viola2)}
@@ -567,12 +533,12 @@ body.exp .s-lilla .brand img{box-shadow:none}
 .s-lilla.f-story .cola,.s-lilla.f-story .colb{display:contents}
 .s-lilla.f-story .brand{grid-column:1/-1;grid-row:1;justify-self:center;margin:0 0 calc(18 * var(--u) * var(--fs));gap:calc(10 * var(--u))}
 .s-lilla.f-story .brand img{width:calc(34 * var(--u));height:calc(34 * var(--u));border-radius:calc(8 * var(--u))}
+.s-lilla.f-story .brand.logo{width:calc(250 * var(--u))}
 .s-lilla.f-story .brand b{font-size:calc(18 * var(--u))}
 .s-lilla.f-story .brand small{font-size:calc(8.5 * var(--u));margin-top:calc(4 * var(--u))}
 .s-lilla.f-story .phw{grid-column:1;grid-row:2/4;align-self:center;width:calc(118 * var(--u));height:calc(150 * var(--u));padding:calc(6 * var(--u))}
 .s-lilla.f-story .phw::after{inset:calc(3 * var(--u))}
 .s-lilla.f-story .head{display:flex;flex-direction:column;justify-content:flex-end;grid-column:2;grid-row:2;align-self:end;min-width:0}
-.s-lilla.f-story .sym{margin-bottom:calc(4 * var(--u))}
 .s-lilla.f-story .b-kick{text-align:left;font-size:calc(15 * var(--u) * var(--fs))}
 .s-lilla.f-story .b-name{text-align:left;white-space:normal;margin-top:calc(6 * var(--u));font-size:calc(38 * var(--u) * var(--ns) * var(--fs));line-height:1}
 .s-lilla.f-story .b-sub{text-align:left;font-size:calc(18 * var(--u) * var(--fs));margin-top:calc(4 * var(--u))}
