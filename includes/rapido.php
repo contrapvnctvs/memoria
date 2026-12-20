@@ -439,13 +439,40 @@ function memoria_q_css() {
 @media (max-width:520px){
 .memoria-q{padding:12px 2px 40px}
 .memoria-q h1{font-size:25px}
-.memoria-q .row.stk{display:block}
 .memoria-q .row{gap:10px}
-.memoria-q fieldset{padding:4px 10px 14px}
-.memoria-q fieldset.sub{padding:2px 10px 12px}
-.memoria-q label{margin:14px 0 6px}
+.memoria-q .card{padding:12px 12px 14px;border-radius:12px}
+.memoria-q details.more>summary{padding:12px}
+.memoria-q details.more .sub{padding:2px 12px 14px}
 .memoria-q .pr{grid-template-columns:1fr}
 }
+/* Schede: compatte dentro, ariose fra loro */
+.memoria-q form{display:flex;flex-direction:column;gap:14px;margin-top:18px}
+.memoria-q .card{margin:0;padding:14px 16px 16px;border:1px solid oklch(91% 0.01 290);border-radius:14px;background:oklch(100% 0 0)}
+.memoria-q .card h3{margin:0 0 2px!important;padding:0!important;font-family:inherit!important;font-weight:700!important;font-size:12.5px!important;line-height:1.3!important;letter-spacing:.12em!important;text-transform:uppercase;color:var(--qa)!important}
+.memoria-q .card>label:first-of-type,.memoria-q .card h3+.row label,.memoria-q .card h3+label{margin-top:8px}
+.memoria-q label{font-size:15px;margin:12px 0 5px}
+.memoria-q label small{display:inline;margin-left:6px;font-size:13px}
+.memoria-q input[type=text],.memoria-q input[type=email],.memoria-q input[type=date],.memoria-q input[type=time],.memoria-q input[type=url],.memoria-q select,.memoria-q textarea{min-height:48px;font-size:17px;padding:10px 12px}
+.memoria-q input::placeholder,.memoria-q textarea::placeholder{color:oklch(62% 0.015 290);opacity:1}
+.memoria-q textarea{min-height:110px}
+.memoria-q .cond[hidden]{display:none}
+.memoria-q .foto{margin-top:14px;padding:0;border:0;background:none;text-align:left}
+.memoria-q .foto input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.memoria-q .foto .fbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;margin:0;min-height:64px;padding:10px 14px;border:2px dashed oklch(80% 0.03 290);border-radius:12px;background:oklch(98% 0.008 290);color:var(--qa);font-weight:700;font-size:17px;cursor:pointer;text-align:center;line-height:1.3}
+.memoria-q .foto .fbtn small{display:block;margin:0;font-weight:400;font-size:13px;color:oklch(50% 0.02 290)}
+.memoria-q .foto input:focus-visible+.x,.memoria-q .foto .fbtn:active{background:oklch(95% 0.02 290)}
+.memoria-q .vprev{justify-content:flex-start}
+.memoria-q details.more.card{padding:0;overflow:hidden}
+.memoria-q details.more>summary{margin:0;border-radius:0;background:none;min-height:60px;padding:12px 16px}
+.memoria-q details.more>summary span{font-weight:700;color:var(--qa)}
+.memoria-q details.more>summary small{display:block;margin-top:2px;font-weight:400;font-size:13px;color:oklch(50% 0.02 290)}
+.memoria-q details.more .sub{padding:4px 16px 16px;border-top:1px solid oklch(93% 0.008 290)}
+.memoria-q details.more .sub h4{margin:12px 0 0!important;padding:0!important;font-family:inherit!important;font-weight:700!important;font-size:15px!important;line-height:1.3!important;letter-spacing:0!important;text-transform:none!important;color:oklch(30% 0.03 290)!important}
+.memoria-q details.more .sub h4+select{margin-top:8px}
+.memoria-q .cons{margin:0;font-size:16px;line-height:1.4}
+.memoria-q .cons.sm{margin-top:12px;font-size:15px}
+.memoria-q .cbox{display:flex;flex-direction:column;gap:14px;background:oklch(98% 0.006 290)}
+.memoria-q form[enctype]>button[type=submit]{margin-top:2px}
 /* Tema: niente colonna laterale, titolo doppio e chat di WhatsApp su questa pagina di servizio */
 body.memoria-q-page #sidebar,body.memoria-q-page .main_title,body.memoria-q-page #ht-ctc-chat,body.memoria-q-page .ht-ctc,body.memoria-q-page #main-content .container::before{display:none!important}
 body.memoria-q-page #left-area{width:100%!important;padding:0!important;float:none!important}
@@ -516,27 +543,30 @@ add_shortcode( 'necrologio_rapido', function () {
 	$out .= '<form method="post" enctype="multipart/form-data" action="' . esc_url( add_query_arg( 'k', $k, get_permalink() ) ) . '">
 <input type="hidden" name="memoria_quick" value="1"><input type="hidden" name="k" value="' . $k . '"><input type="hidden" name="memoria_edit" value="' . (int) $edit . '">
 <p class="memoria-hp" aria-hidden="true"><input type="text" name="memoria_hp" tabindex="-1" autocomplete="off"></p>
-<div class="row"><div><label for="nq_nome">Nome *<small>Anche il secondo nome</small></label><input type="text" id="nq_nome" name="nome" required autocomplete="off" autocapitalize="words" value="' . $e( 'nome' ) . '"></div><div><label for="nq_cognome">Cognome *<small>Es. De Luca, Dell\'Acqua</small></label><input type="text" id="nq_cognome" name="cognome" required autocomplete="off" autocapitalize="words" value="' . $e( 'cognome' ) . '"></div></div>
-<div class="row stk"><div><label for="nq_contipo">Coniugata o vedova<small>Facoltativo</small></label><select id="nq_contipo" name="coniuge_tipo"><option value="">—</option>' . ( function ( $cur ) {
+<section class="card"><h3>Defunto</h3>
+<div class="row"><div><label for="nq_nome">Nome *</label><input type="text" id="nq_nome" name="nome" required autocomplete="off" autocapitalize="words" enterkeyhint="next" placeholder="Es. Maria Grazia" value="' . $e( 'nome' ) . '"></div><div><label for="nq_cognome">Cognome *</label><input type="text" id="nq_cognome" name="cognome" required autocomplete="off" autocapitalize="words" enterkeyhint="next" placeholder="Es. De Luca" value="' . $e( 'cognome' ) . '"></div></div>
+<div class="row"><div><label for="nq_nascita">Nato/a il</label><input type="date" id="nq_nascita" name="nascita" value="' . $e( 'nascita' ) . '"></div><div><label for="nq_morte">Mancato/a il</label><input type="date" id="nq_morte" name="morte" value="' . $e( 'morte' ) . '"></div></div>
+<div class="row"><div><label for="nq_luogo">Comune</label><input type="text" id="nq_luogo" name="luogo" autocapitalize="words" value="' . $e( 'luogo' ) . '"></div><div><label for="nq_contipo">Coniugata/vedova</label><select id="nq_contipo" name="coniuge_tipo"><option value="">No</option>' . ( function ( $cur ) {
 	$h = '';
 	foreach ( memoria_spouse_types() as $k => $l ) {
-		$h .= '<option value="' . esc_attr( $k ) . '"' . selected( $cur, $k, false ) . '>' . esc_html( $l ) . '</option>';
+		$h .= '<option value="' . esc_attr( $k ) . '"' . selected( $cur, $k, false ) . '>' . esc_html( 'ved' === $k ? 'Vedova (ved.)' : 'Coniugata (in)' ) . '</option>';
 	}
 	return $h;
-} )( $v['coniuge_tipo'] ) . '</select></div><div><label for="nq_coniuge">Cognome del marito</label><input type="text" id="nq_coniuge" name="coniuge" autocomplete="off" autocapitalize="words" value="' . $e( 'coniuge' ) . '"></div></div>
-<div class="foto"><label for="nq_foto" style="margin-top:0">Foto</label><small>' . ( $v['foto'] ? 'C\'è già una foto: scegline una nuova solo per sostituirla' : 'Scatta o scegli dalla galleria (facoltativa)' ) . '</small><input type="file" id="nq_foto" name="foto" accept="image/*" style="margin-top:10px"><input type="hidden" name="foto_focus" id="nq_focus" value=""><div class="vprev" id="nq_vprev" hidden><div class="vbox"><img alt=""></div><span class="vmsg"></span></div>' . ( $v['foto'] ? '<label class="cons" style="justify-content:center;margin-top:10px"><input type="checkbox" name="togli_foto" value="1"><span>Togli la foto</span></label>' : '' ) . '</div>
-<div class="row"><div><label for="nq_nascita">Nato/a il</label><input type="date" id="nq_nascita" name="nascita" value="' . $e( 'nascita' ) . '"></div><div><label for="nq_morte">Mancato/a il</label><input type="date" id="nq_morte" name="morte" value="' . $e( 'morte' ) . '"></div></div>
-<label for="nq_luogo">Comune</label><input type="text" id="nq_luogo" name="luogo" value="' . $e( 'luogo' ) . '">
-<fieldset><legend>Funerale</legend>
+} )( $v['coniuge_tipo'] ) . '</select></div></div>
+<div class="cond" id="nq_conw"' . ( $v['coniuge_tipo'] ? '' : ' hidden' ) . '><label for="nq_coniuge">Cognome del marito</label><input type="text" id="nq_coniuge" name="coniuge" autocomplete="off" autocapitalize="words" value="' . $e( 'coniuge' ) . '"></div>
+<div class="foto"><label class="fbtn" for="nq_foto">' . ( $v['foto'] ? 'Sostituisci la foto' : 'Aggiungi la foto' ) . '<small>' . ( $v['foto'] ? 'C\'è già una foto' : 'Scatta o scegli dalla galleria' ) . '</small></label><input type="file" id="nq_foto" name="foto" accept="image/*"><input type="hidden" name="foto_focus" id="nq_focus" value=""><div class="vprev" id="nq_vprev" hidden><div class="vbox"><img alt=""></div><span class="vmsg"></span></div>' . ( $v['foto'] ? '<label class="cons sm"><input type="checkbox" name="togli_foto" value="1"><span>Togli la foto</span></label>' : '' ) . '</div>
+</section>
+<section class="card"><h3>Funerale</h3>
 <div class="row"><div><label for="nq_fdata">Giorno</label><input type="date" id="nq_fdata" name="f_data" value="' . $e( 'f_data' ) . '"></div><div><label for="nq_fora">Ora</label><input type="time" id="nq_fora" name="f_ora" value="' . $e( 'f_ora' ) . '"></div></div>
-<label for="nq_fluogo">Luogo<small>Es. Chiesa di Santa Teresa, via Santa Teresa 5</small></label><input type="text" id="nq_fluogo" name="f_luogo" list="memoria-luoghi" autocomplete="off" value="' . $e( 'f_luogo' ) . '">
-<details class="more"' . ( $v['cam_luogo'] || $v['cam_data'] || $v['ros_data'] || $v['ros_luogo'] || $v['dopo'] || $v['on_url'] || $v['on_id'] ? ' open' : '' ) . '><summary>Camera ardente, rosario o saluto, collegamento online, cremazione (facoltativi)</summary>
-<fieldset class="sub"><legend>Camera ardente</legend>
+<label for="nq_fluogo">Luogo</label><input type="text" id="nq_fluogo" name="f_luogo" list="memoria-luoghi" autocomplete="off" placeholder="Es. Chiesa di Santa Teresa" value="' . $e( 'f_luogo' ) . '">
+</section>
+<details class="more card"' . ( $v['cam_luogo'] || $v['cam_data'] || $v['ros_data'] || $v['ros_luogo'] || $v['dopo'] || $v['on_url'] || $v['on_id'] ? ' open' : '' ) . '><summary><span>Altro (facoltativo)<small>Camera ardente · Rosario o saluto · Online · Cremazione</small></span></summary>
+<div class="sub"><h4>Camera ardente</h4>
 <label for="nq_cluogo">Luogo</label><input type="text" id="nq_cluogo" name="cam_luogo" list="memoria-luoghi" autocomplete="off" value="' . $e( 'cam_luogo' ) . '">
-<div class="row stk"><div><label for="nq_cdata">Giorno</label><input type="date" id="nq_cdata" name="cam_data" value="' . $e( 'cam_data' ) . '"></div><div><label for="nq_corari">Orari<small>Es. 9-12:30 e 14:30-18</small></label><input type="text" id="nq_corari" name="cam_orari" inputmode="text" value="' . $e( 'cam_orari' ) . '"></div></div>
-</fieldset>
-<fieldset class="sub"><legend>Rosario, veglia o saluto</legend>
-<label for="nq_rtipo">Cosa si scrive</label><select id="nq_rtipo" name="ros_tipo">' . ( function ( $cur ) {
+<div class="row"><div><label for="nq_cdata">Giorno</label><input type="date" id="nq_cdata" name="cam_data" value="' . $e( 'cam_data' ) . '"></div><div><label for="nq_corari">Orari</label><input type="text" id="nq_corari" name="cam_orari" inputmode="text" placeholder="9-12 e 15-18" value="' . $e( 'cam_orari' ) . '"></div></div>
+</div>
+<div class="sub"><h4>Rosario, veglia o saluto</h4>
+<select id="nq_rtipo" name="ros_tipo" aria-label="Cosa si scrive">' . ( function ( $cur ) {
 	$h = '';
 	foreach ( memoria_ros_types() as $k => $l ) {
 		$h .= '<option value="' . esc_attr( $k ) . '"' . selected( $cur, $k, false ) . '>' . esc_html( $l ) . '</option>';
@@ -544,17 +574,17 @@ add_shortcode( 'necrologio_rapido', function () {
 	return $h;
 } )( $v['ros_tipo'] ) . '</select>
 <div class="row"><div><label for="nq_rdata">Giorno</label><input type="date" id="nq_rdata" name="ros_data" value="' . $e( 'ros_data' ) . '"></div><div><label for="nq_rora">Ora</label><input type="time" id="nq_rora" name="ros_ora" value="' . $e( 'ros_ora' ) . '"></div></div>
-<label class="cons"><input type="checkbox" name="ros_stesso" id="nq_rstesso" value="1"' . checked( (bool) $v['ros_stesso'], true, false ) . '><span>Nello stesso luogo del funerale</span></label>
-<label for="nq_rluogo">Luogo</label><input type="text" id="nq_rluogo" name="ros_luogo" list="memoria-luoghi" autocomplete="off" value="' . $e( 'ros_luogo' ) . '">
-</fieldset>
-<fieldset class="sub"><legend>Collegamento online</legend>
-<label for="nq_ourl">Link della riunione o della diretta<small>Zoom, YouTube, Google Meet, Teams…</small></label><input type="url" id="nq_ourl" name="on_url" inputmode="url" autocomplete="off" placeholder="https://" value="' . $e( 'on_url' ) . '">
+<label class="cons sm"><input type="checkbox" name="ros_stesso" id="nq_rstesso" value="1"' . checked( (bool) $v['ros_stesso'], true, false ) . '><span>Nello stesso luogo del funerale</span></label>
+<div class="cond" id="nq_rlw"' . ( $v['ros_stesso'] ? ' hidden' : '' ) . '><label for="nq_rluogo">Luogo</label><input type="text" id="nq_rluogo" name="ros_luogo" list="memoria-luoghi" autocomplete="off" value="' . $e( 'ros_luogo' ) . '"></div>
+</div>
+<div class="sub"><h4>Collegamento online</h4>
+<label for="nq_ourl">Link</label><input type="url" id="nq_ourl" name="on_url" inputmode="url" autocomplete="off" placeholder="https:// Zoom, YouTube, Meet…" value="' . $e( 'on_url' ) . '">
 <div class="row"><div><label for="nq_oid">ID riunione</label><input type="text" id="nq_oid" name="on_id" inputmode="numeric" autocomplete="off" value="' . $e( 'on_id' ) . '"></div><div><label for="nq_opass">Passcode</label><input type="text" id="nq_opass" name="on_pass" autocomplete="off" value="' . $e( 'on_pass' ) . '"></div></div>
-<label for="nq_onote">Nota<small>Es. Il discorso funebre inizia alle 15:00</small></label><input type="text" id="nq_onote" name="on_note" autocomplete="off" value="' . $e( 'on_note' ) . '">
-</fieldset>
-<fieldset class="sub"><legend>Dopo il funerale</legend>
-<div class="row stk"><div><label for="nq_dopo">Cosa</label><select id="nq_dopo" name="dopo">' . memoria_after_options( $v['dopo'] ) . '</select></div><div><label for="nq_dopol">Dove</label><input type="text" id="nq_dopol" name="dopo_luogo" list="memoria-luoghi" autocomplete="off" value="' . $e( 'dopo_l' ) . '"></div></div>
-</fieldset>
+<label for="nq_onote">Nota</label><input type="text" id="nq_onote" name="on_note" autocomplete="off" placeholder="Es. Il discorso inizia alle 15:00" value="' . $e( 'on_note' ) . '">
+</div>
+<div class="sub"><h4>Dopo il funerale</h4>
+<div class="row"><div><select id="nq_dopo" name="dopo" aria-label="Dopo il funerale">' . memoria_after_options( $v['dopo'] ) . '</select></div><div><input type="text" id="nq_dopol" name="dopo_luogo" list="memoria-luoghi" autocomplete="off" placeholder="Dove" aria-label="Dove" value="' . $e( 'dopo_l' ) . '"></div></div>
+</div>
 </details>' . ( function () {
 	$h = '<datalist id="memoria-luoghi">';
 	foreach ( memoria_places() as $p ) {
@@ -562,13 +592,16 @@ add_shortcode( 'necrologio_rapido', function () {
 	}
 	return $h . '</datalist>';
 } )() . '
-</fieldset>
-<label for="nq_testo">Testo<small>Facoltativo. Se lo lasci vuoto viene usato un testo standard.</small></label><textarea id="nq_testo" name="testo" rows="5">' . esc_textarea( $v['testo'] ) . '</textarea>
-<label for="nq_fam">Email della famiglia<small>Facoltativa. Serve se è la famiglia ad approvare i messaggi di condoglianze.</small></label><input type="email" id="nq_fam" name="famiglia" value="' . $e( 'famiglia' ) . '" autocomplete="off">';
+<section class="card"><h3>Annuncio</h3>
+<label for="nq_testo">Testo</label><textarea id="nq_testo" name="testo" rows="4" placeholder="Lascia vuoto per usare il testo standard">' . esc_textarea( $v['testo'] ) . '</textarea>
+<label for="nq_fam">Email della famiglia<small>Solo se è la famiglia ad approvare i messaggi</small></label><input type="email" id="nq_fam" name="famiglia" value="' . $e( 'famiglia' ) . '" autocomplete="off" inputmode="email">
+</section>
+<section class="card cbox">';
 	$out .= '<label class="cons"><input type="checkbox" name="social_ok" value="1"' . checked( (bool) $v['social_ok'], true, false ) . '><span>La famiglia acconsente anche alla pubblicazione sulla pagina Facebook</span></label>';
 	if ( ! $edit ) {
 		$out .= '<label class="cons"><input type="checkbox" name="consenso" value="1" required><span>' . esc_html( memoria_t( 'q_consent' ) ) . '</span></label>';
 	}
+	$out .= '</section><script>(function(){var f=document.currentScript.closest("form");if(!f)return;var t=function(sel,box,show){var s=f.querySelector(sel),b=f.querySelector(box);if(!s||!b)return;var u=function(){b.hidden=!show(s);};s.addEventListener("change",u);u();};t("#nq_contipo","#nq_conw",function(s){return !!s.value;});t("#nq_rstesso","#nq_rlw",function(s){return !s.checked;});})();</script>';
 	$out .= '<button type="submit">' . ( $edit ? 'Salva le modifiche' : 'Pubblica' ) . '</button></form>';
 	$out .= '<script src="' . esc_url( MEMORIA_URL . 'assets/rapido-check.js?v=' . MEMORIA_VERSION ) . '" defer></script>';
 	$out .= '<script src="' . esc_url( MEMORIA_URL . 'assets/volto.js?v=' . MEMORIA_VERSION ) . '" defer></script><script src="' . esc_url( MEMORIA_URL . 'assets/rapido-volto.js?v=' . MEMORIA_VERSION ) . '" defer></script>';

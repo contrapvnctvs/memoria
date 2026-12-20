@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.19.0
+- Modulo rapido più compatto e più arioso: quattro schede (Defunto, Funerale, Altro facoltativo, Annuncio) più i consensi, con spazio uniforme fra le schede e campi più stretti dentro. Suggerimenti come testo di esempio nei campi invece che su righe in più. "Cognome del marito" compare solo se si sceglie coniugata o vedova; il luogo del rosario sparisce con "nello stesso luogo del funerale". Foto con un unico pulsante grande. Niente più riquadri annidati nei facoltativi.
+
 ## 1.18.0
 - Pagina "Pubblica necrologio" ottimizzata per il telefono: pulsante Pubblica sempre visibile in basso; campi con etichette lunghe uno sotto l'altro e campi affiancati allineati; pulsante grande per la foto; sezione dei facoltativi e "Mostra gli altri" come barre facili da toccare; campo del link online con lo stesso stile degli altri; bordo evidente sul campo attivo; margini ridotti.
 - Su questa pagina di servizio il tema non mostra colonna laterale, titolo doppio e chat di WhatsApp.
