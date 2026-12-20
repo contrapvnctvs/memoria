@@ -13,20 +13,20 @@
 	 * [corpo, occhi]
 	 */
 	var PRESETS = {
+		sobrio:   ['square', 'soft'],   // quadratini classici, solo gli occhi arrotondati: il più serio
 		fluido:   ['fluid', 'rounded'], // moduli uniti con gli angoli esterni tondi
 		pioggia:  ['vlines', 'rounded'], // linee verticali
-		righe:    ['hlines', 'round'],  // linee orizzontali, occhi tondi
 		perle:    ['fluid', 'round'],   // fluido con occhi tondi
 		foglia:   ['soft', 'leaf']      // quadratini morbidi, occhi a foglia
 	};
 
 	function cfg(o) {
-		var d = { style: 'fluido', dots: '', eyes: '', color: '#2e2350', eye: '', bg: '#ffffff', neg: false, light: '#ffffff', logo: '', margin: 2, logoSize: 0.22 };
+		var d = { style: 'sobrio', dots: '', eyes: '', color: '#2e2350', eye: '', bg: '#ffffff', neg: false, light: '#ffffff', logo: '', margin: 2, logoSize: 0.22 };
 		var c = window.memoriaQRcfg || {}, k;
 		for (k in c) if (c[k] !== undefined && c[k] !== null) d[k] = c[k];
 		for (k in (o || {})) if (o[k] !== undefined && o[k] !== null) d[k] = o[k];
 		if (!d.eye) d.eye = d.color;
-		var pr = PRESETS[d.style] || PRESETS.fluido;
+		var pr = PRESETS[d.style] || PRESETS.sobrio;
 		if (!d.dots) d.dots = pr[0];
 		if (!d.eyes) d.eyes = pr[1];
 		// Negativo: moduli chiari su fondo scuro (il colore scelto diventa lo sfondo).
@@ -68,6 +68,10 @@
 			var Rb = R.map(function (v) { return v === big ? bIn : 0.2; });
 			ring = rr4(x, y, 7, 7, R) + rr4(x + 1, y + 1, 5, 5, Ri);
 			dot = rr4(x + 2, y + 2, 3, 3, Rb);
+		} else if (kind === 'soft') {
+			// Cornice con angoli esterni ben tondi, foro e centro appena smussati.
+			ring = rrect(x, y, 7, 7, 1.9) + rrect(x + 1, y + 1, 5, 5, 0.8);
+			dot = rrect(x + 2, y + 2, 3, 3, 0.55);
 		} else if (kind === 'round') {
 			ring = circle(x + 3.5, y + 3.5, 3.5) + circle(x + 3.5, y + 3.5, 2.5);
 			dot = circle(x + 3.5, y + 3.5, 1.5);

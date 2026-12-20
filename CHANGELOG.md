@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.15.0
+- QR code: nuovo disegno "Sobrio" (quadratini classici, occhi con cornice arrotondata e centro appena smussato), ora predefinito: il più serio e il più leggibile anche piccolo. Tolto "Linee orizzontali"; chi l'aveva scelto passa a "Sobrio".
+
 ## 1.14.1
 - Testo del post Facebook: giorno della settimana in minuscolo dopo "Funerale:".
 

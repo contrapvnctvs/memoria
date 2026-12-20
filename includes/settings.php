@@ -99,7 +99,7 @@ function memoria_schema() {
 				),
 				'Codice QR'             => array(
 					'qr_prev'      => array( 'type' => 'qrprev', 'label' => 'Anteprima', 'default' => '' ),
-					'qr_style'     => array( 'type' => 'select', 'label' => 'Disegno', 'default' => 'fluido', 'options' => array( 'fluido' => 'Fluido, occhi arrotondati', 'pioggia' => 'Linee verticali, occhi arrotondati', 'righe' => 'Linee orizzontali, occhi tondi', 'perle' => 'Fluido, occhi tondi', 'foglia' => 'Quadratini morbidi, occhi a foglia' ), 'help' => 'Puoi anche cliccare sulle miniature dell\'anteprima.' ),
+					'qr_style'     => array( 'type' => 'select', 'label' => 'Disegno', 'default' => 'sobrio', 'options' => array( 'sobrio' => 'Sobrio: quadratini, occhi arrotondati', 'fluido' => 'Fluido, occhi arrotondati', 'pioggia' => 'Linee verticali, occhi arrotondati', 'perle' => 'Fluido, occhi tondi', 'foglia' => 'Quadratini morbidi, occhi a foglia' ), 'help' => 'Puoi anche cliccare sulle miniature dell\'anteprima.' ),
 					'qr_neg'       => array( 'type' => 'toggle', 'label' => 'Negativo (chiaro su scuro)', 'default' => 0, 'help' => 'Il colore scelto diventa lo sfondo e il disegno è bianco: sta bene sul piede viola del manifesto. Lo leggono le fotocamere di iPhone e Android recenti; alcune vecchie app di scansione no.' ),
 					'qr_color'     => array( 'type' => 'color', 'label' => 'Colore', 'default' => 'oklch(30% 0.09 292)', 'help' => 'Deve restare scuro: i telefoni leggono il QR solo se c\'è contrasto con il bianco. In negativo è il colore dello sfondo.' ),
 					'qr_eye_color' => array( 'type' => 'color', 'label' => 'Colore degli occhi', 'default' => 'oklch(30% 0.09 292)' ),
