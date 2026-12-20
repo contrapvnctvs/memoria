@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.16.0
+- Email di notifica in HTML (con versione solo testo): necrologio completo (foto, date, camera ardente, rosario, funerale, collegamento online, testo intero) e pulsanti chiari: Apri il necrologio, Invia su WhatsApp, Manifesto immagine e PDF, Prepara il post Facebook (se c'è il consenso), Correggi o togli dal sito. I link di stampa funzionano anche senza essere collegati.
+- Stessa cornice per l'email delle condoglianze da approvare.
+
 ## 1.15.0
 - QR code: nuovo disegno "Sobrio" (quadratini classici, occhi con cornice arrotondata e centro appena smussato), ora predefinito: il più serio e il più leggibile anche piccolo. Tolto "Linee orizzontali"; chi l'aveva scelto passa a "Sobrio".
 

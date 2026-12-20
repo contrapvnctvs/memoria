@@ -248,12 +248,7 @@ add_action( 'init', function () {
 	set_transient( 'memoria_quick_count', $n + 1, HOUR_IN_SECONDS );
 	memoria_purge_post( $id );
 
-	$to = is_email( memoria_opt( 'q_notify' ) ) ? memoria_opt( 'q_notify' ) : get_option( 'admin_email' );
-	wp_mail(
-		$to,
-		( $edit ? 'Necrologio modificato: ' : 'Nuovo necrologio pubblicato: ' ) . $nome,
-		( $edit ? 'È stato modificato' : 'È stato pubblicato' ) . " un necrologio dal modulo rapido.\n\nPagina: " . get_permalink( $id ) . "\nModifica o togli: " . admin_url( 'post.php?post=' . $id . '&action=edit' )
-	);
+	memoria_mail_published( $id, (bool) $edit );
 
 	wp_safe_redirect( add_query_arg( $edit ? 'mod' : 'ok', $id, $back ) );
 	exit;

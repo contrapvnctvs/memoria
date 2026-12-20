@@ -186,14 +186,15 @@ add_action( 'comment_post', function ( $cid, $approved ) {
 	$ok    = add_query_arg( array( 'memoria_mod' => 'approve', 'c' => $cid, 't' => memoria_mod_token( $cid, 'approve' ) ), $base );
 	$no    = add_query_arg( array( 'memoria_mod' => 'trash', 'c' => $cid, 't' => memoria_mod_token( $cid, 'trash' ) ), $base );
 	$name  = get_the_title( $c->comment_post_ID );
-	$html  = '<div style="font-family:Arial,sans-serif;font-size:16px;color:' . $ink . ';max-width:560px">';
+	$html  = '<div>';
 	$html .= '<p>Nuovo messaggio di condoglianze per <strong>' . esc_html( $name ) . '</strong>.</p>';
 	$html .= '<p style="margin:0"><strong>' . esc_html( $c->comment_author ) . '</strong> scrive:</p>';
 	$html .= '<blockquote style="margin:10px 0 20px;padding:12px 14px;background:#f4f2ef;border-left:4px solid ' . $acc . '">' . nl2br( esc_html( $c->comment_content ) ) . '</blockquote>';
 	$html .= '<p><a href="' . esc_url( $ok ) . '" style="display:inline-block;padding:14px 26px;background:' . $acc . ';color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold">Approva e pubblica</a>&nbsp;&nbsp;';
 	$html .= '<a href="' . esc_url( $no ) . '" style="display:inline-block;padding:14px 26px;background:#efecea;color:#a23b2a;text-decoration:none;border-radius:8px;font-weight:bold">Elimina</a></p>';
 	$html .= '<p style="font-size:13px;color:#777">Il messaggio resta nascosto finché non lo approvi.</p></div>';
-	wp_mail( memoria_mod_recipients( $c->comment_post_ID ), 'Condoglianze da approvare: ' . $name, $html, array( 'Content-Type: text/html; charset=UTF-8' ) );
+	$text  = 'Nuovo messaggio di condoglianze per ' . $name . "\n\n" . $c->comment_author . ' scrive:' . "\n" . $c->comment_content . "\n\nApprova: " . $ok . "\nElimina: " . $no . "\n";
+	memoria_mail_send( memoria_mod_recipients( $c->comment_post_ID ), 'Condoglianze da approvare: ' . $name, memoria_mail_wrap( 'Messaggio da ' . $c->comment_author . ' per ' . $name, $html ), $text );
 }, 10, 2 );
 
 /** Chi approva: l'agenzia, la famiglia o entrambi, secondo le impostazioni. */
