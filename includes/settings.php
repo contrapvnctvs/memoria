@@ -232,7 +232,7 @@ function memoria_schema() {
 				),
 				'Valori e testi' => array(
 					'q_place'      => array( 'type' => 'text', 'label' => 'Comune proposto', 'default' => '' ),
-					'q_text_date'  => array( 'type' => 'textarea', 'label' => 'Testo standard con la data', 'default' => "Il {data} ci ha lasciati {nome}.\n\nNe danno il triste annuncio i familiari.", 'help' => 'Usato se il testo resta vuoto. {nome}, {data}.' ),
+					'q_text_date'  => array( 'type' => 'textarea', 'label' => 'Testo standard con la data', 'default' => "Il {data}{eta} ci ha lasciati {nome}.\n\nNe danno il triste annuncio i familiari.", 'help' => 'Usato se il testo resta vuoto. {eta} diventa ", all\'età di 86 anni," (vuoto senza data di nascita). {nome}, {data}.' ),
 					'q_text_nodate'=> array( 'type' => 'textarea', 'label' => 'Testo standard senza data', 'default' => "Ci ha lasciati {nome}.\n\nNe danno il triste annuncio i familiari." ),
 					'q_wa'         => array( 'type' => 'textarea', 'label' => 'Messaggio WhatsApp', 'default' => 'Necrologio di {nome}, con le informazioni sul funerale. Qui si può lasciare un messaggio di condoglianze: {link}' ),
 					'q_consent'    => array( 'type' => 'text', 'label' => 'Conferma del consenso', 'default' => 'La famiglia ha dato il consenso a pubblicare nome, foto e dati del funerale.' ),

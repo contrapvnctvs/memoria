@@ -157,7 +157,7 @@ function memoria_import_find_photo( $name ) {
 function memoria_import_one( $r, $status ) {
 	$nome  = trim( $r['nome'] . ' ' . $r['cognome'] );
 	$morte = memoria_it_date( $r['morte'] );
-	$testo = '' !== $r['testo'] ? $r['testo'] : ( $morte ? memoria_t( 'q_text_date', array( 'nome' => $nome, 'data' => $morte ) ) : memoria_t( 'q_text_nodate', array( 'nome' => $nome ) ) );
+	$testo = '' !== $r['testo'] ? $r['testo'] : memoria_default_text( $nome, $r['nascita'], $r['morte'] );
 	$post  = array(
 		'post_type'      => MEMORIA_CPT,
 		'post_title'     => $nome,

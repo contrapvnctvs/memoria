@@ -165,7 +165,7 @@ add_action( 'init', function () {
 	$fam     = sanitize_email( wp_unslash( $_POST['famiglia'] ?? '' ) );
 	$morte   = memoria_it_date( $raw['morte'] );
 	if ( '' === $testo ) {
-		$testo = $morte ? memoria_t( 'q_text_date', array( 'nome' => $nome, 'data' => $morte ) ) : memoria_t( 'q_text_nodate', array( 'nome' => $nome ) );
+		$testo = memoria_default_text( $nome, $raw['nascita'] ?? '', $raw['morte'] );
 	}
 
 	$post = array(

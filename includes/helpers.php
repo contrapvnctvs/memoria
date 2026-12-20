@@ -493,3 +493,37 @@ function memoria_fb_caption( $id ) {
 function memoria_fb_comment( $id ) {
 	return 'Pagina del necrologio: ' . memoria_share_url( $id, 'facebook', 'post' );
 }
+
+/** ", all'età di 86 anni," per il testo standard (vuoto se mancano le date o l'età è impossibile). */
+function memoria_eta_frase( $nascita, $morte ) {
+	if ( ! $nascita || ! $morte ) {
+		return '';
+	}
+	try {
+		$y = ( new DateTime( $nascita ) )->diff( new DateTime( $morte ) )->y;
+	} catch ( Exception $e ) {
+		return '';
+	}
+	if ( $y < 0 || $y > 112 || $nascita > $morte ) {
+		return '';
+	}
+	return $y < 1 ? '' : ', all\'età di ' . $y . ( 1 === $y ? ' anno,' : ' anni,' );
+}
+
+/** Testo standard del necrologio, con l'età accanto alla data della scomparsa. */
+function memoria_default_text( $nome, $raw_nascita, $raw_morte ) {
+	$morte = memoria_it_date( $raw_morte );
+	if ( ! $morte ) {
+		return memoria_t( 'q_text_nodate', array( 'nome' => $nome ) );
+	}
+	$tpl = (string) memoria_opt( 'q_text_date' );
+	if ( false === strpos( $tpl, '{eta}' ) ) {
+		// Testi salvati prima del segnaposto: l'età va subito dopo la data.
+		$tpl = str_replace( '{data}', '{data}{eta}', $tpl );
+	}
+	$vars = array( 'nome' => $nome, 'data' => $morte, 'eta' => memoria_eta_frase( $raw_nascita, $raw_morte ), 'telefono' => (string) memoria_opt( 'phone_label' ) );
+	foreach ( $vars as $n => $v ) {
+		$tpl = str_replace( '{' . $n . '}', (string) $v, $tpl );
+	}
+	return $tpl;
+}
