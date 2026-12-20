@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.20.0
+- Dati strutturati schema.org Person su ogni necrologio: nome, nome e cognome separati, data di nascita, data di scomparsa, foto e parenti collegati (spouse, parent, children, sibling). Si spengono da Impostazioni › Cosa mostrare.
+- Necrologi collegati della stessa famiglia: riquadro "Famiglia" in bacheca e sezione "Famiglia" nel modulo rapido. Il collegamento è reciproco (padre ↔ figlio), l'etichetta segue il genere ("Madre", "Padre"); "coniugata/vedova" vale come donna.
+- Sulla scheda, riquadro "Ricordiamo anche" con parentela, nome e anni; mostra solo i necrologi pubblicati. Titolo modificabile, riquadro spegnibile.
+
 ## 1.19.3
 - Tolta la regola "pagina elenco fuori da Google finché non ci sono necrologi" e la sua impostazione: la pagina Necrologi è sempre indicizzabile.
 

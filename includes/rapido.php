@@ -216,6 +216,12 @@ add_action( 'init', function () {
 		update_post_meta( $id, MEMORIA_META . 'raw_' . $k, $val );
 	}
 	update_post_meta( $id, MEMORIA_META . 'raw_dopo', $dopo );
+	$gen = sanitize_key( wp_unslash( $_POST['genere'] ?? '' ) );
+	update_post_meta( $id, MEMORIA_META . 'genere', in_array( $gen, array( 'u', 'd' ), true ) ? $gen : '' );
+	$lg = absint( $_POST['lg_id'] ?? 0 );
+	if ( $lg && function_exists( 'memoria_legami_add' ) ) {
+		memoria_legami_add( $id, $lg, sanitize_key( wp_unslash( $_POST['lg_rel'] ?? '' ) ) );
+	}
 	update_post_meta( $id, MEMORIA_META . 'raw_dopol', $dopo_l );
 	update_post_meta( $id, MEMORIA_META . 'dopo', memoria_after_text( $dopo, $dopo_l ) );
 	if ( ! $edit ) {
@@ -375,6 +381,7 @@ function memoria_q_values( $id ) {
 		'ros_stesso' => $g( 'raw_rstesso' ),
 		'ros_tipo'   => $g( 'raw_rtipo' ) ?: 'rosario',
 		'social_ok'  => $g( 'raw_social' ),
+		'genere'     => $g( 'genere' ),
 		'on_url'     => $g( 'raw_ourl' ),
 		'on_id'      => $g( 'raw_oid' ),
 		'on_note'    => $g( 'raw_onote' ),
@@ -471,6 +478,7 @@ function memoria_q_css() {
 .memoria-q .cons{margin:0;font-size:16px;line-height:1.4}
 .memoria-q .cons.sm{margin-top:12px;font-size:15px}
 .memoria-q p.hint{margin:10px 0 0;font-size:13.5px;line-height:1.45;color:oklch(48% 0.02 290)}
+.memoria-q ul.hint{list-style:none;padding:0;margin:4px 0 6px;font-size:13.5px;line-height:1.45;color:oklch(48% 0.02 290)}
 .memoria-q .cbox{display:flex;flex-direction:column;gap:14px;background:oklch(98% 0.006 290)}
 .memoria-q form[enctype]>button[type=submit]{margin-top:2px}
 /* Tema: niente colonna laterale, titolo doppio e chat di WhatsApp su questa pagina di servizio */
@@ -534,7 +542,7 @@ add_shortcode( 'necrologio_rapido', function () {
 	if ( $edit && MEMORIA_CPT !== get_post_type( $edit ) ) {
 		$edit = 0;
 	}
-	$v = $edit ? memoria_q_values( $edit ) : array( 'nome' => '', 'cognome' => '', 'coniuge_tipo' => '', 'coniuge' => '', 'nascita' => '', 'morte' => current_time( 'Y-m-d' ), 'luogo' => memoria_opt( 'q_place' ), 'f_data' => '', 'f_ora' => '', 'f_luogo' => '', 'testo' => '', 'famiglia' => '', 'cam_luogo' => '', 'cam_data' => '', 'cam_orari' => '', 'ros_data' => '', 'ros_ora' => '', 'ros_luogo' => '', 'ros_stesso' => '', 'ros_tipo' => 'rosario', 'social_ok' => '', 'on_url' => '', 'on_id' => '', 'on_note' => '', 'dopo' => '', 'dopo_l' => '', 'foto' => false );
+	$v = $edit ? memoria_q_values( $edit ) : array( 'nome' => '', 'cognome' => '', 'coniuge_tipo' => '', 'coniuge' => '', 'nascita' => '', 'morte' => current_time( 'Y-m-d' ), 'luogo' => memoria_opt( 'q_place' ), 'f_data' => '', 'f_ora' => '', 'f_luogo' => '', 'testo' => '', 'famiglia' => '', 'cam_luogo' => '', 'cam_data' => '', 'cam_orari' => '', 'ros_data' => '', 'ros_ora' => '', 'ros_luogo' => '', 'ros_stesso' => '', 'ros_tipo' => 'rosario', 'social_ok' => '', 'on_url' => '', 'on_id' => '', 'on_note' => '', 'dopo' => '', 'dopo_l' => '', 'genere' => '', 'foto' => false );
 	$e = function ( $k ) use ( $v ) {
 		return esc_attr( $v[ $k ] );
 	};
@@ -560,7 +568,7 @@ add_shortcode( 'necrologio_rapido', function () {
 <div class="row"><div><label for="nq_fdata">Giorno</label><input type="date" id="nq_fdata" name="f_data" value="' . $e( 'f_data' ) . '"></div><div><label for="nq_fora">Ora</label><input type="time" id="nq_fora" name="f_ora" value="' . $e( 'f_ora' ) . '"></div></div>
 <label for="nq_fluogo">Luogo</label><input type="text" id="nq_fluogo" name="f_luogo" list="memoria-luoghi" autocomplete="off" placeholder="Es. Chiesa di Santa Teresa" value="' . $e( 'f_luogo' ) . '">
 </section>
-<details class="more card"' . ( $v['cam_luogo'] || $v['cam_data'] || $v['ros_data'] || $v['ros_luogo'] || $v['dopo'] || $v['on_url'] || $v['on_id'] ? ' open' : '' ) . '><summary><span>Altro (facoltativo)<small>Camera ardente · Rosario o saluto · Online · Cremazione</small></span></summary>
+<details class="more card"' . ( $v['cam_luogo'] || $v['cam_data'] || $v['ros_data'] || $v['ros_luogo'] || $v['dopo'] || $v['on_url'] || $v['on_id'] ? ' open' : '' ) . '><summary><span>Altro (facoltativo)<small>Camera ardente · Rosario o saluto · Online · Cremazione · Famiglia</small></span></summary>
 <div class="sub"><h4>Camera ardente</h4>
 <label for="nq_cluogo">Luogo</label><input type="text" id="nq_cluogo" name="cam_luogo" list="memoria-luoghi" autocomplete="off" value="' . $e( 'cam_luogo' ) . '">
 <div class="row"><div><label for="nq_cdata">Giorno</label><input type="date" id="nq_cdata" name="cam_data" value="' . $e( 'cam_data' ) . '"></div><div><label for="nq_corari">Orari</label><input type="text" id="nq_corari" name="cam_orari" inputmode="text" placeholder="9-12 e 15-18" value="' . $e( 'cam_orari' ) . '"></div></div>
@@ -584,7 +592,7 @@ add_shortcode( 'necrologio_rapido', function () {
 </div>
 <div class="sub"><h4>Dopo il funerale</h4>
 <div class="row"><div><select id="nq_dopo" name="dopo" aria-label="Dopo il funerale">' . memoria_after_options( $v['dopo'] ) . '</select></div><div><input type="text" id="nq_dopol" name="dopo_luogo" list="memoria-luoghi" autocomplete="off" placeholder="Dove" aria-label="Dove" value="' . $e( 'dopo_l' ) . '"></div></div>
-</div>
+</div>' . memoria_q_family_sub( $edit, $v['genere'] ) . '
 </details>' . ( function () {
 	$h = '<datalist id="memoria-luoghi">';
 	foreach ( memoria_places() as $p ) {
@@ -634,3 +642,25 @@ add_filter( 'body_class', function ( $c ) {
 	}
 	return $c;
 } );
+
+/** Sottosezione "Famiglia" del modulo rapido: collega un necrologio di un parente. */
+function memoria_q_family_sub( $edit, $genere ) {
+	if ( ! function_exists( 'memoria_legami_choices' ) ) {
+		return '';
+	}
+	$have = '';
+	if ( $edit ) {
+		foreach ( memoria_legami( $edit ) as $l ) {
+			$have .= '<li>' . esc_html( memoria_rel_label( $l['rel'], memoria_genere( $l['id'] ) ) . ': ' . get_the_title( $l['id'] ) ) . '</li>';
+		}
+	}
+	if ( '' === $genere && $edit ) {
+		$genere = memoria_genere( $edit );
+	}
+	return '<div class="sub"><h4>Famiglia</h4>'
+		. ( $have ? '<p class="hint">Già collegati:</p><ul class="hint">' . $have . '</ul>' : '' )
+		. '<label for="nq_lg">Collega il necrologio di un parente</label><select id="nq_lg" name="lg_id">' . memoria_legami_options( memoria_legami_choices( $edit ) ) . '</select>'
+		. '<label for="nq_lgrel">Chi è per questa persona</label><select id="nq_lgrel" name="lg_rel">' . memoria_rel_options() . '</select>'
+		. '<label for="nq_gen">Questa persona è</label><select id="nq_gen" name="genere">' . memoria_genere_options( $genere ) . '</select>'
+		. '<p class="hint">Solo se la famiglia è d\'accordo. Il collegamento compare su entrambi i necrologi.</p></div>';
+}

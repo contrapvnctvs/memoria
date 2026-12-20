@@ -48,6 +48,7 @@ function memoria_render_single( $id, $content, $data = null ) {
 	$out .= '<div class="nb-text">' . $content . '</div>';
 	if ( null === $data ) {
 		$out .= memoria_online_box( $id );
+		$out .= memoria_legami_box( $id );
 	}
 	if ( $o['on_note'] ) {
 		$note = trim( memoria_t( 't_note_text' ) );

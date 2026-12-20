@@ -165,3 +165,13 @@ body.memoria-no-msgs #comment-wrap,body.memoria-no-msgs .comments-area{display:n
 	.memoria-empty{grid-template-columns:1fr;text-align:center}
 	.memoria-empty .nb-sprig{max-width:110px;margin:0 auto}
 }
+.nb-family{margin-top:30px;padding-top:18px;border-top:1px solid var(--m-rule)}
+.nb-family h3{font-family:var(--m-fh)!important;font-weight:500!important;font-size:21px!important;color:var(--m-ink)!important;margin:0 0 10px!important;padding:0!important}
+.nb-family ul{list-style:none!important;margin:0!important;padding:0!important}
+.nb-family li{margin:0!important;padding:0!important;list-style:none!important}
+.nb-family a{display:grid;grid-template-columns:auto 1fr auto;gap:4px 14px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--m-rule);color:var(--m-ink)!important;text-decoration:none!important;background-image:none!important;font-family:var(--m-fb)}
+.nb-family a:hover .nb-fam-name{color:var(--m-acc)}
+.nb-fam-rel{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--m-muted);min-width:7.5em}
+.nb-fam-name{font-family:var(--m-fh);font-size:19px;line-height:1.3}
+.nb-fam-y{font-size:14px;color:var(--m-muted);white-space:nowrap}
+@media (max-width:560px){.nb-family a{grid-template-columns:1fr auto}.nb-fam-rel{grid-column:1/-1;min-width:0}}
