@@ -348,7 +348,7 @@ function memoria_q_css() {
 .memoria-q label{display:block;font-weight:600;margin:16px 0 6px;color:oklch(25% 0.02 60)}
 .memoria-q small{display:block;font-weight:400;color:oklch(50% 0.02 60)}
 .memoria-q input[type=text],.memoria-q input[type=email],.memoria-q input[type=date],.memoria-q input[type=time],.memoria-q textarea{width:100%;font-family:inherit;font-size:18px;padding:12px 14px;border:1px solid oklch(85% 0.015 60);border-radius:10px;background:oklch(99% 0.003 60)}
-.memoria-q .row{display:flex;gap:12px}.memoria-q .row>div{flex:1;min-width:0}
+.memoria-q .row{display:grid;gap:12px}.memoria-q .row>*{min-width:0}
 .memoria-q fieldset{border:1px solid oklch(90% 0.012 60);border-radius:12px;padding:6px 14px 16px;margin:20px 0 0;min-width:0}
 .memoria-q legend{font-weight:700;padding:0 6px;color:var(--qa)}
 .memoria-q select{width:100%;font-family:inherit;font-size:18px;padding:12px 10px;border:1px solid oklch(85% 0.015 60);border-radius:10px;background:oklch(99% 0.003 60);color:inherit}
@@ -379,7 +379,6 @@ function memoria_q_css() {
 .memoria-hp{position:absolute!important;left:-9999px!important;height:1px;overflow:hidden}
 .memoria-q input[type=url],.memoria-q input[type=number],.memoria-q input[type=tel]{width:100%;font-family:inherit;font-size:18px;padding:12px 14px;border:1px solid oklch(85% 0.015 60);border-radius:10px;background:oklch(99% 0.003 60)}
 .memoria-q input:focus,.memoria-q select:focus,.memoria-q textarea:focus{outline:none;border-color:var(--qa);box-shadow:0 0 0 3px color-mix(in oklch,var(--qa) 22%,transparent)}
-.memoria-q .row{align-items:flex-end}
 .memoria-q details.more>summary,.memoria-q details.morelist>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding:12px 14px;border-radius:10px;background:oklch(96% 0.012 290);outline:none;line-height:1.35}
 .memoria-q details>summary::-webkit-details-marker{display:none}
 .memoria-q details.more>summary::after,.memoria-q details.morelist>summary::after{content:"+";flex:none;font-size:24px;font-weight:400;line-height:1}
@@ -392,7 +391,6 @@ function memoria_q_css() {
 @media (max-width:520px){
 .memoria-q{padding:12px 2px 40px}
 .memoria-q h1{font-size:25px}
-.memoria-q .row{gap:10px}
 .memoria-q .card{padding:12px 12px 14px;border-radius:12px}
 .memoria-q details.more>summary{padding:12px}
 .memoria-q details.more .sub{padding:2px 12px 14px}
@@ -432,6 +430,14 @@ function memoria_q_css() {
 body.memoria-q-page #sidebar,body.memoria-q-page .main_title,body.memoria-q-page #ht-ctc-chat,body.memoria-q-page .ht-ctc,body.memoria-q-page #main-content .container::before{display:none!important}
 body.memoria-q-page #left-area{width:100%!important;padding:0!important;float:none!important}
 @media (max-width:980px){body.memoria-q-page #main-content .container{padding-top:16px!important}}
+/* Campi affiancati: due colonne solo se ognuno ha almeno 13rem, altrimenti uno sotto l\'altro (anche con i caratteri ingranditi). */
+.memoria-q .row{grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:0 14px;align-items:end}
+.memoria-q .row>div:not(:has(>label))+div:not(:has(>label)){margin-top:8px}
+.memoria-q .sub h4+.row{margin-top:8px}
+/* Safari su iPhone dà a data e ora una larghezza propria e ignora width:100%: senza queste righe escono dallo schermo. */
+.memoria-q :is(input,select,textarea){min-width:0;max-width:100%}
+.memoria-q input:is([type=date],[type=time]){display:block;-webkit-appearance:none;appearance:none;line-height:1.4}
+.memoria-q input::-webkit-date-and-time-value{text-align:left;min-height:1.4em;margin:0}
 </style>';
 }
 

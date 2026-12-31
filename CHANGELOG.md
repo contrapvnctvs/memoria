@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.21.2
+- Modulo rapido: i campi affiancati si mettono uno sotto l'altro quando manca lo spazio, anche con i caratteri ingranditi. Data e ora non escono più dallo schermo su iPhone.
+
 ## 1.21.1
 - Variabile Rank Math %necrologio_titolo%: "Mario Rossi (1946–2026) · Necrologio, Torino". Se supera 60 caratteri toglie prima il comune, poi gli anni.
 
